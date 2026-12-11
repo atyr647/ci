@@ -32,7 +32,7 @@ constexpr size_t kMaxReason = 200;
 constexpr int32_t kMaxPlayerNumbers = 4096;       // = kMaxPlayers of scene/components.hpp (asserted where both are seen: net/replication.cpp); kept here so the network code needs no scene headers
 
 enum class Type : uint8_t { Hello = 1, Challenge = 2, Auth = 3, Welcome = 4, Refused = 5, Inputs = 6, Snapshot = 7, Leave = 8, Ping = 9, Pong = 10 };
-enum class Refusal : uint8_t { Version = 1, Game = 2, Account = 3, Auth = 4, Full = 5, Protocol = 6, TimedOut = 7, Left = 8, Kicked = 9 };
+enum class Refusal : uint8_t { Version = 1, Game = 2, Account = 3, Auth = 4, Full = 5, Protocol = 6, TimedOut = 7, Left = 8, Kicked = 9, Unavailable = 10, Moved = 11 };      // Unavailable: something the game depends on (the item store, Keel) cannot serve this login now; Moved (N3.3): this player's account now lives in another region, and the text is that region's address
 const char* refusal_name(Refusal r);
 bool authenticated(Type t);       // the types that carry a session MAC (WELCOME and everything after the login)
 

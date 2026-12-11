@@ -1,7 +1,7 @@
 name: celori-net
 # Celori E10 part 2 on real operating systems. The network code alone (the wire format, the sessions, a driver over the OS's UDP sockets, and the host's socket half in Rust) is built with each
 # runner's own compiler:
-#   * net_test and session_test print the same NET_HASH and SESSION_HASH as Linux x86-64 (celori-net/expected.json): the protocol and the sessions behave alike everywhere;
+#   * net_test, session_test and keel_test (the Keel bridge's datagrams and commit ledger, N3) print the same NET_HASH, SESSION_HASH and KEEL_HASH as Linux x86-64 (celori-net/expected.json): the protocol and the sessions behave alike everywhere;
 #   * udp_session runs a server and three clients over loopback in one process, and a server and two clients as separate processes: every input the server used is the client's;
 #   * the Rust socket half's tests (non-blocking sockets, the policy, limits, an ICMP error of an earlier send not stopping the reads);
 #   * netem: a Linux runner puts the server and the clients in two network namespaces joined by a virtual link that delays (40 ms +- 10), loses (5 %), duplicates and reorders datagrams.
@@ -37,6 +37,7 @@ jobs:
           for t in net_test session_test udp_session; do
             cl -nologo -std:c++20 -O2 -EHsc -Imonocypher tests/$t.cpp src/net/protocol.cpp src/net/session.cpp out/monocypher.obj ws2_32.lib -Foout/ -Feout/$t.exe
           done
+          cl -nologo -std:c++20 -O2 -EHsc -Imonocypher tests/keel_test.cpp src/net/protocol.cpp src/net/keel_ledger.cpp out/monocypher.obj -Foout/ -Feout/keel_test.exe
       - name: Build (the runner's clang)
         if: runner.os != 'Windows'
         run: |
@@ -46,18 +47,21 @@ jobs:
           for t in net_test session_test udp_session; do
             clang++ -std=c++20 -O2 -fno-exceptions -fno-rtti -Imonocypher tests/$t.cpp src/net/protocol.cpp src/net/session.cpp out/monocypher.o ${{ matrix.lib }} -o out/$t
           done
+          clang++ -std=c++20 -O2 -fno-exceptions -fno-rtti -Imonocypher tests/keel_test.cpp src/net/protocol.cpp src/net/keel_ledger.cpp out/monocypher.o -o out/keel_test
       - name: Unit tests, hashes against Linux x86-64
         run: |
           ./out/net_test | tee out/net.txt | tail -2
           ./out/session_test | tee out/session.txt | tail -3
+          ./out/keel_test | tee out/keel.txt | tail -2
           python3 -c "
           import json, re
           e = json.load(open('expected.json'))
           n = re.search(r'NET_HASH (\w+)', open('out/net.txt').read()).group(1)
           s = re.search(r'SESSION_HASH (\w+)', open('out/session.txt').read()).group(1)
-          print('net', n, e['net'], 'session', s, e['session'])
-          assert ' 0 failed' in open('out/net.txt').read() and ' 0 failed' in open('out/session.txt').read()
-          assert n == e['net'] and s == e['session']"
+          k = re.search(r'KEEL_HASH (\w+)', open('out/keel.txt').read()).group(1)
+          print('net', n, e['net'], 'session', s, e['session'], 'keel', k, e['keel'])
+          assert ' 0 failed' in open('out/net.txt').read() and ' 0 failed' in open('out/session.txt').read() and ' 0 failed' in open('out/keel.txt').read()
+          assert n == e['net'] and s == e['session'] and k == e['keel']"
       - name: UDP, one process (a server and three clients over loopback, 10 s)
         run: ./out/udp_session both 600 3
       - name: UDP, separate processes (a server and two clients, 8 s)

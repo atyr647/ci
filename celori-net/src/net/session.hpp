@@ -33,6 +33,9 @@ constexpr uint32_t kLeaveCopies = kInputsPerMessage;   // a LEAVE (leave, kick, 
                                                        // until the time-out (found on the CI netem run, 2026-11-25); the same redundancy inputs have
 constexpr uint32_t kInputBuffer = 64;             // the server keeps a player's inputs at most 64 ticks ahead of its tick (a client further ahead is wrong: dropped)
 
+// A login the game may hold (Wait: the HELLO is ignored, the client's retry asks again) or refuse by name (No: Refusal::Unavailable with the text) until something it depends on has answered (the Keel bridge's load).
+struct Admission { enum Kind { Yes, Wait, No } kind = Yes; std::string text; };
+
 struct ServerConfig {
     uint64_t game = 0;                            // the hash of the game build; a HELLO with another is refused (Refusal::Game)
     uint16_t tick_hz = 60;
@@ -42,12 +45,13 @@ struct ServerConfig {
     uint32_t login_timeout_ticks = 300;           // a pending login this old is forgotten
     int32_t first_player = 1;                     // player numbers are given from here up (0 is the host's own player in a game that also plays on the server)
     std::function<std::optional<Key>(uint32_t account)> key_of;     // the account's key, or nothing (Refusal::Account)
+    std::function<Admission(uint32_t account)> admit;     // asked on every HELLO that would otherwise be answered (empty: every login is admitted)
     std::function<Nonce()> nonce;                 // fresh server nonces (the host's random source; tests give a seeded one)
 };
 
 // inputs_repeated: ticks a player's input had not arrived for (the last one was used); inputs_late: of those, inputs that arrived afterwards (too late to be used); inputs_past: every copy of an
 // input for a tick already simulated (a client repeats each input in several messages, so most copies are expected to be past); inputs_early: inputs too far ahead (dropped)
-struct ServerStats { uint64_t received = 0, dropped = 0, refused = 0, logins = 0, leaves = 0, timeouts = 0, inputs_late = 0, inputs_past = 0, inputs_repeated = 0, inputs_early = 0, sent = 0, sent_bytes = 0; };
+struct ServerStats { uint64_t received = 0, dropped = 0, refused = 0, held = 0, logins = 0, leaves = 0, timeouts = 0, inputs_late = 0, inputs_past = 0, inputs_repeated = 0, inputs_early = 0, sent = 0, sent_bytes = 0; };
 
 class Server {
 public:
@@ -60,8 +64,8 @@ public:
     std::vector<PlayerInput> inputs_for(uint64_t t);
     // Sends a snapshot of tick `t` to a player (split into fragments). `baseline` is the tick the bytes are a delta against (0: a full state).
     bool send_snapshot(int32_t player, uint64_t t, uint64_t baseline, const std::vector<uint8_t>& bytes);
-    // Drops a player (Refusal::Kicked), telling it.
-    void kick(int32_t player, const std::string& why);
+    // Drops a player (Refusal::Kicked, or the reason given: Moved for a player sent to another region), telling it.
+    void kick(int32_t player, const std::string& why, Refusal reason = Refusal::Kicked);
 
     struct Event { enum Kind { Joined, Left } kind; int32_t player; uint32_t account; Refusal reason = Refusal::Left; };
     std::vector<Event> take_events() { std::vector<Event> e; e.swap(events_); return e; }

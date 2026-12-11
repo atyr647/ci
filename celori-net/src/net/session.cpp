@@ -67,6 +67,11 @@ void Server::receive(Peer from, const uint8_t* data, size_t size, uint64_t now) 
             for (const auto& [pl, l] : live_) if (l.account == m.account && l.peer == from && l.client == m.client_nonce) { stats_.dropped++; return; }
             for (const auto& [p, l] : live_) if (l.account == m.account) { refuse(from, 0, Refusal::Account, "this account is already playing"); return; }
             if (live_.size() >= cfg_.max_players) { refuse(from, 0, Refusal::Full, "the server is full"); return; }
+            if (cfg_.admit) {
+                const Admission a = cfg_.admit(m.account);
+                if (a.kind == Admission::Wait) { stats_.held++; return; }      // nothing is answered: the client sends its HELLO again
+                if (a.kind == Admission::No) { refuse(from, 0, Refusal::Unavailable, a.text); return; }
+            }
             Pending p; p.peer = from; p.account = m.account; p.client = m.client_nonce; p.server = cfg_.nonce ? cfg_.nonce() : Nonce{}; p.key = *key; p.since = now;
             do { p.connection = next_connection_++; } while (p.connection == 0 || pending_.count(p.connection) || by_connection_.count(p.connection));
             pending_[p.connection] = p;
@@ -174,14 +179,14 @@ bool Server::send_snapshot(int32_t player, uint64_t t, uint64_t baseline, const 
     return true;
 }
 
-void Server::kick(int32_t player, const std::string& why) {
+void Server::kick(int32_t player, const std::string& why, Refusal reason) {
     auto it = live_.find(player);
     if (it == live_.end()) return;
     for (uint32_t k = 0; k < kLeaveCopies; k++) {
-        Message l; l.type = Type::Leave; l.connection = it->second.connection; l.sequence = ++it->second.sequence; l.reason = Refusal::Kicked; l.text = why.substr(0, kMaxReason);
+        Message l; l.type = Type::Leave; l.connection = it->second.connection; l.sequence = ++it->second.sequence; l.reason = reason; l.text = why.substr(0, kMaxReason);
         send(it->second.peer, l, &it->second.session);
     }
-    drop(player, Refusal::Kicked, false);
+    drop(player, reason, false);
 }
 
 // ================================================================================================ client

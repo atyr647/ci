@@ -55,7 +55,7 @@ bool known(uint8_t t) { return t >= uint8_t(Type::Hello) && t <= uint8_t(Type::P
 const char* refusal_name(Refusal r) {
     switch (r) {
         case Refusal::Version: return "version"; case Refusal::Game: return "game"; case Refusal::Account: return "account"; case Refusal::Auth: return "auth";
-        case Refusal::Full: return "full"; case Refusal::Protocol: return "protocol"; case Refusal::TimedOut: return "timed_out"; case Refusal::Left: return "left"; case Refusal::Kicked: return "kicked";
+        case Refusal::Full: return "full"; case Refusal::Protocol: return "protocol"; case Refusal::TimedOut: return "timed_out"; case Refusal::Left: return "left"; case Refusal::Kicked: return "kicked"; case Refusal::Unavailable: return "unavailable"; case Refusal::Moved: return "moved";
     }
     return "?";
 }
@@ -148,7 +148,7 @@ bool decode(const uint8_t* data, size_t size, const Key* session, Message* out, 
         case Type::Welcome: m.player = int32_t(r.u32()); m.tick = r.u64(); m.tick_hz = r.u16(); if (m.tick_hz == 0 || m.tick_hz > 1000) return fail("bad tick rate"); break;
         case Type::Refused: case Type::Leave: {
             const uint8_t reason = r.u8();
-            if (reason < uint8_t(Refusal::Version) || reason > uint8_t(Refusal::Kicked)) return fail("unknown reason");
+            if (reason < uint8_t(Refusal::Version) || reason > uint8_t(Refusal::Moved)) return fail("unknown reason");
             m.reason = Refusal(reason);
             const uint16_t n = r.u16();
             if (n > kMaxReason) return fail("reason too long");
