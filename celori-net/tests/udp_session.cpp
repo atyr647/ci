@@ -191,7 +191,7 @@ int main(int argc, char** argv) {
         Pacer pace;
         for (uint64_t i = 0; i < ticks; i++) {
             c.step(0);
-            if (i % 60 == 59 && c.client->state() != Client::State::Live) c.client->connect(c.server_peer);       // a lost login: try again every second
+            if (i % 60 == 59 && c.client->state() != Client::State::Live) c.client->retry();       // a lost login datagram: say it again every second, as the game client does (connect() would start a new login, which the server refuses while the first is still held: "this account is already playing")
             pace.wait();
         }
         const bool live = c.client->state() == Client::State::Live;
