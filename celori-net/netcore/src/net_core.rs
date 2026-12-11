@@ -30,17 +30,21 @@ pub struct NetState {
     peers: Vec<SocketAddr>,                 // peer number n is peers[n - 1]
     peer_of: HashMap<SocketAddr, u64>,
     report: NetReport,
+    /// set by the binding when the guest asked for the service's info (a guest that only looked still gets a report)
+    pub touched: bool,
 }
 
 impl NetState {
     pub fn new(policy: NetPolicy) -> Self {
         let backend = if policy.enabled() { "udp" } else { "none" };
-        Self { policy, endpoints: HashMap::new(), next_endpoint: 1, peers: Vec::new(), peer_of: HashMap::new(), report: NetReport { backend: backend.into(), ..Default::default() } }
+        Self { policy, endpoints: HashMap::new(), next_endpoint: 1, peers: Vec::new(), peer_of: HashMap::new(), report: NetReport { backend: backend.into(), ..Default::default() }, touched: false }
     }
     pub fn report(&self) -> NetReport { self.report.clone() }
     fn none(&self) -> bool { !self.policy.enabled() }
     fn refuse<T>(&mut self, why: String) -> Result<T, String> { self.report.refused += 1; Err(why) }
     pub fn backend(&self) -> &str { &self.report.backend }
+    /// whether the guest called anything that counts (a bind, a send, a receive or a refused call): the report is left out of the host's JSON otherwise
+    pub fn used(&self) -> bool { self.report.endpoints > 0 || self.report.sent > 0 || self.report.received > 0 || self.report.refused > 0 || self.touched }
 
     fn peer_number(&mut self, addr: SocketAddr) -> Option<u64> {
         if let Some(&n) = self.peer_of.get(&addr) { return Some(n); }

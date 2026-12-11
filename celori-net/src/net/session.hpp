@@ -38,6 +38,7 @@ struct ServerConfig {
     uint16_t tick_hz = 60;
     uint32_t max_players = 16;                    // live connections at most
     uint32_t timeout_ticks = 600;                 // a live connection silent this long is dropped (10 s at 60 Hz)
+    uint32_t welcome_grace = 4;                   // POLICY, not measured: a login whose WELCOME was lost stays alive by repeating its AUTH for at most this many times timeout_ticks after it joined, and only until the first signed INPUTS/PING arrives (a replayed AUTH cannot keep a dead connection forever)
     uint32_t login_timeout_ticks = 300;           // a pending login this old is forgotten
     int32_t first_player = 1;                     // player numbers are given from here up (0 is the host's own player in a game that also plays on the server)
     std::function<std::optional<Key>(uint32_t account)> key_of;     // the account's key, or nothing (Refusal::Account)
@@ -67,8 +68,8 @@ public:
     std::vector<Datagram> take_outbox() { std::vector<Datagram> o; o.swap(outbox_); return o; }
 
     // What the server knows of a live player: the newest snapshot tick it has acknowledged (the baseline of the next delta), the newest input tick received, its account.
-    struct Live { Peer peer = 0; uint32_t connection = 0; uint32_t account = 0; int32_t player = 0; Key session{}; uint64_t last_heard = 0; uint64_t acked = 0;
-                  uint64_t newest_input = 0; uint64_t used_through = 0; uint64_t newest_sent = 0; uint32_t sequence = 0; uint32_t snapshots = 0; Input last_used; std::map<uint64_t, Input> buffer;
+    struct Live { Peer peer = 0; uint32_t connection = 0; uint32_t account = 0; int32_t player = 0; Key session{}; uint64_t last_heard = 0; uint64_t joined = 0; bool confirmed = false; uint64_t acked = 0;
+                  Nonce client{}, server{}; uint64_t newest_input = 0; uint64_t used_through = 0; uint64_t newest_sent = 0; uint32_t sequence = 0; uint32_t snapshots = 0; Input last_used; std::map<uint64_t, Input> buffer;
                   ReplayWindow replay; std::deque<uint64_t> repeated; };      // repeated: the last ticks (at most kInputBuffer) whose input was missing when simulated
     const std::map<int32_t, Live>& players() const { return live_; }
     const ServerStats& stats() const { return stats_; }
@@ -88,7 +89,7 @@ private:
     ServerStats stats_;
 };
 
-struct ClientStats { uint64_t received = 0, dropped = 0, sent = 0, sent_bytes = 0, snapshots = 0, fragments = 0, fragments_dropped = 0; };
+struct ClientStats { uint64_t received = 0, dropped = 0, sent = 0, sent_bytes = 0, snapshots = 0, fragments = 0, fragments_dropped = 0, retries = 0; };
 
 class Client {
 public:
@@ -99,6 +100,8 @@ public:
     // This tick's input for tick `t` (the client's own tick, ahead of the server's): kept and sent with the ones before it.
     void send_input(uint64_t t, const Input& in);
     void leave();
+    // A login that has waited too long (a datagram of it was lost): sends its last message again (the HELLO, or the AUTH), unchanged. Does nothing in any other state.
+    void retry();
     State state() const { return state_; }
     int32_t player() const { return player_; }
     uint64_t server_tick_at_welcome() const { return welcome_tick_; }
@@ -118,7 +121,7 @@ private:
     uint64_t game_; uint32_t account_; Key key_; std::function<Nonce()> nonce_;
     State state_ = State::Idle;
     Peer server_ = 0; uint32_t connection_ = 0; uint32_t sequence_ = 0;
-    Nonce client_nonce_{}; Key session_{};
+    Nonce client_nonce_{}; Key session_{}; Message auth_;      // auth_: the AUTH sent, kept for retry()
     int32_t player_ = -1; uint64_t welcome_tick_ = 0; uint16_t tick_hz_ = 60;
     Refusal refusal_ = Refusal::Protocol; std::string refusal_text_;
     std::deque<std::pair<uint64_t, Input>> recent_;      // the last kInputsPerMessage ticks' inputs, oldest first

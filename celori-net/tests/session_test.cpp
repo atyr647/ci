@@ -85,6 +85,75 @@ int main() {
         mix_u64(r.server.stats().sent_bytes);
     }
 
+    // ---- A2: a login that lost a datagram is repeated and still gives one player
+    {
+        auto deliver = [&](Server& sv, std::vector<Datagram> v, Peer from, uint64_t now) { for (Datagram& d : v) sv.receive(from, d.bytes.data(), d.bytes.size(), now); };
+        auto to_client = [&](Client& c, std::vector<Datagram> v) { for (Datagram& d : v) c.receive(kServer, d.bytes.data(), d.bytes.size()); };
+        // the HELLO is lost: nothing is pending; the retry gives a CHALLENGE and the login completes
+        {
+            Server sv(config(2)); Client c(kGame, 100, key_of(100), Nonces{9});
+            c.connect(kServer); (void)c.take_outbox();                                        // lost
+            c.retry(); deliver(sv, c.take_outbox(), 2, 1); to_client(c, sv.take_outbox());
+            deliver(sv, c.take_outbox(), 2, 2); to_client(c, sv.take_outbox());
+            CHECK(c.state() == Client::State::Live && sv.players().size() == 1, "a lost HELLO: the retry logs in (%d, %zu players)", int(c.state()), sv.players().size());
+        }
+        // the CHALLENGE is lost: the same HELLO again gives the same CHALLENGE, no second pending login
+        {
+            Server sv(config(2)); Client c(kGame, 100, key_of(100), Nonces{9});
+            c.connect(kServer); deliver(sv, c.take_outbox(), 2, 1); (void)sv.take_outbox();      // the server's CHALLENGE is lost
+            c.retry(); deliver(sv, c.take_outbox(), 2, 2); to_client(c, sv.take_outbox());
+            deliver(sv, c.take_outbox(), 2, 3); to_client(c, sv.take_outbox());
+            CHECK(c.state() == Client::State::Live && sv.players().size() == 1 && sv.stats().logins == 1, "a lost CHALLENGE: the same HELLO again is answered again (%d, %zu players, %llu logins)", int(c.state()), sv.players().size(), (unsigned long long)sv.stats().logins);
+        }
+        // the AUTH is lost
+        {
+            Server sv(config(2)); Client c(kGame, 100, key_of(100), Nonces{9});
+            c.connect(kServer); deliver(sv, c.take_outbox(), 2, 1); to_client(c, sv.take_outbox());
+            (void)c.take_outbox();                                                              // the AUTH is lost
+            CHECK(c.state() == Client::State::Authenticating, "waiting for the WELCOME");
+            c.retry(); deliver(sv, c.take_outbox(), 2, 2); to_client(c, sv.take_outbox());
+            CHECK(c.state() == Client::State::Live && sv.players().size() == 1, "a lost AUTH: the retry logs in (%d)", int(c.state()));
+        }
+        // the WELCOME is lost: the AUTH again is proven again and the WELCOME sent again; still one player, one login
+        {
+            Server sv(config(2)); Client c(kGame, 100, key_of(100), Nonces{9});
+            c.connect(kServer); deliver(sv, c.take_outbox(), 2, 1); to_client(c, sv.take_outbox());
+            deliver(sv, c.take_outbox(), 2, 2); (void)sv.take_outbox();                         // the WELCOME is lost
+            CHECK(sv.players().size() == 1 && c.state() == Client::State::Authenticating, "the server has the player, the client does not know");
+            c.retry(); deliver(sv, c.take_outbox(), 2, 3); to_client(c, sv.take_outbox());
+            CHECK(c.state() == Client::State::Live && c.player() == 1 && sv.players().size() == 1 && sv.stats().logins == 1, "a lost WELCOME: the retry is answered (%d, player %d, %llu logins)", int(c.state()), c.player(), (unsigned long long)sv.stats().logins);
+            // a second login of the same account (another nonce: not a retry) is still refused
+            Client thief(kGame, 100, key_of(100), Nonces{10});
+            thief.connect(kServer); deliver(sv, thief.take_outbox(), 3, 4);
+            CHECK(sv.stats().refused >= 1 && sv.players().size() == 1, "the account is still playing: a second login is refused");
+            CHECK(c.stats().retries == 1, "one retry was made (%llu)", (unsigned long long)c.stats().retries);
+        }
+        // the WELCOME is lost again and again, for longer than the server waits for a silent player: the AUTH repeats are what the server hears, and they keep the connection (found by game_test H)
+        {
+            Server sv(config(2)); Client c(kGame, 100, key_of(100), Nonces{9});
+            c.connect(kServer); deliver(sv, c.take_outbox(), 2, 1); to_client(c, sv.take_outbox());
+            deliver(sv, c.take_outbox(), 2, 2); (void)sv.take_outbox();                         // WELCOME lost
+            uint64_t now = 2;
+            for (int i = 0; i < 4; i++) { now += 100; sv.tick(now); c.retry(); deliver(sv, c.take_outbox(), 2, now); (void)sv.take_outbox(); }      // 400 ticks against a timeout of 120, every WELCOME lost
+            CHECK(sv.players().size() == 1 && sv.stats().timeouts == 0, "a client that keeps asking for its WELCOME is not timed out (%zu players, %llu timeouts)", sv.players().size(), (unsigned long long)sv.stats().timeouts);
+            now += 100; sv.tick(now); c.retry(); deliver(sv, c.take_outbox(), 2, now); to_client(c, sv.take_outbox());
+            CHECK(c.state() == Client::State::Live && sv.players().size() == 1 && sv.stats().logins == 1, "and the next WELCOME that arrives logs it in (%d)", int(c.state()));
+        }
+        // ... but not forever: a repeated AUTH only counts as the player being heard for welcome_grace x timeout_ticks after the login (a captured AUTH replayed from the same address cannot keep a dead connection)
+        {
+            Server sv(config(2)); Client c(kGame, 100, key_of(100), Nonces{9});
+            c.connect(kServer); deliver(sv, c.take_outbox(), 2, 1); to_client(c, sv.take_outbox());
+            deliver(sv, c.take_outbox(), 2, 2); (void)sv.take_outbox();
+            const uint64_t grace = uint64_t(config(2).welcome_grace) * config(2).timeout_ticks;
+            uint64_t now = 2;
+            while (now + 100 <= 2 + grace) { now += 100; sv.tick(now); c.retry(); deliver(sv, c.take_outbox(), 2, now); (void)sv.take_outbox(); }
+            CHECK(sv.players().size() == 1, "still there at the end of the grace (%zu)", sv.players().size());
+            for (int i = 0; i < 4; i++) { now += 100; sv.tick(now); c.retry(); deliver(sv, c.take_outbox(), 2, now); (void)sv.take_outbox(); }      // replays past the grace
+            CHECK(sv.players().empty() && sv.stats().timeouts == 1, "replays of the AUTH past the grace no longer keep it (%zu players, %llu timeouts)", sv.players().size(), (unsigned long long)sv.stats().timeouts);
+        }
+        mix_u64(uint64_t(g_checks));
+    }
+
     // ---- B, C, D: a bad network: latency 5 + jitter 0..4 ticks, 20 % lost, 5 % duplicated
     {
         Rig r({5, 4, 200, 50, 1234}, config());

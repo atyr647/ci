@@ -1,3 +1,7 @@
+// Gate controls only (see game.cpp): -DCELORI_NET_MUTATION=N breaks one rule. 0 in every real build.
+#ifndef CELORI_NET_MUTATION
+#define CELORI_NET_MUTATION 0
+#endif
 #include "session.hpp"
 
 #include <algorithm>
@@ -58,6 +62,9 @@ void Server::receive(Peer from, const uint8_t* data, size_t size, uint64_t now) 
             if (m.game != cfg_.game) { refuse(from, 0, Refusal::Game, "another build of the game"); return; }
             const std::optional<Key> key = cfg_.key_of ? cfg_.key_of(m.account) : std::nullopt;
             if (!key) { refuse(from, 0, Refusal::Account, "unknown account"); return; }
+            // the same HELLO again (the client's retry, or a duplicated datagram): the CHALLENGE it is waiting for again, or nothing when it is past that
+            for (const auto& [c, p] : pending_) if (p.peer == from && p.account == m.account && p.client == m.client_nonce) { Message ch; ch.type = Type::Challenge; ch.connection = c; ch.server_nonce = p.server; send(from, ch, nullptr); return; }
+            for (const auto& [pl, l] : live_) if (l.account == m.account && l.peer == from && l.client == m.client_nonce) { stats_.dropped++; return; }
             for (const auto& [p, l] : live_) if (l.account == m.account) { refuse(from, 0, Refusal::Account, "this account is already playing"); return; }
             if (live_.size() >= cfg_.max_players) { refuse(from, 0, Refusal::Full, "the server is full"); return; }
             Pending p; p.peer = from; p.account = m.account; p.client = m.client_nonce; p.server = cfg_.nonce ? cfg_.nonce() : Nonce{}; p.key = *key; p.since = now;
@@ -69,7 +76,18 @@ void Server::receive(Peer from, const uint8_t* data, size_t size, uint64_t now) 
         }
         case Type::Auth: {
             auto it = pending_.find(conn);
-            if (it == pending_.end() || it->second.peer != from || !decode(data, size, nullptr, &m, &err)) { stats_.dropped++; return; }
+            if (it == pending_.end()) {      // an AUTH again for a login that finished (the WELCOME was lost): proven again, answered again
+                const auto bc = by_connection_.find(conn);
+                if (bc == by_connection_.end()) { stats_.dropped++; return; }
+                Live& l = live_[bc->second];
+                const std::optional<Key> k = cfg_.key_of ? cfg_.key_of(l.account) : std::nullopt;
+                if (l.peer != from || !k || !decode(data, size, nullptr, &m, &err) || !mac_equal(m.proof, login_proof(*k, l.client, l.server, l.connection))) { stats_.dropped++; return; }
+                if (CELORI_NET_MUTATION != 18 && !l.confirmed && (CELORI_NET_MUTATION == 20 || now - l.joined <= uint64_t(cfg_.welcome_grace) * cfg_.timeout_ticks)) l.last_heard = now;      // a client still asking for its WELCOME is alive (control 18: not counted, so a login whose WELCOME keeps getting lost times out under its retries)
+                Message w; w.type = Type::Welcome; w.connection = l.connection; w.sequence = ++l.sequence; w.player = l.player; w.tick = now; w.tick_hz = cfg_.tick_hz;
+                send(from, w, &l.session);
+                return;
+            }
+            if (it->second.peer != from || !decode(data, size, nullptr, &m, &err)) { stats_.dropped++; return; }
             Pending p = it->second;
             pending_.erase(it);
             if (!mac_equal(m.proof, login_proof(p.key, p.client, p.server, p.connection))) { refuse(from, p.connection, Refusal::Auth, "the proof does not match the account's key"); return; }
@@ -77,8 +95,8 @@ void Server::receive(Peer from, const uint8_t* data, size_t size, uint64_t now) 
             int32_t player = cfg_.first_player;
             while (live_.count(player)) player++;
             if (player >= kMaxPlayerNumbers) { refuse(from, p.connection, Refusal::Full, "no player number left"); return; }
-            Live l; l.peer = from; l.connection = p.connection; l.account = p.account; l.player = player; l.session = session_key(p.key, p.client, p.server, p.connection);
-            l.last_heard = now; l.used_through = now; l.newest_input = 0;
+            Live l; l.peer = from; l.connection = p.connection; l.account = p.account; l.player = player; l.client = p.client; l.server = p.server; l.session = session_key(p.key, p.client, p.server, p.connection);
+            l.last_heard = now; l.joined = now; l.used_through = now; l.newest_input = 0;
             live_[player] = l; by_connection_[p.connection] = player;
             Message w; w.type = Type::Welcome; w.connection = p.connection; w.sequence = ++live_[player].sequence; w.player = player; w.tick = now; w.tick_hz = cfg_.tick_hz;
             send(from, w, &live_[player].session);
@@ -91,7 +109,7 @@ void Server::receive(Peer from, const uint8_t* data, size_t size, uint64_t now) 
             if (bc == by_connection_.end()) { stats_.dropped++; return; }
             Live& l = live_[bc->second];
             if (l.peer != from || !decode(data, size, &l.session, &m, &err) || !l.replay.accept(m.sequence)) { stats_.dropped++; return; }
-            l.last_heard = now;
+            l.last_heard = now; l.confirmed = true;      // a signed message after the login: the client has its WELCOME
             if (m.type == Type::Leave) { drop(l.player, Refusal::Left, false); return; }
             if (m.type == Type::Ping) { Message p; p.type = Type::Pong; p.connection = l.connection; p.sequence = ++l.sequence; p.stamp = m.stamp; send(from, p, &l.session); return; }
             if (m.ack > l.acked && m.ack <= l.newest_sent) l.acked = m.ack;          // an ack of a snapshot never sent is ignored
@@ -99,6 +117,7 @@ void Server::receive(Peer from, const uint8_t* data, size_t size, uint64_t now) 
                 const uint64_t t = m.tick + i;
                 if (t <= l.used_through) {                                                                  // that tick is simulated already
                     stats_.inputs_past++;
+                    if (t > l.newest_input) l.newest_input = t;                                             // still the newest the server has heard: a client that began too close needs to be told how far behind it is (found by game_test G)
                     auto r = std::find(l.repeated.begin(), l.repeated.end(), t);
                     if (r != l.repeated.end()) { stats_.inputs_late++; l.repeated.erase(r); }               // the first copy of an input the server had to do without
                     continue;
@@ -145,7 +164,7 @@ bool Server::send_snapshot(int32_t player, uint64_t t, uint64_t baseline, const 
     if (n > kMaxFragments) return false;
     const uint32_t id = ++l.snapshots;
     for (size_t f = 0; f < n; f++) {
-        Message m; m.type = Type::Snapshot; m.connection = l.connection; m.sequence = ++l.sequence; m.tick = t; m.snapshot = id; m.baseline = baseline; m.input_tick = l.used_through;
+        Message m; m.type = Type::Snapshot; m.connection = l.connection; m.sequence = ++l.sequence; m.tick = t; m.snapshot = id; m.baseline = baseline; m.input_tick = l.newest_input;
         m.fragment = uint16_t(f); m.fragments = uint16_t(n);
         const size_t a = f * kMaxFragment, b = std::min(bytes.size(), a + kMaxFragment);
         m.bytes.assign(bytes.begin() + long(a), bytes.begin() + long(b));
@@ -180,6 +199,11 @@ void Client::connect(Peer server) {
     send(h, false);
 }
 
+void Client::retry() {
+    if (state_ == State::Hello) { Message h; h.type = Type::Hello; h.game = game_; h.account = account_; h.client_nonce = client_nonce_; send(h, false); stats_.retries++; }
+    else if (state_ == State::Authenticating) { send(auth_, false); stats_.retries++; }
+}
+
 void Client::receive(Peer from, const uint8_t* data, size_t size) {
     stats_.received++;
     Type type; uint32_t conn;
@@ -191,6 +215,7 @@ void Client::receive(Peer from, const uint8_t* data, size_t size) {
             connection_ = m.connection;
             session_ = session_key(key_, client_nonce_, m.server_nonce, connection_);
             Message a; a.type = Type::Auth; a.connection = connection_; a.proof = login_proof(key_, client_nonce_, m.server_nonce, connection_);
+            auth_ = a;
             send(a, false);
             state_ = State::Authenticating;
             return;

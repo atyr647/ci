@@ -6,6 +6,7 @@
 #include <vector>
 namespace celori {
 struct Input { float x = 0, y = 0, look = 0, look_y = 0; bool run = false, jump = false, interact = false, attack = false, alt = false, menu = false; };
+constexpr int32_t kMaxPlayers = 4096;      // E10 policy: the most players one simulation takes (a policy number, not a measurement)
 // E10: the input of one player other than player 0 for one tick. Lists of these are sorted by player, each player once, players 1 .. kMaxPlayers-1; a player without an entry has the neutral input.
 struct PlayerInput { int32_t player = 0; Input in; };
 // The input of player p (p >= 1) in a sorted list, or the neutral input.

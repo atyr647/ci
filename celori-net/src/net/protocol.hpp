@@ -29,7 +29,7 @@ constexpr size_t kSnapshotFields = 8 + 4 + 8 + 8 + 2 + 2 + 2;                   
 constexpr size_t kMaxFragment = kMaxDatagram - kHeaderSize - kMacSize - kSnapshotFields;            // the bytes of a snapshot one datagram carries
 constexpr uint16_t kMaxFragments = 1024;          // policy: a snapshot of at most ~1.1 MB
 constexpr size_t kMaxReason = 200;
-constexpr int32_t kMaxPlayerNumbers = 4096;       // = kMaxPlayers of scene/components.hpp (asserted where both are seen: runtime/simulation.cpp); kept here so the network code needs no scene headers
+constexpr int32_t kMaxPlayerNumbers = 4096;       // = kMaxPlayers of scene/components.hpp (asserted where both are seen: net/replication.cpp); kept here so the network code needs no scene headers
 
 enum class Type : uint8_t { Hello = 1, Challenge = 2, Auth = 3, Welcome = 4, Refused = 5, Inputs = 6, Snapshot = 7, Leave = 8, Ping = 9, Pong = 10 };
 enum class Refusal : uint8_t { Version = 1, Game = 2, Account = 3, Auth = 4, Full = 5, Protocol = 6, TimedOut = 7, Left = 8, Kicked = 9 };
@@ -64,7 +64,7 @@ struct Message {
     // SNAPSHOT (one fragment)
     uint32_t snapshot = 0;        // the snapshot's number on this connection
     uint64_t baseline = 0;        // the snapshot tick the delta is against (0: none, a full state)
-    uint64_t input_tick = 0;      // the newest tick of this client's input the server has used
+    uint64_t input_tick = 0;      // the newest tick of this client's input the server has received (0: none): how far ahead of the server's tick the client's inputs arrive, which the client steers by
     uint16_t fragment = 0, fragments = 1;
     std::vector<uint8_t> bytes;
     // PING, PONG
