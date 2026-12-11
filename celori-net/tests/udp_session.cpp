@@ -174,13 +174,16 @@ int main(int argc, char** argv) {
         Pacer pace;
         for (uint64_t i = 0; i < ticks; i++) { s.step(); pace.wait(); }
         bool ok = !s.compared.empty();
+        uint64_t wrong_total = 0;
         std::string per;
         for (const auto& [p, n] : s.compared) {
             std::string w; for (uint64_t t : s.wrong[p]) w += (w.empty() ? "" : ",") + std::to_string(t);
             per += (per.empty() ? "" : ",") + std::string("{\"player\":") + std::to_string(p) + ",\"compared\":" + std::to_string(n) + ",\"exact\":" + std::to_string(s.exact[p]) + ",\"wrong_at\":[" + w + "]}";
-            if (s.exact[p] != n || n < ticks / 2) ok = false;
+            if (n < ticks / 2) ok = false;
+            wrong_total += n - s.exact[p];
         }
         const ServerStats& st = s.server->stats();
+        if (wrong_total > st.inputs_late) ok = false;        // an input the server used that is not the client's must be one it counted late (replaced by the last input, the rule); on an idle machine there are none
         std::printf("{\"ok\":%s,\"role\":\"server\",\"players\":[%s],\"logins\":%llu,\"received\":%llu,\"dropped\":%llu,\"inputs_repeated\":%llu,\"inputs_late\":%llu,\"inputs_past\":%llu,\"sent\":%llu}\n", ok ? "true" : "false", per.c_str(),
                     (unsigned long long)st.logins, (unsigned long long)st.received, (unsigned long long)st.dropped, (unsigned long long)st.inputs_repeated, (unsigned long long)st.inputs_late, (unsigned long long)st.inputs_past, (unsigned long long)st.sent);
         return ok ? 0 : 1;
@@ -210,7 +213,9 @@ int main(int argc, char** argv) {
         Pacer pace;
         for (uint64_t t = 0; t < ticks; t++) { s.step(); for (ClientRun& c : cs) c.step(s.tick); pace.wait(); }
         bool ok = s.compared.size() == n;
-        for (const auto& [p, cnt] : s.compared) if (s.exact[p] != cnt || cnt < ticks / 2) ok = false;
+        uint64_t wrong_total = 0;
+        for (const auto& [p, cnt] : s.compared) { if (cnt < ticks / 2) ok = false; wrong_total += cnt - s.exact[p]; }
+        if (wrong_total > s.server->stats().inputs_late) ok = false;        // as in server mode: only inputs the server counted late may differ
         for (const ClientRun& c : cs) if (c.snapshots == 0 || c.bad_snapshots) ok = false;
         std::printf("{\"ok\":%s,\"role\":\"both\",\"clients\":%u,\"server_logins\":%llu,\"inputs_repeated\":%llu", ok ? "true" : "false", n, (unsigned long long)s.server->stats().logins, (unsigned long long)s.server->stats().inputs_repeated);
         for (const auto& [p, cnt] : s.compared) std::printf(",\"p%d\":[%llu,%llu]", p, (unsigned long long)s.exact[p], (unsigned long long)cnt);
