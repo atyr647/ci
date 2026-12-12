@@ -1,0 +1,27 @@
+total 133792
+drwxr-xr-x 2 builder builder      4096 Dec 12 16:01 .
+drwxr-xr-x 8 builder builder      4096 Dec 12 16:21 ..
+-rw-r--r-- 1 builder builder       763 Dec 12 15:54 SHA256SUMS.kernel
+-rw-r--r-- 1 builder builder     62780 Dec 12 16:00 base-files-0.146_1.x86_64.xbps
+-rw-r--r-- 1 builder builder    689585 Dec 12 16:01 bcachefs-dkms-1.36.1_1.x86_64.xbps
+-rw-r--r-- 1 builder builder   1764565 Dec 12 16:01 bcachefs-tools-1.36.1_1.x86_64.xbps
+-rw-r--r-- 1 builder builder    193039 Dec 12 15:54 erofs-utils-1.9.4_1.x86_64.xbps
+-rw-r--r-- 1 builder builder   1052052 Dec 12 16:01 font-jetbrains-mono-2.304_1.x86_64.xbps
+-rw-r--r-- 1 builder builder    463689 Dec 12 16:01 greetd-0.10.3_2.x86_64.xbps
+-rw-r--r-- 1 builder builder    156376 Dec 12 16:01 mk4tcl-2.4.9.7_1.x86_64.xbps
+-rw-r--r-- 1 builder builder    249384 Dec 12 16:01 mkkitfs-1.0.0_1.x86_64.xbps
+-rw-r--r-- 1 builder builder      5971 Dec 12 16:01 ribbon-base-0.1.0_1.x86_64.xbps
+-rw-r--r-- 1 builder builder   1115143 Dec 12 16:01 ribbon-desktop-0.1.0_1.x86_64.xbps
+-rw-r--r-- 1 builder builder     37522 Dec 12 16:01 ribbon-dinit-0.1.0_1.x86_64.xbps
+-rw-r--r-- 1 builder builder      5477 Dec 12 16:01 ribbon-gaming-0.1.0_2.x86_64.xbps
+-rw-r--r-- 1 builder builder     92985 Dec 12 16:01 ribbon-installer-0.1.0_1.x86_64.xbps
+-rw-r--r-- 1 builder builder 116392310 Dec 12 16:01 ribbon-kernel-6.18.64_1.x86_64.xbps
+-rw-r--r-- 1 builder builder  13770778 Dec 12 16:01 ribbon-kernel-headers-6.18.64_1.x86_64.xbps
+-rw-r--r-- 1 builder builder    129573 Dec 12 16:01 ribbon-kit-0.1.0_2.x86_64.xbps
+-rw-r--r-- 1 builder builder     61315 Dec 12 16:01 ribbon-tools-0.1.0_1.x86_64.xbps
+-rw-r--r-- 1 builder builder     27789 Dec 12 16:01 tcl-unix-extra-0.3_1.x86_64.xbps
+-rw-r--r-- 1 builder builder     10306 Dec 12 16:01 tcl-unix-sockets-0.7_2.x86_64.xbps
+-rw-r--r-- 1 builder builder     37559 Dec 12 16:01 tkdnd-2.9.5_1.x86_64.xbps
+-rw-r--r-- 1 builder builder    528545 Dec 12 16:00 wlroots0.20-0.20.2_2.x86_64.xbps
+-rw-r--r-- 1 builder builder     84441 Dec 12 16:00 wlroots0.20-devel-0.20.2_2.x86_64.xbps
+-rw-rw-r-- 1 builder builder      6636 Dec 12 16:01 x86_64-repodata

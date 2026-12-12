@@ -1,0 +1,5 @@
+total 2768912
+drwxr-xr-x 2 root    root          4096 Dec 12 16:21 .
+drwxr-xr-x 8 builder builder       4096 Dec 12 16:21 ..
+-rw-r--r-- 1 root    root    2835349504 Dec 12 16:20 ribbon-0.1.0-x86_64.iso
+-rw-r--r-- 1 root    root            98 Dec 12 16:21 ribbon-0.1.0-x86_64.iso.sha256
