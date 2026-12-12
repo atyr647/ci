@@ -1,0 +1,205 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01Hdracut Warning: ZFS: No hostid found on kernel command line or /etc/hostid.
+dracut Warning: ZFS: Pools may not import correctly.
+ln: failed to create symbolic link '/sysroot/etc/runit/runsvdir/default/': No such file or directory
+[  OK  ] runit-compat
+[  OK  ] early-pseudofs
+[  OK  ] early-kmods
+[  OK  ] udevd
+[  OK  ] early-udev-trigger
+[  OK  ] early-udev-settle
+[1m=> Activating btrfs devices...[m
+Scanning for Btrfs filesystems
+[1m=> Activating LVM devices...[m
+[1m=> Scanning for and importing ZFS pools...[m
+no pools available to import
+[1m=> Mounting ZFS file systems...[m
+[1m=> Setting up keymap to 'us'...[m
+[  OK  ] early-devices
+[1m=> Checking filesystems:[m
+[1m=> Mounting rootfs read-write...[m
+[1m=> Mounting all non-network filesystems...[m
+[  OK  ] early-console
+[  OK  ] early-filesystems
+[  OK  ] dbus-prepare
+[  OK  ] early-apparmor
+[  OK  ] early-sysctl
+[  OK  ] early-misc
+[  OK  ] early-swap
+[  OK  ] system
+[  OK  ] scx
+[  OK  ] dbus
+[  OK  ] bluetoothd
+[  OK  ] power-profiles-daemon
+[  OK  ] elogind
+[  OK  ] NetworkManager
+[  OK  ] turnstiled
+[  OK  ] loginready
+[  OK  ] ribbon-ci-install
+turnstiled: Initializing turnstiled...
+[  OK  ] ribbon-ci-probe
+[  OK  ] greetd
+[STOPPD] ribbon-ci-probe
+RIBBON-CI info install: started; kernel 6.18.64-ribbon_1
+RIBBON-CI info install: booted by UEFI
+[  OK  ] agetty@tty3
+[  OK  ] agetty@tty2
+[  OK  ] boot
+dinit: Could not load service nscd: service description not found.
+RIBBON-CI info install|   2,692,127,994B  40%   41.5MB/s    0:01:34  
+RIBBON-CI info install|   2,783,425,952B  42%   54.9MB/s    0:01:09  
+RIBBON-CI info install|   2,882,077,197B  43%   69.6MB/s    0:00:53  
+RIBBON-CI info install|   2,904,196,561B  43%   62.0MB/s    0:00:59  
+RIBBON-CI info install|   2,919,810,441B  44%   56.9MB/s    0:01:04  
+RIBBON-CI info install|   2,939,583,801B  44%   39.0MB/s    0:01:34  
+RIBBON-CI info install|   2,963,479,937B  44%   20.3MB/s    0:02:59  
+RIBBON-CI info install|   2,981,427,368B  45%   19.1MB/s    0:03:09  
+RIBBON-CI info install|   3,009,542,678B  45%   22.1MB/s    0:02:42  
+RIBBON-CI info install|   3,035,189,498B  45%   23.6MB/s    0:02:31  
+RIBBON-CI info install|   3,052,947,773B  46%   22.1MB/s    0:02:41  
+RIBBON-CI info install|   3,073,225,609B  46%   22.8MB/s    0:02:34  
+RIBBON-CI info install|   3,095,962,362B  46%   21.6MB/s    0:02:42  
+RIBBON-CI info install|   3,114,312,843B  47%   19.7MB/s    0:02:56  
+RIBBON-CI info install|   3,145,816,124B  47%   23.1MB/s    0:02:29  
+RIBBON-CI info install|   3,163,203,235B  47%   22.4MB/s    0:02:33  
+RIBBON-CI info install|   3,203,550,535B  48%   26.8MB/s    0:02:06  
+RIBBON-CI info install|   3,237,290,338B  49%   30.7MB/s    0:01:49  
+RIBBON-CI info install|   3,272,041,652B  49%   31.5MB/s    0:01:45  
+RIBBON-CI info install|   3,306,485,992B  50%   35.8MB/s    0:01:32  
+RIBBON-CI info install|   3,363,503,036B  50%   39.9MB/s    0:01:21  
+RIBBON-CI info install|   3,415,078,446B  51%   44.3MB/s    0:01:12  
+RIBBON-CI info install|   3,461,749,829B  52%   47.3MB/s    0:01:06  
+RIBBON-CI info install|   3,509,324,502B  53%   50.4MB/s    0:01:01  
+RIBBON-CI info install|   3,558,471,097B  53%   48.5MB/s    0:01:02  
+RIBBON-CI info install|   3,599,294,651B  54%   45.5MB/s    0:01:06  
+RIBBON-CI info install|   3,655,667,917B  55%   47.9MB/s    0:01:01  
+RIBBON-CI info install|   3,721,461,236B  56%   52.6MB/s    0:00:54  
+RIBBON-CI info install|   3,766,804,682B  57%   50.6MB/s    0:00:56  
+RIBBON-CI info install|   3,825,006,436B  57%   55.1MB/s    0:00:50  
+RIBBON-CI info install|   3,868,551,565B  58%   52.0MB/s    0:00:52  
+RIBBON-CI info install|   3,918,663,660B  59%   48.0MB/s    0:00:55  
+RIBBON-CI info install|   3,967,693,220B  60%   50.0MB/s    0:00:52  
+RIBBON-CI info install|   4,015,117,009B  60%   47.4MB/s    0:00:54  
+RIBBON-CI info install|   4,057,199,978B  61%   46.9MB/s    0:00:54  
+RIBBON-CI info install|   4,116,300,668B  62%   49.2MB/s    0:00:50  
+RIBBON-CI info install|   4,165,607,018B  63%   49.3MB/s    0:00:49  
+RIBBON-CI info install|   4,235,331,172B  64%   54.5MB/s    0:00:43  
+RIBBON-CI info install|   4,291,947,044B  64%   58.3MB/s    0:00:39  
+RIBBON-CI info install|   4,341,958,989B  65%   56.1MB/s    0:00:40  
+RIBBON-CI info install|   4,396,002,010B  66%   57.0MB/s    0:00:38  
+RIBBON-CI info install|   4,449,533,445B  67%   53.3MB/s    0:00:40  
+RIBBON-CI info install|   4,493,873,637B  68%   50.3MB/s    0:00:42  
+RIBBON-CI info install|   4,564,714,846B  69%   55.4MB/s    0:00:36  
+RIBBON-CI info install|   4,630,415,515B  70%   58.6MB/s    0:00:33  
+RIBBON-CI info install|   4,684,042,793B  70%   58.6MB/s    0:00:32  
+RIBBON-CI info install|   4,740,555,497B  71%   61.7MB/s    0:00:30  
+RIBBON-CI info install|   4,793,740,928B  72%   57.2MB/s    0:00:31  
+RIBBON-CI info install|   4,847,229,638B  73%   54.2MB/s    0:00:32  
+RIBBON-CI info install|   4,893,822,805B  74%   52.4MB/s    0:00:32  
+RIBBON-CI info install|   4,948,743,856B  74%   52.0MB/s    0:00:31  
+RIBBON-CI info install|   4,997,225,685B  75%   50.8MB/s    0:00:31  
+RIBBON-CI info install|   5,051,011,788B  76%   50.8MB/s    0:00:30  
+RIBBON-CI info install|   5,104,331,454B  77%   52.5MB/s    0:00:28  
+RIBBON-CI info install|   5,139,948,543B  77%   47.7MB/s    0:00:30  
+RIBBON-CI info install|   5,166,538,539B  78%   42.2MB/s    0:00:34  
+RIBBON-CI info install|   5,219,295,311B  79%   42.0MB/s    0:00:33  
+RIBBON-CI info install|   5,253,571,171B  79%   37.1MB/s    0:00:36  
+RIBBON-CI info install|   5,308,030,403B  80%   41.8MB/s    0:00:31  
+RIBBON-CI info install|   5,384,384,169B  81%   54.0MB/s    0:00:22  
+RIBBON-CI info install|   5,431,570,089B  82%   51.8MB/s    0:00:22  
+RIBBON-CI info install|   5,481,510,269B  82%   55.7MB/s    0:00:20  
+RIBBON-CI info install|   5,524,374,392B  83%   52.7MB/s    0:00:20  
+RIBBON-CI info install|   5,548,488,210B  83%   40.2MB/s    0:00:26  
+RIBBON-CI info install|   5,609,012,023B  84%   43.8MB/s    0:00:22  
+RIBBON-CI info install|   5,688,598,494B  86%   51.2MB/s    0:00:17  
+RIBBON-CI info install|   5,714,375,348B  86%   47.1MB/s    0:00:18  
+RIBBON-CI info install|   5,743,669,840B  86%   48.2MB/s    0:00:17  
+RIBBON-CI info install|   5,755,667,227B  87%   36.6MB/s    0:00:23  
+RIBBON-CI info install|   5,764,173,431B  87%   18.8MB/s    0:00:44  
+RIBBON-CI info install|   5,780,568,241B  87%   16.5MB/s    0:00:50  
+RIBBON-CI info install|   5,792,919,296B  87%   12.3MB/s    0:01:05  
+RIBBON-CI info install|   5,806,006,270B  87%   12.6MB/s    0:01:03  
+RIBBON-CI info install|   5,822,697,294B  88%   14.6MB/s    0:00:53  
+RIBBON-CI info install|   5,839,375,407B  88%   14.7MB/s    0:00:52  
+RIBBON-CI info install|   5,855,748,788B  88%   15.7MB/s    0:00:47  
+RIBBON-CI info install|   5,881,828,006B  89%   18.7MB/s    0:00:38  
+RIBBON-CI info install|   5,917,836,382B  89%   23.5MB/s    0:00:29  
+RIBBON-CI info install|   5,953,773,534B  90%   28.3MB/s    0:00:23  
+RIBBON-CI info install|   5,991,213,477B  90%   33.4MB/s    0:00:18  
+RIBBON-CI info install|   6,026,672,880B  91%   36.2MB/s    0:00:16  
+RIBBON-CI info install|   6,060,327,213B  91%   35.5MB/s    0:00:15  
+RIBBON-CI info install|   6,096,251,920B  92%   35.5MB/s    0:00:14  
+RIBBON-CI info install|   6,135,656,020B  92%   35.9MB/s    0:00:13  
+RIBBON-CI info install|   6,170,196,381B  93%   35.7MB/s    0:00:12  
+RIBBON-CI info install|   6,205,435,926B  93%   36.1MB/s    0:00:11  
+RIBBON-CI info install|   6,240,154,119B  94%   35.9MB/s    0:00:10  
+RIBBON-CI info install|   6,279,814,150B  95%   35.9MB/s    0:00:09  
+RIBBON-CI info install|   6,324,652,208B  95%   38.5MB/s    0:00:07  
+RIBBON-CI info install|   6,335,174,083B  95%   31.3MB/s    0:00:08  
+RIBBON-CI info install|   6,356,836,340B  96%   28.1MB/s    0:00:08  
+RIBBON-CI info install|   6,382,934,557B  96%   25.0MB/s    0:00:08  
+RIBBON-CI info install|   6,399,172,413B  96%   16.4MB/s    0:00:12  
+RIBBON-CI info install|   6,421,546,512B  97%   19.5MB/s    0:00:09  
+RIBBON-CI info install|   6,448,374,326B  97%   20.7MB/s    0:00:07  
+RIBBON-CI info install|   6,481,160,233B  98%   22.2MB/s    0:00:05  
+RIBBON-CI info install|   6,513,947,173B  98%   28.7MB/s    0:00:03  
+RIBBON-CI info install|   6,588,521,142B  99%   41.7MB/s    0:00:00  
+RIBBON-CI info install| ==> Writing /etc/fstab
+RIBBON-CI info install| ==> Setting up the system
+RIBBON-CI info install| ==> Configuring system
+RIBBON-CI info install| ribbon-postinstall: locale en_US.UTF-8 generated
+RIBBON-CI info install| ==> Post-install configuration
+RIBBON-CI info install| ribbon-postinstall: boot loader: limine
+RIBBON-CI info install| ribbon-postinstall: could not remove zfs
+RIBBON-CI info install| ribbon-postinstall: removed live-session settings and unused packages: installer zfsbootmenu bcachefs-module grub-btrfs grub-efi os-prober
+RIBBON-CI info install| ribbon-postinstall: enabled services: NetworkManager agetty@tty2 agetty@tty3 bluetoothd chronyd cronie greetd nftables power-profiles-daemon ribbon-boot-ok ribbon-ci-probe ribbon-health ribbon-power-limit ribbon-reserve scx 
+RIBBON-CI info install| ribbon-postinstall: firewall on, AppArmor enforcing
+RIBBON-CI info install|  ok  hardware setup done
+RIBBON-CI info install| ribbon-postinstall: disk reserve: btrfs: simple quotas enabled
+RIBBON-CI info install| ==> Boot loader
+RIBBON-CI info install| ==> Installing the boot loader
+RIBBON-CI info install| ribbon-postinstall: initramfs rebuilt for: 6.18.64-ribbon_1 6.18.67_1 
+RIBBON-CI info install| ribbon-postinstall: Limine installed (2 menu entries)
+RIBBON-CI info install| ==> Your account
+RIBBON-CI info install| ==> Creating tester
+RIBBON-CI info install| ribbon-postinstall: game drive entries use nofail
+RIBBON-CI info install| Sat Dec 12 17:22:47 2026 <3> SystemCmd.cc(doWait):238 command "/usr/bin/systemctl enable --now snapper-timeline.timer" not found
+RIBBON-CI info install| ribbon-postinstall: btrfs snapshots configured (bootable from the limine menu)
+RIBBON-CI info install| ==> Done. Remove the install media and reboot into Ribbon OS.
+RIBBON-CI ok   install: ribbon-install finished in 212 s
+RIBBON-CI ok   install: the probe is in the installed system (/dev/vda2)
+RIBBON-CI install-done
+[STOPPD] early-udev-settle
+[STOPPD] early-udev-trigger
+[STOPPD] early-apparmor
+[STOPPD] runit-compat
+[STOPPD] boot
+[STOPPD] ribbon-ci-install
+[STOPPD] greetd
+[STOPPD] power-profiles-daemon
+[STOPPD] agetty@tty2
+[STOPPD] elogind
+[STOPPD] bluetoothd
+[STOPPD] agetty@tty3
+[STOPPD] loginready
+[STOPPD] NetworkManager
+[STOPPD] dbus
+[STOPPD] dbus-prepare
+turnstiled: pam_elogind(turnstiled:session): Failed to connect to system bus: Connection refused
+[STOPPD] turnstiled
+[STOPPD] scx
+[STOPPD] system
+[STOPPD] early-misc
+[STOPPD] early-sysctl
+[STOPPD] early-swap
+[STOPPD] early-filesystems
+[STOPPD] early-devices
+[STOPPD] early-console
+[STOPPD] udevd
+[STOPPD] early-kmods
+[STOPPD] early-pseudofs
+Sending TERM/KILL to all processes...
+Executing shutdown hook...
+Seeding 256 bits and crediting
+Saving 256 bits of creditable seed for next boot
+Issuing shutdown via kernel...
+[  225.099067] reboot: Power down

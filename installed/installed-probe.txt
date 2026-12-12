@@ -1,0 +1,263 @@
+RIBBON-CI info install: started; kernel 6.18.64-ribbon_1
+RIBBON-CI info install: booted by UEFI
+RIBBON-CI info install|   2,692,127,994B  40%   41.5MB/s    0:01:34  
+RIBBON-CI info install|   2,783,425,952B  42%   54.9MB/s    0:01:09  
+RIBBON-CI info install|   2,882,077,197B  43%   69.6MB/s    0:00:53  
+RIBBON-CI info install|   2,904,196,561B  43%   62.0MB/s    0:00:59  
+RIBBON-CI info install|   2,919,810,441B  44%   56.9MB/s    0:01:04  
+RIBBON-CI info install|   2,939,583,801B  44%   39.0MB/s    0:01:34  
+RIBBON-CI info install|   2,963,479,937B  44%   20.3MB/s    0:02:59  
+RIBBON-CI info install|   2,981,427,368B  45%   19.1MB/s    0:03:09  
+RIBBON-CI info install|   3,009,542,678B  45%   22.1MB/s    0:02:42  
+RIBBON-CI info install|   3,035,189,498B  45%   23.6MB/s    0:02:31  
+RIBBON-CI info install|   3,052,947,773B  46%   22.1MB/s    0:02:41  
+RIBBON-CI info install|   3,073,225,609B  46%   22.8MB/s    0:02:34  
+RIBBON-CI info install|   3,095,962,362B  46%   21.6MB/s    0:02:42  
+RIBBON-CI info install|   3,114,312,843B  47%   19.7MB/s    0:02:56  
+RIBBON-CI info install|   3,145,816,124B  47%   23.1MB/s    0:02:29  
+RIBBON-CI info install|   3,163,203,235B  47%   22.4MB/s    0:02:33  
+RIBBON-CI info install|   3,203,550,535B  48%   26.8MB/s    0:02:06  
+RIBBON-CI info install|   3,237,290,338B  49%   30.7MB/s    0:01:49  
+RIBBON-CI info install|   3,272,041,652B  49%   31.5MB/s    0:01:45  
+RIBBON-CI info install|   3,306,485,992B  50%   35.8MB/s    0:01:32  
+RIBBON-CI info install|   3,363,503,036B  50%   39.9MB/s    0:01:21  
+RIBBON-CI info install|   3,415,078,446B  51%   44.3MB/s    0:01:12  
+RIBBON-CI info install|   3,461,749,829B  52%   47.3MB/s    0:01:06  
+RIBBON-CI info install|   3,509,324,502B  53%   50.4MB/s    0:01:01  
+RIBBON-CI info install|   3,558,471,097B  53%   48.5MB/s    0:01:02  
+RIBBON-CI info install|   3,599,294,651B  54%   45.5MB/s    0:01:06  
+RIBBON-CI info install|   3,655,667,917B  55%   47.9MB/s    0:01:01  
+RIBBON-CI info install|   3,721,461,236B  56%   52.6MB/s    0:00:54  
+RIBBON-CI info install|   3,766,804,682B  57%   50.6MB/s    0:00:56  
+RIBBON-CI info install|   3,825,006,436B  57%   55.1MB/s    0:00:50  
+RIBBON-CI info install|   3,868,551,565B  58%   52.0MB/s    0:00:52  
+RIBBON-CI info install|   3,918,663,660B  59%   48.0MB/s    0:00:55  
+RIBBON-CI info install|   3,967,693,220B  60%   50.0MB/s    0:00:52  
+RIBBON-CI info install|   4,015,117,009B  60%   47.4MB/s    0:00:54  
+RIBBON-CI info install|   4,057,199,978B  61%   46.9MB/s    0:00:54  
+RIBBON-CI info install|   4,116,300,668B  62%   49.2MB/s    0:00:50  
+RIBBON-CI info install|   4,165,607,018B  63%   49.3MB/s    0:00:49  
+RIBBON-CI info install|   4,235,331,172B  64%   54.5MB/s    0:00:43  
+RIBBON-CI info install|   4,291,947,044B  64%   58.3MB/s    0:00:39  
+RIBBON-CI info install|   4,341,958,989B  65%   56.1MB/s    0:00:40  
+RIBBON-CI info install|   4,396,002,010B  66%   57.0MB/s    0:00:38  
+RIBBON-CI info install|   4,449,533,445B  67%   53.3MB/s    0:00:40  
+RIBBON-CI info install|   4,493,873,637B  68%   50.3MB/s    0:00:42  
+RIBBON-CI info install|   4,564,714,846B  69%   55.4MB/s    0:00:36  
+RIBBON-CI info install|   4,630,415,515B  70%   58.6MB/s    0:00:33  
+RIBBON-CI info install|   4,684,042,793B  70%   58.6MB/s    0:00:32  
+RIBBON-CI info install|   4,740,555,497B  71%   61.7MB/s    0:00:30  
+RIBBON-CI info install|   4,793,740,928B  72%   57.2MB/s    0:00:31  
+RIBBON-CI info install|   4,847,229,638B  73%   54.2MB/s    0:00:32  
+RIBBON-CI info install|   4,893,822,805B  74%   52.4MB/s    0:00:32  
+RIBBON-CI info install|   4,948,743,856B  74%   52.0MB/s    0:00:31  
+RIBBON-CI info install|   4,997,225,685B  75%   50.8MB/s    0:00:31  
+RIBBON-CI info install|   5,051,011,788B  76%   50.8MB/s    0:00:30  
+RIBBON-CI info install|   5,104,331,454B  77%   52.5MB/s    0:00:28  
+RIBBON-CI info install|   5,139,948,543B  77%   47.7MB/s    0:00:30  
+RIBBON-CI info install|   5,166,538,539B  78%   42.2MB/s    0:00:34  
+RIBBON-CI info install|   5,219,295,311B  79%   42.0MB/s    0:00:33  
+RIBBON-CI info install|   5,253,571,171B  79%   37.1MB/s    0:00:36  
+RIBBON-CI info install|   5,308,030,403B  80%   41.8MB/s    0:00:31  
+RIBBON-CI info install|   5,384,384,169B  81%   54.0MB/s    0:00:22  
+RIBBON-CI info install|   5,431,570,089B  82%   51.8MB/s    0:00:22  
+RIBBON-CI info install|   5,481,510,269B  82%   55.7MB/s    0:00:20  
+RIBBON-CI info install|   5,524,374,392B  83%   52.7MB/s    0:00:20  
+RIBBON-CI info install|   5,548,488,210B  83%   40.2MB/s    0:00:26  
+RIBBON-CI info install|   5,609,012,023B  84%   43.8MB/s    0:00:22  
+RIBBON-CI info install|   5,688,598,494B  86%   51.2MB/s    0:00:17  
+RIBBON-CI info install|   5,714,375,348B  86%   47.1MB/s    0:00:18  
+RIBBON-CI info install|   5,743,669,840B  86%   48.2MB/s    0:00:17  
+RIBBON-CI info install|   5,755,667,227B  87%   36.6MB/s    0:00:23  
+RIBBON-CI info install|   5,764,173,431B  87%   18.8MB/s    0:00:44  
+RIBBON-CI info install|   5,780,568,241B  87%   16.5MB/s    0:00:50  
+RIBBON-CI info install|   5,792,919,296B  87%   12.3MB/s    0:01:05  
+RIBBON-CI info install|   5,806,006,270B  87%   12.6MB/s    0:01:03  
+RIBBON-CI info install|   5,822,697,294B  88%   14.6MB/s    0:00:53  
+RIBBON-CI info install|   5,839,375,407B  88%   14.7MB/s    0:00:52  
+RIBBON-CI info install|   5,855,748,788B  88%   15.7MB/s    0:00:47  
+RIBBON-CI info install|   5,881,828,006B  89%   18.7MB/s    0:00:38  
+RIBBON-CI info install|   5,917,836,382B  89%   23.5MB/s    0:00:29  
+RIBBON-CI info install|   5,953,773,534B  90%   28.3MB/s    0:00:23  
+RIBBON-CI info install|   5,991,213,477B  90%   33.4MB/s    0:00:18  
+RIBBON-CI info install|   6,026,672,880B  91%   36.2MB/s    0:00:16  
+RIBBON-CI info install|   6,060,327,213B  91%   35.5MB/s    0:00:15  
+RIBBON-CI info install|   6,096,251,920B  92%   35.5MB/s    0:00:14  
+RIBBON-CI info install|   6,135,656,020B  92%   35.9MB/s    0:00:13  
+RIBBON-CI info install|   6,170,196,381B  93%   35.7MB/s    0:00:12  
+RIBBON-CI info install|   6,205,435,926B  93%   36.1MB/s    0:00:11  
+RIBBON-CI info install|   6,240,154,119B  94%   35.9MB/s    0:00:10  
+RIBBON-CI info install|   6,279,814,150B  95%   35.9MB/s    0:00:09  
+RIBBON-CI info install|   6,324,652,208B  95%   38.5MB/s    0:00:07  
+RIBBON-CI info install|   6,335,174,083B  95%   31.3MB/s    0:00:08  
+RIBBON-CI info install|   6,356,836,340B  96%   28.1MB/s    0:00:08  
+RIBBON-CI info install|   6,382,934,557B  96%   25.0MB/s    0:00:08  
+RIBBON-CI info install|   6,399,172,413B  96%   16.4MB/s    0:00:12  
+RIBBON-CI info install|   6,421,546,512B  97%   19.5MB/s    0:00:09  
+RIBBON-CI info install|   6,448,374,326B  97%   20.7MB/s    0:00:07  
+RIBBON-CI info install|   6,481,160,233B  98%   22.2MB/s    0:00:05  
+RIBBON-CI info install|   6,513,947,173B  98%   28.7MB/s    0:00:03  
+RIBBON-CI info install|   6,588,521,142B  99%   41.7MB/s    0:00:00  
+RIBBON-CI info install| ==> Writing /etc/fstab
+RIBBON-CI info install| ==> Setting up the system
+RIBBON-CI info install| ==> Configuring system
+RIBBON-CI info install| ribbon-postinstall: locale en_US.UTF-8 generated
+RIBBON-CI info install| ==> Post-install configuration
+RIBBON-CI info install| ribbon-postinstall: boot loader: limine
+RIBBON-CI info install| ribbon-postinstall: could not remove zfs
+RIBBON-CI info install| ribbon-postinstall: removed live-session settings and unused packages: installer zfsbootmenu bcachefs-module grub-btrfs grub-efi os-prober
+RIBBON-CI info install| ribbon-postinstall: enabled services: NetworkManager agetty@tty2 agetty@tty3 bluetoothd chronyd cronie greetd nftables power-profiles-daemon ribbon-boot-ok ribbon-ci-probe ribbon-health ribbon-power-limit ribbon-reserve scx 
+RIBBON-CI info install| ribbon-postinstall: firewall on, AppArmor enforcing
+RIBBON-CI info install|  ok  hardware setup done
+RIBBON-CI info install| ribbon-postinstall: disk reserve: btrfs: simple quotas enabled
+RIBBON-CI info install| ==> Boot loader
+RIBBON-CI info install| ==> Installing the boot loader
+RIBBON-CI info install| ribbon-postinstall: initramfs rebuilt for: 6.18.64-ribbon_1 6.18.67_1 
+RIBBON-CI info install| ribbon-postinstall: Limine installed (2 menu entries)
+RIBBON-CI info install| ==> Your account
+RIBBON-CI info install| ==> Creating tester
+RIBBON-CI info install| ribbon-postinstall: game drive entries use nofail
+RIBBON-CI info install| Sat Dec 12 17:22:47 2026 <3> SystemCmd.cc(doWait):238 command "/usr/bin/systemctl enable --now snapper-timeline.timer" not found
+RIBBON-CI info install| ribbon-postinstall: btrfs snapshots configured (bootable from the limine menu)
+RIBBON-CI info install| ==> Done. Remove the install media and reboot into Ribbon OS.
+RIBBON-CI ok   install: ribbon-install finished in 212 s
+RIBBON-CI ok   install: the probe is in the installed system (/dev/vda2)
+RIBBON-CI install-done
+RIBBON-CI info [boot] probe phase 1; kernel 6.18.64-ribbon_1; root=UUID=d3b91a63-6d1e-496c-bc57-06e767a1af27 rootfstype=btrfs rootflags=subvol=@ rw quiet loglevel=3 rd.udev.log_level=3 nowatchdog split_lock_detect=off apparmor=1 security=apparmor
+RIBBON-CI ok   [boot] dinit is PID 1
+RIBBON-CI ok   [boot] booted by UEFI
+RIBBON-CI ok   [boot] greetd (the login screen) is running (after 0 s)
+RIBBON-CI ok   [boot] elogind is running (after 0 s)
+RIBBON-CI ok   [postinstall] boot-choice: BOOTLOADER=limine
+RIBBON-CI ok   [postinstall] live-cleanup: no live-session marker or autologin left
+RIBBON-CI ok   [postinstall] services: greetd is enabled
+RIBBON-CI ok   [postinstall] services: NetworkManager is enabled
+RIBBON-CI ok   [postinstall] services: ribbon-boot-ok is enabled
+RIBBON-CI ok   [postinstall] services: ribbon-reserve is enabled
+RIBBON-CI ok   [postinstall] services: nftables is enabled
+RIBBON-CI ok   [postinstall] services: greetd is started (after 0 s)
+RIBBON-CI ok   [postinstall] services: NetworkManager is started (after 0 s)
+RIBBON-CI ok   [postinstall] services: ribbon-reserve is started (after 0 s)
+RIBBON-CI ok   [postinstall] security: Ribbon's nftables ruleset is /etc/nftables.conf
+RIBBON-CI ok   [postinstall] security: the firewall is loaded (input policy drop)
+RIBBON-CI ok   [postinstall] security: AppArmor on the kernel command line
+RIBBON-CI ok   [postinstall] bootloader: /boot/limine.conf has a menu entry for the running kernel
+RIBBON-CI ok   [postinstall] bootloader: Limine's EFI binary is on the EFI partition
+RIBBON-CI ok   [postinstall] bootloader: the firmware has a 'Ribbon OS (Limine)' entry
+RIBBON-CI ok   [postinstall] snapshots: snapper's root config lists snapshots
+RIBBON-CI ok   [postinstall] snapshots: /.snapshots is the @snapshots subvolume
+RIBBON-CI ok   [postinstall] fstab: /home is mounted
+RIBBON-CI ok   [postinstall] fstab: /swap is mounted
+RIBBON-CI ok   [postinstall] fstab: /.snapshots is mounted
+RIBBON-CI ok   [postinstall] fstab: /boot is mounted
+RIBBON-CI ok   [postinstall] account: tester is an administrator (wheel)
+RIBBON-CI ok   [postinstall] account: root is locked
+RIBBON-CI ok   [postinstall] hostname ribbon-ci
+RIBBON-CI ok   [swap] zram swap is on at boot (ribbon-swap boot) (after 0 s)
+RIBBON-CI ok   [swap] swap.conf: ZRAM_SIZE=50% (the installer's zram choice)
+RIBBON-CI ok   [swap] vm.swappiness is 180 for zram
+RIBBON-CI ok   [swap] ribbon-swap set file=256M
+RIBBON-CI ok   [swap]   /swap/swapfile is on
+RIBBON-CI ok   [swap]   and in /etc/fstab
+RIBBON-CI ok   [swap]   and NOCOW in @swap (btrfs filesystem mkswapfile)
+RIBBON-CI ok   [swap] ribbon-swap set file=off
+RIBBON-CI ok   [swap]   the swap file is off, gone and out of /etc/fstab
+RIBBON-CI ok   [swap]   zram is still on
+RIBBON-CI info [swap] | NAME       TYPE      SIZE USED PRIO
+RIBBON-CI info [swap] | /dev/zram0 partition 2.9G   0B  100
+RIBBON-CI info [swap] | NAME       ALGORITHM DISKSIZE DATA COMPR TOTAL STREAMS MOUNTPOINT
+RIBBON-CI info [swap] | /dev/zram0 zstd          2.9G   4K   59B   20K         [SWAP]
+RIBBON-CI info [swap] | 
+RIBBON-CI info [swap] | # Written by ribbon-swap. Change with: ribbon swap set ...
+RIBBON-CI info [swap] | ZRAM_SIZE=50%
+RIBBON-CI info [swap] | ZRAM_ALGO=zstd
+RIBBON-CI info [swap] | SWAPFILE_SIZE=off
+RIBBON-CI info [swap] | HIBERNATE=no
+RIBBON-CI ok   [reserve] the service wrote its state (/run/ribbon/reserve) (after 0 s)
+RIBBON-CI ok   [reserve] state: the spare is present
+RIBBON-CI ok   [reserve] the spare file /swap/ribbon-spare holds 2G
+RIBBON-CI ok   [reserve] btrfs simple quotas are on
+RIBBON-CI ok   [reserve] @home is capped (qgroup 0/262, limit 20941500416 bytes)
+RIBBON-CI info [reserve] | For your files:  19.5 GB left
+RIBBON-CI info [reserve] | For the system:  32.5 GB free, of which 15.0 GB is kept for it alone
+RIBBON-CI info [reserve] | Spare:           2.0 GB held for emergencies
+RIBBON-CI ok   [reserve] ribbon-reserve status reports the room left
+RIBBON-CI ok   [reserve] the user may still write (64 MiB in their home)
+RIBBON-CI ok   [reserve] a user file reaching into the reserve is refused (fallocate: fallocate failed: Disk quota exceeded)
+RIBBON-CI ok   [reserve]   (the disk itself had room for it: 34832875520 bytes free)
+RIBBON-CI ok   [reserve] release: the spare is deleted and the state says released, critical
+RIBBON-CI ok   [reserve] apply: the spare is made again
+RIBBON-CI ok   [reserve] the service starts again
+RIBBON-CI info [doctor] | ==> Init
+RIBBON-CI info [doctor] |  ok  dinit is PID 1
+RIBBON-CI info [doctor] |  ok  no failed services
+RIBBON-CI info [doctor] |  ok  all installed runit services have dinit equivalents
+RIBBON-CI info [doctor] | ==> Snapshots
+RIBBON-CI info [doctor] |  ok  snapshot backend: btrfs
+RIBBON-CI info [doctor] | ==> Kernel
+RIBBON-CI info [doctor] |  ok  running 6.18.64-ribbon_1
+RIBBON-CI info [doctor] |  ok  2 kernels in /boot (fallback available)
+RIBBON-CI info [doctor] |  ok  sched_ext: disabled 
+RIBBON-CI info [doctor] | ==> Boot
+RIBBON-CI info [doctor] |  ok  Limine menu: 3 entries, 1 snapshot entries
+RIBBON-CI info [doctor] | ==> Storage
+RIBBON-CI info [doctor] |  ok  / is 15% full
+RIBBON-CI info [doctor] |  ok  /boot is 5% full
+RIBBON-CI info [doctor] |  ok  swap: /dev/zram0 2.9G 
+RIBBON-CI info [doctor] | ==> Packages
+RIBBON-CI info [doctor] |  ok  package database consistent
+RIBBON-CI info [doctor] |  ok  no pending .new config files
+RIBBON-CI info [doctor] | ==> Graphics
+RIBBON-CI info [doctor] |      00:01.0 VGA compatible controller: Red Hat, Inc. Virtio 1.0 GPU (rev 01)
+RIBBON-CI info [doctor] |      	Kernel driver in use: virtio-pci
+RIBBON-CI info [doctor] | 
+RIBBON-CI info [doctor] |  ok  no problems found
+RIBBON-CI ok   [doctor] its exit status (0) is the number of problems it reports
+RIBBON-CI ok   [doctor] it finds dinit as PID 1
+RIBBON-CI ok   [doctor] it finds no failed service
+RIBBON-CI ok   [doctor] it finds the btrfs snapshots
+RIBBON-CI ok   [doctor] it reads the Limine menu
+RIBBON-CI ok   [doctor] it sees the swap
+RIBBON-CI ok   [doctor] no problem beyond a fresh install's single kernel
+RIBBON-CI ok   [doctor] the boot's own check wrote /var/lib/ribbon/health (the ribbon-health service) (after 84 s)
+RIBBON-CI ok   [doctor]   it found what ribbon-doctor finds now (0 problems)
+RIBBON-CI ok   [update] the network is up (for the repositories) (after 0 s)
+RIBBON-CI info [update] | ==> Taking a snapshot before updating
+RIBBON-CI info [update] | 2
+RIBBON-CI info [update] | ==> if the next 3 boots don't reach the login screen, snapshot 2 starts instead
+RIBBON-CI info [update] | ==> Syncing repositories
+RIBBON-CI info [update] | ERROR: [reposync] failed to fetch file `https://github.com/atyr647/ribbon/releases/download/repo-current/x86_64-repodata': Not Found
+RIBBON-CI info [update] | [*] Updating repository `https://github.com/atyr647/ribbon/releases/download/repo-current/x86_64-repodata' ...
+RIBBON-CI info [update] | [*] Updating repository `https://repo-default.voidlinux.org/current/x86_64-repodata' ...
+RIBBON-CI info [update] | [*] Updating repository `https://repo-default.voidlinux.org/current/nonfree/x86_64-repodata' ...
+RIBBON-CI info [update] | [*] Updating repository `https://repo-default.voidlinux.org/current/multilib/x86_64-repodata' ...
+RIBBON-CI info [update] | [*] Updating repository `https://repo-default.voidlinux.org/current/multilib/nonfree/x86_64-repodata' ...
+RIBBON-CI info [update] | ==> Updating the package manager
+RIBBON-CI info [update] | Package 'xbps' is up to date.
+RIBBON-CI info [update] | ==> Updating the system
+RIBBON-CI info [update] | ==> Refreshing the boot menu
+RIBBON-CI info [update] | ==> Updating Flatpak apps
+RIBBON-CI info [update] | 
+RIBBON-CI info [update] | Nothing to update.
+RIBBON-CI info [update] | ==> Not checking app kits: they belong to each user (run: kit check)
+RIBBON-CI info [update] |  ok  System is up to date
+RIBBON-CI ok   [update] ribbon-update -y finished in 6 s
+RIBBON-CI ok   [update] it took a snapshot first (2,single,ribbon update 2026-12-12; the newest before was 1)
+RIBBON-CI ok   [update] the boot fallback is armed (/boot/ribbon/trying: # Ribbon OS boot try counter (ribbon-snapshot arm; docs/SYSTEM-UPDATES.md 7.8) tries=3 snapshot=2 state=trying armed=2d81b526-5ad0-420b-9ec2-13feef3e8ef5 )
+RIBBON-CI ok   [update] every runit service has its dinit service after the update
+RIBBON-CI ok   [update] the boot menu still has its kernels
+RIBBON-CI ok   [update] the boot menu lists the snapshots
+RIBBON-CI done
+RIBBON-CI info [boot] probe phase 2; kernel 6.18.64-ribbon_1; root=UUID=d3b91a63-6d1e-496c-bc57-06e767a1af27 rootfstype=btrfs rootflags=subvol=@ rw quiet loglevel=3 rd.udev.log_level=3 nowatchdog split_lock_detect=off apparmor=1 security=apparmor
+RIBBON-CI ok   [boot] dinit is PID 1
+RIBBON-CI ok   [boot] booted by UEFI
+RIBBON-CI ok   [boot] greetd (the login screen) is running (after 0 s)
+RIBBON-CI ok   [boot] elogind is running (after 0 s)
+RIBBON-CI info [after-update] kernel 6.18.64-ribbon_1; last update: 2026-12-12
+RIBBON-CI ok   [after-update] ribbon-boot-ok marked the updated system's boot good (after 18 s)
+RIBBON-CI info [after-update] | [    1.629994] ribbon-boot: trying the updated system (2 tries left after this one)
+RIBBON-CI info [after-update] | [   23.609150] ribbon-boot-ok: boot marked good (session 1 up for 15 s)
+RIBBON-CI ok   [after-update] the boot try counter is cleared
+RIBBON-CI ok   [after-update] the last good boot is recorded
+RIBBON-CI ok   [after-update] no dinit service failed
+RIBBON-CI done
