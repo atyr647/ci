@@ -1,0 +1,18 @@
+# DejaVu: the fallback faces (text the shell's faces lack, the installer's console-free screens). Their fontconfig
+# rules are available, not enabled. Checksum: Void's.
+name=font-dejavu
+kit=org.dejavu-fonts.dejavu
+version=2.37
+revision=1
+summary="DejaVu typefaces: the fallback text"
+license="Bitstream-Vera AND LicenseRef-Public-Domain"
+source="https://downloads.sourceforge.net/dejavu/dejavu-fonts-ttf-2.37.tar.bz2"
+sha256="fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7"
+srcdir="dejavu-fonts-ttf-2.37"
+build_needs="org.gnu.coreutils org.gnu.bash org.gnu.findutils"
+
+stage() {
+	for f in ttf/*.ttf; do install -Dm644 "$f" "$DESTDIR/usr/share/fonts/TTF/$(basename "$f")"; done
+	for f in fontconfig/*.conf; do install -Dm644 "$f" "$DESTDIR/usr/share/fontconfig/conf.avail/$(basename "$f")"; done
+	install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/font-dejavu/LICENSE"
+}

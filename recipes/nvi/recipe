@@ -1,0 +1,35 @@
+# nvi: the console editor (vi, ex, view). Debian's maintained 1.81.6 (its source and patch series, checked against the
+# sha256 in Debian's signed nvi_1.81.6-24.dsc), built as Debian builds it: wide characters, the C locale, no Tcl/Perl
+# scripting.
+name=nvi
+kit=org.debian.nvi
+version=1.81.6
+revision=1
+summary="The Berkeley vi editor"
+license="BSD-3-Clause"
+source="https://deb.debian.org/debian/pool/main/n/nvi/nvi_1.81.6.orig.tar.gz https://deb.debian.org/debian/pool/main/n/nvi/nvi_1.81.6-24.debian.tar.xz"
+sha256="8bc348889159a34cf268f80720b26f459dbd723b5616107d36739d007e4c978d eb79297e36c3254a3961a83ff41d99d82062627919be4d7c820e75031492d86c"
+srcdir="nvi-1.81.6"
+needs="org.gnu.glibc org.gnu.ncurses com.oracle.db"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.gnu.patch org.gnu.ncurses com.oracle.db"
+
+build() {
+	# Debian's patch series (its GCC 15 and C23 fixes among them), in its order
+	grep -v '^#' ../debian/patches/series | while read -r p; do
+		[ -n "$p" ] || continue
+		patch -p1 -s < "../debian/patches/$p" || exit 1
+	done
+	cd build.unix
+	vi_cv_path_shell=/bin/sh vi_cv_revoke=no vi_cv_sprintf_count=yes vi_cv_path_preserve=/var/tmp \
+		../dist/configure --prefix=/usr --disable-curses --disable-shared --enable-static --enable-widechar \
+		--disable-threads --without-x --datadir=/usr/share --mandir=/usr/share/man --program-prefix=n
+	sed -i -e '/define.*_PATH_MSGCAT/ s/".*"/"\/usr\/share\/vi\/catalog\/"/' pathnames.h
+	make -j"$JOBS"
+}
+
+stage() {
+	make -C build.unix DESTDIR="$DESTDIR" install
+	rm -rf "$DESTDIR/usr/share/man/cat1" "$DESTDIR/usr/lib" "$DESTDIR/usr/share/vi/perl" "$DESTDIR/usr/share/vi/tcl"
+	# the only vi on the system: vi, ex and view are its names too
+	for n in vi ex view; do ln -s "n$n" "$DESTDIR/usr/bin/$n"; done
+}

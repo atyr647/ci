@@ -1,0 +1,9 @@
+type = scripted
+command = /usr/lib/ribbon/boot.sh kmods
+restart = false
+# no time limit, as for early-devices and early-filesystems (and Void's core-services): loading the modules can outlast
+# dinit's default 60 s on a slow machine (it did on an emulated one, 11 Dec), and a timed-out step fails `system`, the
+# whole boot
+start-timeout = 0
+log-type = buffer
+depends-on: early-pseudofs

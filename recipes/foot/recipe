@@ -1,0 +1,25 @@
+# foot: Ribbon's session terminal (ribbon-theme writes its foot.ini). Its terminfo entry is ncurses' own (ncurses 6.5
+# has foot and foot-direct), so foot installs none; no utmp records (no libutempter); without manual pages. Checksum:
+# Void's.
+name=foot
+kit=org.codeberg.dnkl.foot
+version=1.28.0
+revision=1
+summary="A fast Wayland terminal emulator"
+license="MIT"
+source="https://codeberg.org/dnkl/foot/archive/1.28.0.tar.gz"
+distfile="foot-1.28.0.tar.gz"
+sha256="4296be402b5684d049534598e69db92b918f92beac9dab76b585207045f0b037"
+srcdir="foot"
+needs="org.gnu.glibc org.codeberg.dnkl.fcft org.cairographics.pixman org.freedesktop.wayland org.xkbcommon.libxkbcommon org.freedesktop.fontconfig io.github.juliastrings.utf8proc org.gnu.ncurses"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.freedesktop.wayland org.freedesktop.wayland-protocols org.codeberg.dnkl.tllist org.codeberg.dnkl.fcft org.cairographics.pixman org.xkbcommon.libxkbcommon org.freedesktop.fontconfig org.freetype.freetype io.github.harfbuzz.harfbuzz io.github.juliastrings.utf8proc org.gnu.ncurses"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Ddocs=disabled -Dtests=false -Dthemes=true -Dime=true -Dgrapheme-clustering=enabled -Dterminfo=disabled \
+		-Dutmp-backend=none
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

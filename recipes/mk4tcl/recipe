@@ -1,0 +1,34 @@
+# mk4tcl: Metakit for Tcl (Mk4tcl), the database kit's files are written in (kitfmt reads them, kitpack writes them,
+# and `kit` keeps its own state in one). Built from the owner's Metakit fork, branch kit-fixes, at the commit mkkitfs is
+# tested with, with Metakit's own TEA build and srcpkgs/mk4tcl's config.h (right on every architecture). patches/:
+# ported to Tcl 9 (it builds and passes Metakit's tests on 8.6 and 9.1). The commit archive comes through the CI
+# repository (decision 175); checksum: the xbps template's.
+name=mk4tcl
+kit=org.ribbon.mk4tcl
+version=2.4.9.7
+revision=1
+summary="Metakit embedded database for Tcl (Mk4tcl)"
+license="MIT"
+source="https://github.com/atyr647/metakit/archive/bfab99245cc381b961bdf483997d2c5a5595309d.tar.gz"
+sha256="e49d7448221b5a666a53fd8f4c6aba2af420bb1409c69314507b67e4ffc4d118"
+distfile="metakit-bfab99245cc381b961bdf483997d2c5a5595309d.tar.gz"
+srcdir="metakit-bfab99245cc381b961bdf483997d2c5a5595309d"
+needs="org.gnu.glibc org.gnu.gcc org.tcl-lang.tcl"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz org.tcl-lang.tcl"
+
+build() {
+	mkdir -p build
+	cd build
+	CC=g++ sh ../tcl/configure --prefix=/usr --with-tcl=/usr/lib --with-tclinclude=/usr/include
+	cp "$RECIPE/files/config.h" config.h
+	make CC=g++
+	TCLLIBPATH="$PWD" make CC=g++ TCLSH=tclsh9.1 test 2>&1 | tee test.log
+	grep -q '^all.tcl:.*Failed[[:space:]]*0$' test.log
+}
+
+stage() {
+	install -Dm755 build/libMk4tcl2.4.9.7.so "$DESTDIR/usr/lib/Mk4tcl2.4.9.7/libMk4tcl2.4.9.7.so"
+	printf 'package ifneeded Mk4tcl %s [list load [file join $dir libMk4tcl%s.so] Mk4tcl]\n' 2.4.9.7 2.4.9.7 \
+		> "$DESTDIR/usr/lib/Mk4tcl2.4.9.7/pkgIndex.tcl"
+	install -Dm644 license.terms "$DESTDIR/usr/share/licenses/mk4tcl/license.terms"
+}

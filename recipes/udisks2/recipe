@@ -1,0 +1,22 @@
+# udisks2: removable drives for Files (udisksd and udisksctl): mounting, unmounting and powering off drives as the
+# logged-in user, with polkit's rules. Mounts under /run/media/USER. Checksum: Void's.
+name=udisks2
+kit=io.github.storaged-project.udisks
+version=2.12.0
+revision=1
+summary="Disk management service"
+license="GPL-2.0-or-later AND LGPL-2.0-or-later"
+source="https://github.com/storaged-project/udisks/releases/download/udisks-2.12.0/udisks-2.12.0.tar.bz2"
+sha256="dd709167fddf07b14f8175dbb3ab0c372147f66b437cc2341a9f97d79303c71f"
+srcdir="udisks-2.12.0"
+needs="org.gnu.glibc org.gnome.glib org.freedesktop.polkit org.gnome.libgudev io.github.eudev-project.eudev io.github.storaged-project.libblockdev org.kernel.util-linux org.nongnu.acl io.github.elogind.elogind"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.gnome.glib org.sourceware.libffi org.pcre.pcre2 net.zlib.zlib org.kernel.util-linux org.sourceware.bzip2 org.gnu.gettext org.freedesktop.polkit org.gnome.libgudev io.github.eudev-project.eudev io.github.storaged-project.libblockdev org.nongnu.acl io.github.elogind.elogind io.github.libexpat.expat org.duktape.duktape org.perl.perl org.python.python"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib --libexecdir=/usr/lib \
+		--disable-static --with-udevdir=/usr/lib/udev --disable-man --disable-gtk-doc --disable-introspection \
+		--with-systemdsystemunitdir=no --enable-fhs-media=no
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

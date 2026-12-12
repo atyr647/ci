@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- Settings, About: the graphics driver. pkexec runs /usr/bin/ribbon-gpu-helper as root; the helper takes one driver
+     name from its own list and runs ribbon-gpu install. It installs packages: an admin's password. -->
+<policyconfig>
+  <vendor>Ribbon OS</vendor>
+  <action id="org.ribbon.gpu">
+    <description>Change the graphics driver</description>
+    <message>Authentication is required to change the graphics driver</message>
+    <icon_name>computer</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/ribbon-gpu-helper</annotate>
+  </action>
+</policyconfig>

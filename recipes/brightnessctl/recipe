@@ -1,0 +1,20 @@
+# brightnessctl: the brightness keys and Settings' slider. Its udev rule gives the video group the backlight's
+# brightness file (no setuid, no logind call). Its source came through the CI repository's ribbon-sources workflow
+# (decision 175). Checksum: Void's.
+name=brightnessctl
+kit=io.github.hummer12007.brightnessctl
+version=0.5.1
+revision=1
+summary="Reads and sets backlight brightness"
+license="MIT"
+source="https://github.com/Hummer12007/brightnessctl/archive/0.5.1.tar.gz"
+distfile="brightnessctl-0.5.1.tar.gz"
+sha256="a68869e23f56ac4f2e28f1783002810ddbf10f95e1af9b48b2912fb169f46994"
+srcdir="brightnessctl-0.5.1"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf"
+
+# CFLAGS from the environment: the Makefile adds its own (-DVERSION) to them, which a command-line CFLAGS would replace
+build() { CFLAGS="-O2" make -j"$JOBS"; }
+
+stage() { make PREFIX=/usr UDEVDIR=/usr/lib/udev/rules.d DESTDIR="$DESTDIR" INSTALL_UDEV_RULES=1 install; }

@@ -1,0 +1,22 @@
+# liburcu: read-copy-update in user space; xfsprogs' repair runs on it. Checksum: Void's.
+name=liburcu
+kit=org.lttng.liburcu
+version=0.15.7
+revision=1
+summary="Userspace read-copy-update"
+license="LGPL-2.1-or-later"
+source="https://www.lttng.org/files/urcu/userspace-rcu-0.15.7.tar.bz2"
+sha256="2556b83adc0f9b3ac8024e613e17d014d04c4c49110604ce55fcb14eae32edd3"
+srcdir="userspace-rcu-0.15.7"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.sourceware.bzip2"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--disable-static
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

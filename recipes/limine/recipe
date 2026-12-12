@@ -1,0 +1,24 @@
+# limine: Ribbon's bootloader (the installer writes it for BIOS and UEFI; the live image boots with it). Its x86 ports:
+# BIOS (disk, CD, PXE), UEFI x86-64 and IA-32, and the UEFI CD image; built with clang and ld.lld (the llvm and lld
+# kits), its real-mode parts with nasm, the CD's FAT image with mtools. Checksum: Void's.
+name=limine
+kit=org.limine-bootloader.limine
+version=12.11.3
+revision=1
+summary="The Limine bootloader"
+license="BSD-2-Clause"
+source="https://github.com/Limine-Bootloader/Limine/releases/download/v12.11.3/limine-12.11.3.tar.gz"
+sha256="cd64a0987cb6ee91a9f66bc0d3ebd207d08e53e5cf1c6bf9e72bcfbb0033ab97"
+srcdir="limine-12.11.3"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.llvm.llvm org.llvm.lld us.nasm.nasm org.gnu.mtools org.kernel.linux-headers"
+
+build() {
+	# its target compiler is clang with LLVM's binutils (llvm-objcopy...) by default; TOOLCHAIN_FOR_TARGET would be a
+	# prefix for a GCC cross toolchain
+	./configure --prefix=/usr --enable-bios --enable-bios-cd --enable-bios-pxe --enable-uefi-x86-64 --enable-uefi-ia32 \
+		--enable-uefi-cd
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

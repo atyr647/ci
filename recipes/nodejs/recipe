@@ -1,0 +1,27 @@
+# nodejs: the Node.js runtime and npm. Firefox's build runs Node to generate parts of its interface; it is also a
+# runtime people use. On the system's OpenSSL, zlib and nghttp2; V8, libuv, c-ares, llhttp, ada and the rest are
+# Node's own copies, and ICU is the small English-only build bundled with it (full ICU would be a kit of its own).
+# Checksum Void's.
+name=nodejs
+kit=org.nodejs.nodejs
+version=24.22.1
+revision=1
+summary="JavaScript runtime"
+license="MIT"
+source="https://nodejs.org/dist/v24.22.1/node-v24.22.1.tar.xz"
+sha256="4f5379796280cdaeb0c2f358fd04b6a16cc4fb7dfa83b5a8c91a9d963b435231"
+srcdir="node-v24.22.1"
+needs="org.gnu.glibc org.gnu.gcc org.openssl.openssl net.zlib.zlib org.nghttp2.nghttp2 org.debian.ca-certificates"
+build_needs="org.gnu.gcc org.gnu.binutils org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.python.python org.python.modules org.openssl.openssl net.zlib.zlib org.nghttp2.nghttp2"
+
+build() {
+	./configure --prefix=/usr --shared-openssl --openssl-use-def-ca-store --shared-zlib --shared-nghttp2 \
+		--with-intl=small-icu
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+	rm -rf "$DESTDIR/usr/share/doc" "$DESTDIR/usr/share/systemtap"
+	install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/nodejs/LICENSE"
+}

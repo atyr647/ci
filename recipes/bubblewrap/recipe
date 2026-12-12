@@ -1,0 +1,24 @@
+# bubblewrap: bwrap, the sandbox kit runs apps in (and kit-build builds recipes in), through user namespaces; not
+# setuid. Without manual pages. Checksum: Void's.
+name=bubblewrap
+kit=io.github.containers.bubblewrap
+version=0.13.1
+revision=1
+summary="Unprivileged sandboxes"
+license="LGPL-2.0-or-later"
+source="https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz"
+sha256="0e85c8702248b8dd64144f594147553650cdd0e4c951690345faace79c217c4d"
+srcdir="bubblewrap-0.13.1"
+needs="org.gnu.glibc org.kernel.libcap"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.kernel.libcap org.kernel.linux-headers"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dman=disabled -Dselinux=disabled -Dbash_completion=disabled -Dzsh_completion=disabled -Dtests=false
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+}

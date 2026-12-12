@@ -1,0 +1,22 @@
+# grim: screenshots (PNG, JPEG, PPM) through the screencopy protocol; the shell's Screenshot. Without manual pages.
+# Checksum: Void's.
+name=grim
+kit=org.freedesktop.grim
+version=1.5.0
+revision=1
+summary="Takes screenshots on Wayland"
+license="MIT"
+source="https://gitlab.freedesktop.org/emersion/grim/-/archive/v1.5.0/grim-v1.5.0.tar.gz"
+sha256="9e72a98f7621b1f5741b405b8dbd447acf7d300ddb12667ec526db1ce6154eaa"
+srcdir="grim-v1.5.0"
+needs="org.gnu.glibc org.freedesktop.wayland org.cairographics.pixman org.libpng.libpng org.libjpeg-turbo.libjpeg-turbo"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.freedesktop.wayland org.freedesktop.wayland-protocols org.cairographics.pixman org.libpng.libpng org.libjpeg-turbo.libjpeg-turbo net.zlib.zlib"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Djpeg=enabled -Dman-pages=disabled -Dwerror=false
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

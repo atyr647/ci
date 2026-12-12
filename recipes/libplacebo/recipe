@@ -1,0 +1,25 @@
+# libplacebo: the renderer mpv draws video with (Vulkan and OpenGL, shaders compiled by glslang). The system's Vulkan
+# headers and registry, Jinja2 and glad instead of its git submodules. No colour management engine (lcms2). Checksum:
+# Void's.
+name=libplacebo
+kit=org.videolan.libplacebo
+version=7.387.0
+revision=1
+summary="GPU-accelerated video rendering library"
+license="LGPL-2.1-or-later"
+source="https://code.videolan.org/videolan/libplacebo/-/archive/v7.387.0/libplacebo-v7.387.0.tar.gz"
+sha256="3bf5d72786682c194387c33d563872f6bfe202a9816f9dde6535a31a9b2e0d74"
+srcdir="libplacebo-v7.387.0"
+needs="org.gnu.glibc org.khronos.vulkan-loader org.khronos.glslang org.gnu.gcc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.khronos.vulkan-headers org.khronos.vulkan-loader org.khronos.glslang org.khronos.spirv-tools org.khronos.spirv-headers com.palletsprojects.jinja2 com.palletsprojects.markupsafe io.github.dav1dde.glad org.freedesktop.libglvnd org.freedesktop.mesa"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dvulkan=enabled -Dvulkan-registry=/usr/share/vulkan/registry/vk.xml -Dopengl=enabled -Dglslang=enabled \
+		-Dshaderc=disabled -Dlcms=disabled -Dlibdovi=disabled -Ddovi=enabled -Dunwind=disabled -Dxxhash=disabled \
+		-Ddemos=false -Dtests=false
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

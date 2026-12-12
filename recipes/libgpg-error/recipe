@@ -1,0 +1,22 @@
+# libgpg-error: the error codes every GnuPG library shares. Checksum Void's.
+name=libgpg-error
+kit=org.gnupg.libgpg-error
+version=1.62
+revision=1
+summary="GnuPG error codes"
+license="LGPL-2.1-or-later"
+source="https://www.gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.62.tar.bz2"
+sha256="d83366a8b18ed79fcd8225bf5711bf7091edde40728b6a490b8ad0a7c012efd7"
+srcdir="libgpg-error-1.62"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.sourceware.bzip2"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib --libexecdir=/usr/lib \
+		--disable-static --disable-nls --disable-doc
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

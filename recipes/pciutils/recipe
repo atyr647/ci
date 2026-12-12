@@ -1,0 +1,26 @@
+# pciutils: lspci and libpci (ribbon-gpu and ribbon-hw find the graphics card with it), the names from hwdata's pci.ids.
+# Module names through kmod; no DNS lookups of unknown IDs. Checksum: Void's.
+name=pciutils
+kit=cz.ucw.mj.pciutils
+version=3.14.0
+revision=1
+summary="Lists PCI devices (lspci)"
+license="GPL-2.0-or-later"
+source="https://mj.ucw.cz/download/linux/pci/pciutils-3.14.0.tar.gz"
+sha256="e31c79722dbbe9d2906b92996ce295268e54d4342fefe3ff476caa613e51be2a"
+srcdir="pciutils-3.14.0"
+needs="org.gnu.glibc net.zlib.zlib org.kernel.kmod io.github.vcrhonek.hwdata"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf net.zlib.zlib org.kernel.kmod org.gnu.which"
+
+build() {
+	make -j"$JOBS" OPT="-O2" SHARED=yes ZLIB=yes LIBKMOD=yes HWDB=no DNS=no PREFIX=/usr SHAREDIR=/usr/share/hwdata \
+		SBINDIR=/usr/bin MANDIR=/usr/share/man all
+}
+
+stage() {
+	make SHARED=yes PREFIX=/usr SHAREDIR=/usr/share/hwdata SBINDIR=/usr/bin MANDIR=/usr/share/man STRIP= \
+		DESTDIR="$DESTDIR" install install-lib
+	chmod 755 "$DESTDIR"/usr/lib/libpci.so.*.*
+	# pci.ids is hwdata's kit; the updater would rewrite it
+	rm -rf "$DESTDIR/usr/share/hwdata" "$DESTDIR/usr/bin/update-pciids" "$DESTDIR/usr/share/man/man8/update-pciids.8"
+}

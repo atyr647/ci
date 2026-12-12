@@ -1,0 +1,23 @@
+# fcft: loads fonts through fontconfig and FreeType and draws glyphs with pixman, shaping with HarfBuzz; foot's text.
+# SVG glyphs with its bundled nanosvg; without manual pages. Checksum: Void's.
+name=fcft
+kit=org.codeberg.dnkl.fcft
+version=3.3.3
+revision=1
+summary="A font loading and glyph rasterisation library"
+license="MIT"
+source="https://codeberg.org/dnkl/fcft/archive/3.3.3.tar.gz"
+distfile="fcft-3.3.3.tar.gz"
+sha256="b0c0f4a599f43723736c8565b8b84337c4195077f07f1bb8bb3252bb13a2306a"
+srcdir="fcft"
+needs="org.gnu.glibc org.freedesktop.fontconfig org.freetype.freetype org.cairographics.pixman io.github.harfbuzz.harfbuzz io.github.juliastrings.utf8proc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.codeberg.dnkl.tllist org.freedesktop.fontconfig org.freetype.freetype org.cairographics.pixman io.github.harfbuzz.harfbuzz io.github.juliastrings.utf8proc org.libpng.libpng net.zlib.zlib io.github.libexpat.expat org.sourceware.bzip2"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Ddocs=disabled -Dgrapheme-shaping=enabled -Drun-shaping=enabled -Dsvg-backend=nanosvg -Dtest-text-shaping=false
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

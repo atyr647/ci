@@ -1,0 +1,29 @@
+# mpv: the viewer's video playback: it embeds mpv in its window (--wid, on Xwayland) and drives it over the JSON IPC;
+# also a player of its own. Outputs through libplacebo (Vulkan or OpenGL/EGL, X11, Wayland or DRM), hardware decoding
+# through VA-API, sound through PipeWire, PulseAudio or ALSA. No Lua (the on-screen controller: the viewer draws its
+# own), JavaScript, Blu-ray, DVD or CD. Its tag archive comes through the CI repository. Checksum: Void's.
+name=mpv
+kit=io.mpv.mpv
+version=0.42.0
+revision=1
+summary="Video player"
+license="GPL-2.0-or-later"
+source="https://github.com/mpv-player/mpv/archive/v0.42.0.tar.gz"
+sha256="bcfebbfa2b65a6d88dc97ea18117831072373e38b5785a2afb874ed4df5070dd"
+distfile="mpv-0.42.0.tar.gz"
+srcdir="mpv-0.42.0"
+needs="org.gnu.glibc org.ffmpeg.ffmpeg org.videolan.libplacebo io.github.libass.libass org.x.libx11 org.x.libxext org.x.libxscrnsaver org.x.libxpresent org.x.libxrandr org.freedesktop.wayland org.xkbcommon.libxkbcommon org.freedesktop.libglvnd org.freedesktop.mesa org.khronos.vulkan-loader io.github.intel.libva org.freedesktop.libdrm org.pipewire.pipewire org.freedesktop.pulseaudio org.alsa-project.alsa-lib org.libjpeg-turbo.libjpeg-turbo net.zlib.zlib"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.ffmpeg.ffmpeg org.videolan.libplacebo io.github.libass.libass org.x.libx11 org.x.libxext org.x.libxscrnsaver org.x.libxpresent org.x.libxrandr org.x.xorgproto org.freedesktop.wayland org.freedesktop.wayland-protocols org.xkbcommon.libxkbcommon org.freedesktop.libglvnd org.freedesktop.mesa org.khronos.vulkan-headers org.khronos.vulkan-loader io.github.intel.libva org.freedesktop.libdrm org.pipewire.pipewire org.freedesktop.pulseaudio org.alsa-project.alsa-lib org.libjpeg-turbo.libjpeg-turbo net.zlib.zlib"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		--auto-features=disabled -Dgpl=true -Dcplayer=true -Dlibmpv=false -Dtests=false -Dx11=enabled -Dwayland=enabled \
+		-Dgl=enabled -Degl=enabled -Degl-x11=enabled -Degl-wayland=enabled -Degl-drm=enabled -Dgbm=enabled -Ddrm=enabled \
+		-Dvulkan=enabled -Dvaapi=enabled -Dvaapi-x11=enabled -Dvaapi-wayland=enabled -Dvaapi-drm=enabled \
+		-Ddmabuf-wayland=enabled -Dpipewire=enabled -Dpulse=enabled -Dalsa=enabled -Djpeg=enabled -Dzlib=enabled \
+		-Diconv=enabled -Dmanpage-build=disabled -Dhtml-build=disabled -Dpdf-build=disabled
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

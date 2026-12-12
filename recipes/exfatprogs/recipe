@@ -1,0 +1,21 @@
+# exfatprogs: mkfs.exfat, fsck.exfat and exfatlabel (memory cards and USB drives). Checksum: Void's.
+name=exfatprogs
+kit=io.github.exfatprogs.exfatprogs
+version=1.4.5
+revision=1
+summary="exFAT filesystem tools"
+license="GPL-2.0-or-later"
+source="https://github.com/exfatprogs/exfatprogs/releases/download/1.4.5/exfatprogs-1.4.5.tar.xz"
+sha256="68464a07d90e9fda5475df68800b88eac2bc76076d157fd13cd8d936e0c369b0"
+srcdir="exfatprogs-1.4.5"
+needs="org.gnu.glibc org.kernel.util-linux"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.kernel.linux-headers org.kernel.util-linux"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

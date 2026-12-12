@@ -1,0 +1,24 @@
+# gamemode: gamemoded (started by the session's D-Bus) and gamemoderun, the CPU governor and priority changes a game
+# asks for; ribbon-gaming's /etc/gamemode.ini sets what it does. Flatpak games reach it through the desktop portal.
+# Release file; checksum: Fedora's sha512 (d35b11b7...).
+name=gamemode
+kit=com.feralinteractive.gamemode
+version=1.8.2
+revision=1
+summary="Optimise system performance on demand for games"
+license="BSD-3-Clause"
+source="https://github.com/FeralInteractive/gamemode/releases/download/1.8.2/gamemode-1.8.2.tar.xz"
+sha256="98cd1bcf6101c92fe87f974c7776af23c7e18f29ce6ecfe572b1c39dcde5c181"
+srcdir="gamemode-1.8.2"
+needs="org.gnu.glibc io.github.benhoyt.inih org.freedesktop.dbus io.github.elogind.elogind"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python io.github.benhoyt.inih org.freedesktop.dbus io.github.elogind.elogind"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dwith-sd-bus-provider=elogind -Dwith-privileged-group=gamemode -Dwith-systemd-user-unit=false \
+		-Dwith-systemd-group=false -Dwith-pam-renicing=false -Dwith-examples=false -Dwith-util=true
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

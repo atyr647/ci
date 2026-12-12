@@ -1,0 +1,25 @@
+# libarchive: bsdtar, bsdcpio and bsdcat (Files' Extract here and Compress; zip, 7z, rar and the tar family).
+# Checksum: Void's.
+name=libarchive
+kit=org.libarchive.libarchive
+version=3.8.11
+revision=1
+summary="Reads and writes archives (bsdtar)"
+license="BSD-2-Clause"
+source="https://github.com/libarchive/libarchive/releases/download/v3.8.11/libarchive-3.8.11.tar.xz"
+sha256="a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2"
+srcdir="libarchive-3.8.11"
+needs="org.gnu.glibc net.zlib.zlib org.sourceware.bzip2 org.tukaani.xz org.nongnu.acl io.github.facebook.zstd io.github.lz4.lz4 org.openssl.openssl io.github.libexpat.expat"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf net.zlib.zlib org.sourceware.bzip2 org.tukaani.xz org.nongnu.acl org.nongnu.attr io.github.facebook.zstd io.github.lz4.lz4 org.openssl.openssl io.github.libexpat.expat"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--disable-static --enable-acl --enable-xattr --with-zlib --with-bz2lib --with-lzma --with-zstd --with-lz4 \
+		--with-openssl --with-expat --without-xml2 --without-lzo2 --without-nettle --without-libb2 \
+		--without-mbedtls --disable-rpath
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

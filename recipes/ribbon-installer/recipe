@@ -1,0 +1,23 @@
+# ribbon-installer: Ribbon's own package, built from this repository (tree/ links to it) in a root of kits and staged by
+# build/install/install.sh from build/install/manifests/ribbon-installer.manifest, as `make install` stages it.
+# Written by build/kits/ribbon-recipes.sh from the package's template and build/install/deps.map: do not edit.
+name=ribbon-installer
+kit=org.ribbon.installer
+version=0.1.0
+revision=git
+summary="Ribbon OS installer: the Tcl/Tk installer and ribbon-install (btrfs, ZFS, bcachefs)"
+license="MIT"
+needs="com.rodsbooks.gptfdisk com.tuxera.ntfs-3g me.rsms.inter net.invisible-island.dialog org.dejavu-fonts.dejavu org.freedesktop.fontconfig org.gnu.parted org.libguestfs.hivex org.ribbon.desktop org.ribbon.tools org.samba.rsync org.tcl-lang.tcl org.tcl-lang.tk"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz"
+
+build() {
+	# the tree is read-only at /run/recipe; the scripts work in a copy of it
+	cp -RL "$RECIPE/tree" ribbon
+	O="$PWD/o" DISTDIR="$PWD" sh ribbon/build/install/build.sh ribbon-installer
+}
+
+stage() {
+	O="$PWD/o" DISTDIR="$PWD" PREFIX=/usr RIBBON_PKG_BACKEND=kit sh ribbon/build/install/install.sh install ribbon-installer
+	# a kit is its own record (the install record is the base-neutral installer's)
+	rm -rf "$DESTDIR/var/lib/ribbon/installed"
+}

@@ -1,0 +1,27 @@
+# xdg-desktop-portal-gtk: the GTK portal backend; Ribbon uses its Settings portal (the colour scheme, theme and
+# font ribbon-theme writes to GSettings) and its file chooser while Ribbon's own is not installed. Without the
+# wallpaper portal (it needs gnome-desktop). Checksum Void's.
+name=xdg-desktop-portal-gtk
+kit=org.freedesktop.xdg-desktop-portal-gtk
+version=1.15.3
+revision=1
+summary="GTK portal backend"
+license="LGPL-2.1-or-later"
+source="https://github.com/flatpak/xdg-desktop-portal-gtk/releases/download/1.15.3/xdg-desktop-portal-gtk-1.15.3.tar.xz"
+sha256="47a3743d2419a8601e691db37e85bb5fac5ae4b26842177065cd5f22ada23b37"
+srcdir="xdg-desktop-portal-gtk-1.15.3"
+needs="org.gnu.glibc org.gnome.glib org.gnome.gtk3 org.freedesktop.xdg-desktop-portal org.gnome.gsettings-desktop-schemas"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib org.gnome.gtk3 org.freedesktop.xdg-desktop-portal org.gnome.gsettings-desktop-schemas org.gnu.gettext org.x.xorgproto"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		-Dwallpaper=disabled -Dsettings=enabled -Dappchooser=enabled -Dlockdown=enabled \
+		-Dsystemd-user-unit-dir=/usr/lib/systemd/user
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+	rm -rf "$DESTDIR/usr/lib/systemd"
+}

@@ -1,0 +1,25 @@
+# boost: Boost's headers and a static Boost.Thread, which snapper is built with (it links it in, so nothing of Boost is
+# needed at run time). Build-time only. Checksum: Void's.
+name=boost
+kit=org.boost.boost
+version=1.92.0
+revision=1
+summary="Boost C++ libraries (headers and Boost.Thread)"
+license="BSL-1.0"
+source="https://archives.boost.io/release/1.92.0/source/boost_1_92_0.tar.bz2"
+sha256="5c1d40cb8e19adbf740a4ec2da35b3e58f3f5804b1dce44deb53df72193cbc6c"
+srcdir="boost_1_92_0"
+needs=""
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.sourceware.bzip2 net.zlib.zlib"
+
+build() {
+	./bootstrap.sh --prefix=/usr --with-libraries=thread
+	./b2 -j"$JOBS" variant=release link=static threading=multi runtime-link=shared cxxflags=-fPIC --layout=system stage
+}
+
+stage() {
+	./b2 -j"$JOBS" variant=release link=static threading=multi runtime-link=shared cxxflags=-fPIC --layout=system \
+		--prefix="$DESTDIR/usr" install
+	# b2 writes the prefix it was given into its CMake files: the staging directory, which is nowhere on a machine
+	grep -rlF "$DESTDIR" "$DESTDIR/usr/lib/cmake" | while IFS= read -r f; do sed -i "s|$DESTDIR||g" "$f"; done
+}

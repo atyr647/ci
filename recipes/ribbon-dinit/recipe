@@ -1,0 +1,26 @@
+# ribbon-dinit: Ribbon's own package, built from this repository (tree/ links to it) in a root of kits and staged by
+# build/install/install.sh from build/install/manifests/ribbon-dinit.manifest, as `make install` stages it.
+# Written by build/kits/ribbon-recipes.sh from the package's template and build/install/deps.map: do not edit.
+name=ribbon-dinit
+kit=org.ribbon.dinit
+version=0.1.0
+revision=git
+summary="Ribbon OS init: dinit early boot, core services, runit compatibility"
+license="MIT, CC0-1.0"
+needs="io.github.elogind.elogind io.github.eudev-project.eudev io.github.shadow-maint.shadow io.github.void-linux.void-runit io.gitlab.procps-ng.procps org.chimera-linux.turnstile org.davmac.dinit org.freedesktop.dbus org.gnu.gawk org.kernel.iproute2 org.kernel.kmod org.kernel.util-linux"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz"
+
+build() {
+	# the tree is read-only at /run/recipe; the scripts work in a copy of it
+	cp -RL "$RECIPE/tree" ribbon
+	O="$PWD/o" DISTDIR="$PWD" sh ribbon/build/install/build.sh ribbon-dinit
+}
+
+stage() {
+	O="$PWD/o" DISTDIR="$PWD" PREFIX=/usr RIBBON_PKG_BACKEND=kit sh ribbon/build/install/install.sh install ribbon-dinit
+	# a kit is its own record (the install record is the base-neutral installer's)
+	rm -rf "$DESTDIR/var/lib/ribbon/installed"
+	# the directories the package wants made (the manifest's state lines; kit-defaults makes them)
+	mkdir -p "$DESTDIR/usr/share/ribbon/defaults"
+	sed -n 's/^state  *//p' ribbon/build/install/manifests/ribbon-dinit.manifest > "$DESTDIR/usr/share/ribbon/defaults/ribbon-dinit.state"
+}

@@ -1,0 +1,28 @@
+# sound-theme-freedesktop: the freedesktop sound theme; the shell's notification alert is its message sound
+# (shell/mod-notify.tcl), the volume keys' click its audio-volume-change. Checksum: Void's. Installed as its Makefile
+# installs it, without its intltool configure: the sounds, the theme's index.theme (the "_Name" of translation
+# marked as plain Name) and the alias links its install hook makes (power-plug for device-added and the rest).
+name=sound-theme-freedesktop
+kit=org.freedesktop.sound-theme-freedesktop
+version=0.8
+revision=1
+summary="The freedesktop.org sound theme"
+license="GPL-2.0-or-later AND CC-BY-SA-3.0 AND CC-BY-3.0"
+source="http://people.freedesktop.org/~mccann/dist/sound-theme-freedesktop-0.8.tar.bz2"
+sha256="cb518b20eef05ec2e82dda1fa89a292c1760dc023aba91b8aa69bafac85e8a14"
+srcdir="sound-theme-freedesktop-0.8"
+needs=""
+build_needs="org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.tar org.gnu.gzip"
+
+stage() {
+	d=$DESTDIR/usr/share/sounds/freedesktop
+	install -d "$d/stereo"
+	sed 's/^_//' index.theme.in > "$d/index.theme"
+	install -m644 stereo/*.oga "$d/stereo/"
+	# the hook's links: $(LN_S) TARGET $(DESTDIR)$(sounddir)/NAME
+	sed -n 's/^[[:space:]]*\$(LN_S) \([^ ]*\) \$(DESTDIR)\$(sounddir)\/\([^ ]*\)$/\1 \2/p' stereo/Makefile.am |
+		while read -r t n; do [ -f "$d/stereo/$t" ] && ln -sf "$t" "$d/stereo/$n"; done
+	[ -L "$d/stereo/power-plug.oga" ] || { echo "no alias links made" >&2; exit 1; }
+	install -Dm644 CREDITS "$DESTDIR/usr/share/licenses/sound-theme-freedesktop/CREDITS"
+	install -Dm644 COPYING "$DESTDIR/usr/share/licenses/sound-theme-freedesktop/COPYING"
+}

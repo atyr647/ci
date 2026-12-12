@@ -1,0 +1,25 @@
+# gnome-keyring: the Secret Service (org.freedesktop.secrets) for the session: Mail keeps its passwords there, unlocked
+# at login by pam_gnome_keyring in greetd's PAM lines. No SSH agent. Checksum: Void's.
+name=gnome-keyring
+kit=org.gnome.gnome-keyring
+version=48.0
+revision=1
+summary="Stores passwords and keys for the session"
+license="GPL-2.0-or-later AND LGPL-2.1-or-later"
+source="https://download.gnome.org/sources/gnome-keyring/48/gnome-keyring-48.0.tar.xz"
+sha256="f20518c920e9ea3f9c9b8b44be8c50d8d7feecd0dd5624960f77bd2ca4fbeb9d"
+srcdir="gnome-keyring-48.0"
+needs="org.gnu.glibc org.gnome.glib org.gnupg.libgcrypt org.gnupg.libgpg-error org.freedesktop.p11-kit org.gnome.gcr io.github.linux-pam.linux-pam io.github.stevegrubb.libcap-ng"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib org.sourceware.libffi org.pcre.pcre2 net.zlib.zlib org.kernel.util-linux org.gnupg.libgcrypt org.gnupg.libgpg-error org.freedesktop.p11-kit org.gnome.gcr org.gnome.libsecret io.github.linux-pam.linux-pam io.github.stevegrubb.libcap-ng org.gnu.gettext"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dssh-agent=false -Dsystemd=disabled -Dselinux=disabled -Dpam=true -Dmanpage=false
+	# the stores' standalone modules include the generated gkm-marshal.h without depending on it (a race when built
+	# in parallel): it is made first
+	samu -C build pkcs11/gkm/gkm-marshal.h
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

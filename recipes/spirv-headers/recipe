@@ -1,0 +1,21 @@
+# spirv-headers: SPIR-V's grammar and headers, what SPIRV-Tools and glslang are built against. Its source came through
+# the CI repository's ribbon-sources workflow (decision 175); checksum: Void's.
+name=spirv-headers
+kit=org.khronos.spirv-headers
+version=1.4.363.0
+revision=1
+summary="SPIR-V headers"
+license="MIT"
+source="https://github.com/KhronosGroup/SPIRV-Headers/archive/vulkan-sdk-1.4.363.0.tar.gz"
+distfile="SPIRV-Headers-vulkan-sdk-1.4.363.0.tar.gz"
+sha256="5b3a0d099f5c7649e29c0938476c462e71d66ad89a0bde42fa1ba3eb476956c9"
+srcdir="SPIRV-Headers-vulkan-sdk-1.4.363.0"
+needs=""
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.cmake.cmake io.github.michaelforney.samurai org.python.python"
+
+build() {
+	cmake -S . -B build -G Ninja -DCMAKE_MAKE_PROGRAM=samu -DCMAKE_INSTALL_PREFIX=/usr -DSPIRV_HEADERS_ENABLE_TESTS=OFF
+	samu -C build
+}
+
+stage() { DESTDIR="$DESTDIR" cmake --install build; }

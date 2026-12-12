@@ -1,0 +1,23 @@
+# libblockdev: block devices for udisks2: partitions, file systems, LUKS, loop devices, swap, MD RAID, btrfs, NVMe and
+# ATA S.M.A.R.T. (its plugins). No LVM, multipath or NVDIMM plugins, no key escrow (NSS), no Python bindings. Release
+# file; checksum: Fedora's sha512 (99ee2eec...).
+name=libblockdev
+kit=io.github.storaged-project.libblockdev
+version=3.6.0
+revision=1
+summary="Library for manipulating block devices"
+license="LGPL-2.1-or-later"
+source="https://github.com/storaged-project/libblockdev/releases/download/3.6.0/libblockdev-3.6.0.tar.gz"
+sha256="9c21338257746cd00c25fcf5975716d016b6d43bfde20ee21f254cbf7d0d2742"
+srcdir="libblockdev-3.6.0"
+needs="org.gnu.glibc org.gnome.glib io.github.eudev-project.eudev org.kernel.kmod org.kernel.cryptsetup org.sourceware.lvm2 org.kernel.keyutils org.kernel.util-linux org.kernel.e2fsprogs io.github.storaged-project.libbytesize io.github.linux-nvme.libnvme de.0pointer.libatasmart"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.gnome.glib org.sourceware.libffi org.pcre.pcre2 net.zlib.zlib org.kernel.util-linux io.github.eudev-project.eudev org.kernel.kmod org.kernel.cryptsetup org.sourceware.lvm2 org.kernel.keyutils org.kernel.e2fsprogs io.github.storaged-project.libbytesize io.github.linux-nvme.libnvme de.0pointer.libatasmart org.mpfr.mpfr org.gmplib.gmp org.kernel.linux-headers org.python.python"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib --libexecdir=/usr/lib \
+		--disable-static --without-python3 --without-gtk-doc --without-tools --without-escrow --without-lvm \
+		--without-lvm_dbus --without-mpath --without-nvdimm --without-smartmontools --without-s390 --with-drivedb=no
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

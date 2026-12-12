@@ -1,0 +1,23 @@
+# ribbon-kit: Ribbon's own package, built from this repository (tree/ links to it) in a root of kits and staged by
+# build/install/install.sh from build/install/manifests/ribbon-kit.manifest, as `make install` stages it.
+# Written by build/kits/ribbon-recipes.sh from the package's template and build/install/deps.map: do not edit.
+name=ribbon-kit
+kit=org.ribbon.kit
+version=0.1.0
+revision=git
+summary="Ribbon OS kit: find, grab, check, toss, list, info, mend, pack and run kits"
+license="MIT"
+needs="io.github.containers.bubblewrap org.flatpak.xdg-dbus-proxy org.freedesktop.dbus org.gnu.coreutils org.jedisct1.minisign org.kernel.erofs-utils org.kernel.util-linux org.ribbon.mk4tcl org.ribbon.mkkitfs org.ribbon.tcl-unix-extra org.tcl-lang.tcl se.curl.curl"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz"
+
+build() {
+	# the tree is read-only at /run/recipe; the scripts work in a copy of it
+	cp -RL "$RECIPE/tree" ribbon
+	O="$PWD/o" DISTDIR="$PWD" sh ribbon/build/install/build.sh ribbon-kit
+}
+
+stage() {
+	O="$PWD/o" DISTDIR="$PWD" PREFIX=/usr RIBBON_PKG_BACKEND=kit sh ribbon/build/install/install.sh install ribbon-kit
+	# a kit is its own record (the install record is the base-neutral installer's)
+	rm -rf "$DESTDIR/var/lib/ribbon/installed"
+}

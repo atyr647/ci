@@ -1,0 +1,21 @@
+# desktop-file-utils: update-desktop-database (the desktop entries' MIME cache at install), desktop-file-validate and
+# desktop-file-install. Checksum: Void's.
+name=desktop-file-utils
+kit=org.freedesktop.desktop-file-utils
+version=0.29
+revision=1
+summary="Checks desktop entries and builds their MIME cache"
+license="GPL-2.0-or-later"
+source="https://www.freedesktop.org/software/desktop-file-utils/releases/desktop-file-utils-0.29.tar.xz"
+sha256="661f225be4c667abc4962f075717db4252b63c84480f6d37b26050d029da8fa0"
+srcdir="desktop-file-utils-0.29"
+needs="org.gnu.glibc org.gnome.glib"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

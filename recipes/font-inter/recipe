@@ -1,0 +1,19 @@
+# Inter: the shell's and apps' text face (the upstream release's TrueType collection and its variable faces). Checksum:
+# Void's.
+name=font-inter
+kit=me.rsms.inter
+version=4.1
+revision=1
+summary="Inter typeface: the shell's text"
+license="OFL-1.1"
+source="https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip"
+sha256="9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e"
+srcdir="Inter-4.1"
+build_needs="org.gnu.coreutils org.gnu.bash org.gnu.findutils"
+
+stage() {
+	for f in Inter.ttc InterVariable.ttf InterVariable-Italic.ttf; do
+		install -Dm644 "$f" "$DESTDIR/usr/share/fonts/TTF/$f"
+	done
+	install -Dm644 LICENSE.txt "$DESTDIR/usr/share/licenses/font-inter/LICENSE.txt"
+}

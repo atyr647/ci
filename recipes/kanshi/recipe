@@ -1,0 +1,22 @@
+# kanshi: output profiles (which screens, where, at what scale) applied as screens come and go; Settings Display writes
+# its configuration and reloads it with kanshictl (its IPC, through vali). Without manual pages. Checksum: Void's.
+name=kanshi
+kit=org.freedesktop.kanshi
+version=1.9.0
+revision=1
+summary="Output profiles for Wayland"
+license="MIT"
+source="https://gitlab.freedesktop.org/emersion/kanshi/-/archive/v1.9.0/kanshi-v1.9.0.tar.gz"
+sha256="2a61c2765055d29861e3bab639222033358ec547d58782299084bad86f5bd627"
+srcdir="kanshi-v1.9.0"
+needs="org.gnu.glibc org.freedesktop.wayland ht.sr.emersion.libscfg org.freedesktop.vali io.github.any1.aml io.github.json-c.json-c"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.freedesktop.wayland ht.sr.emersion.libscfg org.freedesktop.vali io.github.any1.aml io.github.json-c.json-c"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dipc=enabled -Dman-pages=disabled
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

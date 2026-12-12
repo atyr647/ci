@@ -1,0 +1,19 @@
+# libtasn1: ASN.1 (certificates' structure) for GnuTLS. Checksum: Void's.
+name=libtasn1
+kit=org.gnu.libtasn1
+version=4.21.0
+revision=1
+summary="ASN.1 structure parser library"
+license="LGPL-2.1-or-later"
+source="https://ftp.gnu.org/gnu/libtasn1/libtasn1-4.21.0.tar.gz"
+sha256="1d8a444a223cc5464240777346e125de51d8e6abf0b8bac742ac84609167dc87"
+srcdir="libtasn1-4.21.0"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf"
+
+build() {
+	./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-doc
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

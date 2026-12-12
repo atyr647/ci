@@ -1,0 +1,23 @@
+# gsettings-desktop-schemas: the shared desktop settings (interface font, colour scheme, cursor) that GTK and other
+# toolkits' apps read and Ribbon's theme writes with gsettings. Checksum: Void's.
+name=gsettings-desktop-schemas
+kit=org.gnome.gsettings-desktop-schemas
+version=48.0
+revision=1
+summary="Shared desktop settings schemas"
+license="LGPL-2.1-or-later"
+source="https://download.gnome.org/sources/gsettings-desktop-schemas/48/gsettings-desktop-schemas-48.0.tar.xz"
+sha256="e68f155813bf18f865a8b2c8e9d473588b6ccadcafbb666ab788857c6c2d1bd3"
+srcdir="gsettings-desktop-schemas-48.0"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib org.sourceware.libffi org.pcre.pcre2 net.zlib.zlib org.kernel.util-linux org.gnu.gettext"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dintrospection=false
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+}

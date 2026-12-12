@@ -1,0 +1,18 @@
+# hwdata: the PCI, USB and PNP id lists (/usr/share/hwdata: pci.ids for lspci and libpciaccess's names, pnp.ids that
+# libdisplay-info compiles in). Data only; without the module blacklist. Its source came through the CI repository's ribbon-sources workflow (build/ci/sources.list; decision 175).
+name=hwdata
+kit=io.github.vcrhonek.hwdata
+version=0.410
+revision=1
+summary="Hardware identification data (PCI, USB, PNP ids)"
+license="GPL-2.0-or-later"
+source="https://github.com/vcrhonek/hwdata/archive/refs/tags/v0.410.tar.gz"
+distfile="hwdata-0.410.tar.gz"
+sha256="2864b061b179b8ad8cb6a7339ca07678240a183d9cedce8677a4950acaf798e0"
+srcdir="hwdata-0.410"
+needs=""
+build_needs="org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.findutils org.gnu.gzip org.gnu.tar"
+
+build() { ./configure --prefix=/usr --datadir=/usr/share --disable-blacklist; }
+
+stage() { make DESTDIR="$DESTDIR" install; }

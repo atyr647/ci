@@ -1,0 +1,23 @@
+# luajit: LuaJIT 2.1 (the rolling release; the version is the commit's time), gamescope's scripting engine (its display
+# quirks and modes are Lua scripts). Its commit archive comes through the CI repository. Checksum: Void's.
+name=luajit
+kit=org.luajit.luajit
+version=2.1.1785192264
+revision=1
+summary="Just-in-time compiler for Lua"
+license="MIT"
+source="https://github.com/LuaJIT/LuaJIT/archive/faaf663340347a78b22ed94c63c24fe090bd9784.tar.gz"
+sha256="d8d51b50a6b6046848be6632aef06305b4d9326a79e9ddd4f2e0705f1fc3f750"
+distfile="luajit-faaf663340347a78b22ed94c63c24fe090bd9784.tar.gz"
+srcdir="LuaJIT-faaf663340347a78b22ed94c63c24fe090bd9784"
+needs="org.gnu.glibc org.gnu.gcc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf"
+
+build() {
+	make -j"$JOBS" amalg PREFIX=/usr
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" PREFIX=/usr LDCONFIG=: install
+	rm -f "$DESTDIR"/usr/lib/libluajit-5.1.a
+}

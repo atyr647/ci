@@ -1,0 +1,21 @@
+# libxtst: X Test and Record extensions client library (at-spi2's key synthesis on X).
+name=libxtst
+kit=org.x.libxtst
+version=1.2.6
+revision=1
+summary="X Test and Record extensions library"
+license="MIT"
+source="https://www.x.org/releases/individual/lib/libXtst-1.2.6.tar.xz"
+sha256="f94f0b37c07d80d877f3eda2c2405cc7e62aa9842f6310354aa349e3d66a4fe5"
+srcdir="libXtst-1.2.6"
+needs="org.gnu.glibc org.x.libx11 org.x.libxext org.x.libxi"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.x.xorgproto org.x.libx11 org.x.libxext org.x.libxi org.x.libxfixes"
+
+build() {
+	./configure --prefix=/usr --disable-static --disable-docs --without-xmlto --without-fop
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

@@ -1,0 +1,22 @@
+# utf8proc: Unicode data for C (grapheme clusters, widths, normalisation); fcft and foot use it to shape and place text.
+# Its source came through the CI repository's ribbon-sources workflow (decision 175). Checksum: Void's.
+name=utf8proc
+kit=io.github.juliastrings.utf8proc
+version=2.12.0
+revision=1
+summary="Unicode normalisation, case folding and grapheme breaks"
+license="MIT"
+source="https://github.com/JuliaStrings/utf8proc/archive/refs/tags/v2.12.0.tar.gz"
+distfile="utf8proc-2.12.0.tar.gz"
+sha256="f564011d38b2888d583d510b08e69ffa15aa117155db1b9b49ef1dfe1fa25111"
+srcdir="utf8proc-2.12.0"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.cmake.cmake io.github.michaelforney.samurai"
+
+build() {
+	cmake -S . -B build -G Ninja -DCMAKE_MAKE_PROGRAM=samu -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=ON -DUTF8PROC_ENABLE_TESTING=OFF
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" cmake --install build; }

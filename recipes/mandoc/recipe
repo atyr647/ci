@@ -1,0 +1,35 @@
+# mandoc: man, apropos, whatis and makewhatis, reading and formatting manual pages with no groff. Its man.conf names
+# /usr/share/man. Checksum: Void's.
+name=mandoc
+kit=bsd.lv.mandoc
+version=1.14.6
+revision=1
+summary="Reads and formats manual pages (man)"
+license="ISC"
+source="https://mandoc.bsd.lv/snapshots/mandoc-1.14.6.tar.gz"
+sha256="8bf0d570f01e70a6e124884088870cbed7537f36328d512909eb10cd53179d9c"
+srcdir="mandoc-1.14.6"
+needs="org.gnu.glibc net.zlib.zlib"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf net.zlib.zlib"
+
+build() {
+	cat > configure.local <<-EOF
+		PREFIX=/usr
+		SBINDIR=/usr/bin
+		MANDIR=/usr/share/man
+		OSNAME="Ribbon OS"
+		BINM_PAGER=less
+		MANM_ROFF=mandoc_roff
+		CFLAGS="$CFLAGS"
+		HAVE_REWB_BSD=0
+	EOF
+	./configure
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+	install -Dm644 "$RECIPE/files/man.conf" "$DESTDIR/etc/man.conf"
+	# the library and its pages are mandoc's own internals
+	rm -rf "$DESTDIR/usr/include" "$DESTDIR/usr/lib" "$DESTDIR/usr/share/man/man3"
+}

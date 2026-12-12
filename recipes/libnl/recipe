@@ -1,0 +1,23 @@
+# libnl: netlink families (route, genl, nl80211's generic netlink); iw and wpa_supplicant talk to the Wi-Fi driver with
+# it. With its nl-* tools. Checksum: Void's.
+name=libnl
+kit=org.infradead.libnl
+version=3.12.0
+revision=1
+summary="Netlink protocol libraries"
+license="LGPL-2.1-only"
+source="https://github.com/thom311/libnl/releases/download/libnl3_12_0/libnl-3.12.0.tar.gz"
+sha256="fc51ca7196f1a3f5fdf6ffd3864b50f4f9c02333be28be4eeca057e103c0dd18"
+srcdir="libnl-3.12.0"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.kernel.linux-headers io.github.westes.flex org.gnu.bison org.gnu.m4"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--disable-static
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

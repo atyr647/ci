@@ -1,0 +1,39 @@
+# void-runit: the pieces of Void's runit scripts (CC0) that Ribbon's init reuses unchanged: seedrng (the kernel's
+# random seed across boots), modules-load (/etc/modules-load.d), zzz, pause, halt (only for wtmp's boot and shutdown
+# records), crypt.awk (the boot unlocks /etc/crypttab's volumes with it) and rc.conf, rc.local and rc.shutdown, at the
+# paths ribbon-dinit's template puts them (build/install/manifests/ribbon-dinit.manifest names them external). The
+# tag archive comes through the CI repository (decision 175); checksum: srcpkgs/ribbon-dinit/template's.
+name=void-runit
+kit=io.github.void-linux.void-runit
+version=20250212
+revision=1
+summary="Void's runit scripts: seedrng, modules-load, zzz, crypt.awk and rc.conf"
+license="CC0-1.0"
+source="https://github.com/void-linux/void-runit/archive/refs/tags/20250212.tar.gz"
+distfile="void-runit-20250212.tar.gz"
+sha256="c0d3ecea4dae5bba8ca3e563706847ef3b6cbdfcc19b8bf69b3f7a9bc0451f50"
+srcdir="void-runit-20250212"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz"
+
+build() {
+	for p in seedrng halt pause; do cc ${CFLAGS:-} ${LDFLAGS:-} "$p.c" -o "$p"; done
+}
+
+stage() {
+	for p in seedrng pause modules-load zzz; do install -Dm755 "$p" "$DESTDIR/usr/bin/$p"; done
+	ln -s zzz "$DESTDIR/usr/bin/ZZZ"
+	install -Dm755 halt "$DESTDIR/usr/libexec/ribbon/halt"
+	install -Dm644 modules-load.8 "$DESTDIR/usr/share/man/man8/modules-load.8"
+	install -Dm644 zzz.8 "$DESTDIR/usr/share/man/man8/zzz.8"
+	install -Dm644 pause.1 "$DESTDIR/usr/share/man/man1/pause.1"
+	install -Dm644 rc.conf "$DESTDIR/etc/rc.conf"
+	install -Dm755 rc.local "$DESTDIR/etc/rc.local"
+	install -Dm755 rc.shutdown "$DESTDIR/etc/rc.shutdown"
+	install -Dm644 crypt.awk "$DESTDIR/usr/lib/ribbon/crypt.awk"
+	# its source carries no license file; Void releases it under CC0-1.0 (as Ribbon's LICENSE says of it)
+	mkdir -p "$DESTDIR/usr/share/licenses/void-runit"
+	printf '%s\n' 'void-runit (https://github.com/void-linux/void-runit) is released by Void Linux under CC0-1.0,' \
+		'Creative Commons Zero v1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/legalcode' \
+		> "$DESTDIR/usr/share/licenses/void-runit/LICENSE"
+}

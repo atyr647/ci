@@ -1,0 +1,17 @@
+# keyutils: the kernel's key retention service from user space (libkeyutils, keyctl); libblockdev's crypto plugin keeps
+# LUKS passphrases with it. Checksum: Void's.
+name=keyutils
+kit=org.kernel.keyutils
+version=1.6.3
+revision=1
+summary="Linux key management utilities and library"
+license="GPL-2.0-or-later AND LGPL-2.1-or-later"
+source="https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-1.6.3.tar.gz"
+sha256="a61d5706136ae4c05bd48f86186bcfdbd88dd8bd5107e3e195c924cfc1b39bb4"
+srcdir="keyutils-1.6.3"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf"
+
+build() { make -j"$JOBS" CFLAGS="${CFLAGS:-} -fPIC" LIBDIR=/usr/lib USRLIBDIR=/usr/lib SBINDIR=/usr/bin BINDIR=/usr/bin NO_ARLIB=1; }
+
+stage() { make DESTDIR="$DESTDIR" LIBDIR=/usr/lib USRLIBDIR=/usr/lib SBINDIR=/usr/bin BINDIR=/usr/bin NO_ARLIB=1 install; }

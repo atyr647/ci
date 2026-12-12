@@ -1,0 +1,19 @@
+# alsa-ucm-conf: how each sound card's devices are used (speakers, headphones, microphones; SOF laptops need it). Its
+# source came through the CI repository's ribbon-sources workflow (decision 175). Checksum: Void's.
+name=alsa-ucm-conf
+kit=org.alsa-project.alsa-ucm-conf
+version=1.2.16.1
+revision=1
+summary="ALSA use-case profiles for sound cards"
+license="BSD-3-Clause"
+source="https://github.com/alsa-project/alsa-ucm-conf/archive/refs/tags/v1.2.16.1.tar.gz"
+distfile="alsa-ucm-conf-1.2.16.1.tar.gz"
+sha256="cbfa3c34add2b22375536362a42a36b1488c1ee82503117730d62524ff653aa0"
+srcdir="alsa-ucm-conf-1.2.16.1"
+build_needs="org.gnu.coreutils org.gnu.bash org.gnu.findutils"
+
+stage() {
+	install -d "$DESTDIR/usr/share/alsa"
+	rm -f ucm2/README.md
+	cp -R ucm2 "$DESTDIR/usr/share/alsa/"
+}

@@ -1,0 +1,19 @@
+# libusb: USB devices from user space, enumerated through udev; usbutils' lsusb. Checksum: Void's.
+name=libusb
+kit=info.libusb.libusb
+version=1.0.30
+revision=1
+summary="USB device access from user space"
+license="LGPL-2.1-or-later"
+source="https://github.com/libusb/libusb/releases/download/v1.0.30/libusb-1.0.30.tar.bz2"
+sha256="fea36f34f9156400209595e300840767ab1a385ede1dc7ee893015aea9c6dbaf"
+srcdir="libusb-1.0.30"
+needs="org.gnu.glibc io.github.eudev-project.eudev"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.sourceware.bzip2 io.github.eudev-project.eudev org.kernel.linux-headers"
+
+build() {
+	./configure --prefix=/usr --disable-static --enable-udev
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

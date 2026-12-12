@@ -1,0 +1,20 @@
+# python3-mako: the templates Mesa's build generates its code with. Its modules only (no command-line script). Checksum:
+# Void's.
+name=python3-mako
+kit=com.makotemplates.mako
+version=1.4.1
+revision=1
+summary="Templates for Python (Mako)"
+license="MIT"
+source="https://files.pythonhosted.org/packages/source/m/mako/mako-1.4.1.tar.gz"
+sha256="d7904710b662996425a21627710c4777c45053146942cf8a7aebf757c92b8c27"
+srcdir="mako-1.4.1"
+needs="org.python.python com.palletsprojects.markupsafe"
+build_needs="org.gnu.bash org.gnu.coreutils org.gnu.findutils org.python.python"
+
+stage() {
+	site=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
+	mkdir -p "$DESTDIR$site"
+	cp -R mako "$DESTDIR$site/"
+	find "$DESTDIR$site" -name __pycache__ -prune -exec rm -rf {} +
+}

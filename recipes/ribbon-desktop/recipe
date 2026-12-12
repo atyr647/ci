@@ -1,0 +1,29 @@
+# ribbon-desktop: Ribbon's own package, built from this repository (tree/ links to it) in a root of kits and staged by
+# build/install/install.sh from build/install/manifests/ribbon-desktop.manifest, as `make install` stages it.
+# Written by build/kits/ribbon-recipes.sh from the package's template and build/install/deps.map: do not edit.
+name=ribbon-desktop
+kit=org.ribbon.desktop
+version=0.1.0
+revision=git
+summary="Ribbon OS desktop: the Ribbon shell (Tcl/Tk) on labwc (Wayland)"
+license="MIT"
+source="https://raw.githubusercontent.com/google/fonts/86aced91de05cd4f96a06838124cca45be337b2b/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf https://raw.githubusercontent.com/google/fonts/86aced91de05cd4f96a06838124cca45be337b2b/ofl/spacegrotesk/OFL.txt"
+distfile="SpaceGrotesk-wght.ttf SpaceGrotesk-OFL.txt"
+sha256="acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72 564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72"
+needs="com.google.noto-emoji com.jetbrains.mono dev.networkmanager.networkmanager ht.sr.kennylevinsen.greetd ht.sr.leon-plickat.wlopm io.github.altdesktop.playerctl io.github.atx.wtype io.github.brndnmtthws.conky io.github.bugaevc.wl-clipboard io.github.emersion.slurp io.github.emersion.xdg-desktop-portal-wlr io.github.hummer12007.brightnessctl io.github.intel.media-driver io.github.intel.vaapi-driver io.github.papirus-development-team.papirus-icon-theme io.github.petasis.tkdnd io.github.storaged-project.udisks io.github.swaywm.swayidle io.github.swaywm.swaylock io.github.vcrhonek.hwdata io.mpv.mpv me.rsms.inter org.alsa-project.alsa-ucm-conf org.bluez.bluez org.codeberg.dnkl.foot org.dejavu-fonts.dejavu org.ffmpeg.ffmpeg org.flatpak.flatpak org.freedesktop.desktop-file-utils org.freedesktop.grim org.freedesktop.iio-sensor-proxy org.freedesktop.kanshi org.freedesktop.libdisplay-info org.freedesktop.mesa org.freedesktop.polkit org.freedesktop.pulseaudio org.freedesktop.rtkit org.freedesktop.shared-mime-info org.freedesktop.upower org.freedesktop.wlr-randr org.freedesktop.wlroots org.freedesktop.xdg-desktop-portal org.freedesktop.xdg-desktop-portal-gtk org.freedesktop.xdg-user-dirs org.freedesktop.xdg-utils org.gnome.adwaita-icon-theme org.gnome.dconf org.gnome.gnome-keyring org.gnome.gsettings-desktop-schemas org.kernel.linux-firmware org.kernel.util-linux org.kernel.wireless-regdb org.labwc.labwc org.libarchive.libarchive org.mozilla.firefox org.notofonts.noto-sans org.pipewire.pipewire org.pipewire.wireplumber org.ribbon.base org.ribbon.kit org.ribbon.tcl-unix-extra org.sofproject.sof-firmware org.tcl-lang.tcltls org.tcl-lang.tk org.tcl-lang.unix-sockets org.x.setxkbmap org.x.xrdb org.x.xwayland"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz com.github.fonttools.fonttools io.github.intel.libva io.github.pkgconf.pkgconf org.cairographics.cairo org.ffmpeg.ffmpeg org.freedesktop.libglvnd org.freedesktop.wayland org.freedesktop.wayland-protocols org.khronos.vulkan-headers org.tcl-lang.tcl org.tcl-lang.tk org.x.libx11 org.x.libxext org.x.libxrender org.x.xorgproto org.xkbcommon.libxkbcommon"
+
+build() {
+	# the tree is read-only at /run/recipe; the scripts work in a copy of it
+	cp -RL "$RECIPE/tree" ribbon
+	O="$PWD/o" DISTDIR="$PWD" sh ribbon/build/install/build.sh ribbon-desktop
+}
+
+stage() {
+	O="$PWD/o" DISTDIR="$PWD" PREFIX=/usr RIBBON_PKG_BACKEND=kit sh ribbon/build/install/install.sh install ribbon-desktop
+	# a kit is its own record (the install record is the base-neutral installer's)
+	rm -rf "$DESTDIR/var/lib/ribbon/installed"
+	# the directories the package wants made (the manifest's state lines; kit-defaults makes them)
+	mkdir -p "$DESTDIR/usr/share/ribbon/defaults"
+	sed -n 's/^state  *//p' ribbon/build/install/manifests/ribbon-desktop.manifest > "$DESTDIR/usr/share/ribbon/defaults/ribbon-desktop.state"
+}

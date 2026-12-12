@@ -1,0 +1,25 @@
+# fwupd-efi: fwupdx64.efi, the UEFI program that hands a firmware capsule to the firmware at the next start (fwupd's
+# UEFI updates: a laptop's or board's own firmware). Its tag archive comes through the CI repository. Checksum: Void's.
+name=fwupd-efi
+kit=org.fwupd.fwupd-efi
+version=1.8
+revision=1
+summary="UEFI program fwupd installs capsule updates with"
+license="LGPL-2.1-or-later"
+source="https://github.com/fwupd/fwupd-efi/archive/refs/tags/1.8.tar.gz"
+sha256="c9f1f9b9b967ea50eb0b478f0d7693d6673d4cd76c8e7eb80c55fc44ec928925"
+distfile="fwupd-efi-1.8.tar.gz"
+srcdir="fwupd-efi-1.8"
+needs=""
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python net.sourceforge.gnu-efi com.github.erocarrera.pefile org.gnu.binutils"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Defi-includedir=/usr/include/efi -Defi-libdir=/usr/lib -Defi_sbat_distro_id=ribbon \
+		-Defi_sbat_distro_summary=Ribbon -Defi_sbat_distro_pkgname=fwupd-efi -Defi_sbat_distro_version=1.8 \
+		-Defi_sbat_distro_url=https://github.com/atyr647/ribbon
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

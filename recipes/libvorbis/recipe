@@ -1,0 +1,22 @@
+# libvorbis: Vorbis audio (the freedesktop sound theme's sounds). Checksum: Void's.
+name=libvorbis
+kit=org.xiph.libvorbis
+version=1.3.7
+revision=1
+summary="The Vorbis audio codec"
+license="BSD-3-Clause"
+source="https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.gz"
+sha256="0e982409a9c3fc82ee06e08205b1355e5c6aa4c36bca58146ef399621b0ce5ab"
+srcdir="libvorbis-1.3.7"
+needs="org.gnu.glibc org.xiph.libogg"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.xiph.libogg"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--disable-static
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

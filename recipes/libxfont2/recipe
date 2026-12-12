@@ -1,0 +1,20 @@
+# libXfont2: the X server's font loading (XWayland's core fonts). Without the font server connection (xfs) and its
+# developer documentation; compressed fonts with zlib only (bzip2 named off).
+name=libxfont2
+kit=org.x.libxfont2
+version=2.0.10
+revision=1
+summary="The X server's font library"
+license="MIT"
+source="https://www.x.org/releases/individual/lib/libXfont2-2.0.10.tar.xz"
+sha256="cef1f4ad9cd69f439bb1ac484bdc8f9d7f8e70215b92d8ca86b96e31513e5f9c"
+srcdir="libXfont2-2.0.10"
+needs="org.gnu.glibc org.x.libfontenc org.freetype.freetype net.zlib.zlib"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.x.xorgproto org.x.xtrans org.x.libfontenc org.freetype.freetype net.zlib.zlib org.libpng.libpng org.sourceware.bzip2"
+
+build() {
+	./configure --prefix=/usr --bindir=/usr/bin --libdir=/usr/lib --sysconfdir=/etc --disable-static --disable-fc --disable-devel-docs --without-bzip2
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

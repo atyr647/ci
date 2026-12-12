@@ -1,0 +1,24 @@
+# xdg-dbus-proxy: what a sandboxed app may say on the session bus (kit's sandbox). Without manual pages. Checksum:
+# Void's.
+name=xdg-dbus-proxy
+kit=org.flatpak.xdg-dbus-proxy
+version=0.1.9
+revision=1
+summary="Filters a sandboxed app's D-Bus traffic"
+license="LGPL-2.1-or-later"
+source="https://github.com/flatpak/xdg-dbus-proxy/releases/download/0.1.9/xdg-dbus-proxy-0.1.9.tar.xz"
+sha256="5450dda586ec3bb3ca709d311e845487883faa3b09cf562608d7e84f4311dced"
+srcdir="xdg-dbus-proxy-0.1.9"
+needs="org.gnu.glibc org.gnome.glib"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dman=disabled -Dtests=false
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+}

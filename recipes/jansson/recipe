@@ -1,0 +1,22 @@
+# jansson: JSON in C; nft reads and writes its rule sets as JSON with it (the firewall settings). Checksum: Void's.
+name=jansson
+kit=io.github.akheron.jansson
+version=2.15.1
+revision=1
+summary="JSON for C"
+license="MIT"
+source="https://github.com/akheron/jansson/releases/download/v2.15.1/jansson-2.15.1.tar.gz"
+sha256="0c7114dc0b2d22a670724a1f95922029d7077c19dbf79a584cb8084d2f267f2f"
+srcdir="jansson-2.15.1"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--disable-static
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

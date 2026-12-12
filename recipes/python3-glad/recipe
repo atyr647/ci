@@ -1,0 +1,20 @@
+# python3-glad: generates OpenGL and EGL loaders at build time (libplacebo's OpenGL backend). Its modules only. PyPI's
+# file; checksum: PyPI's sha256.
+name=python3-glad
+kit=io.github.dav1dde.glad
+version=2.0.8
+revision=1
+summary="OpenGL loader generator (glad 2)"
+license="MIT"
+source="https://files.pythonhosted.org/packages/6e/5a/d62b24fe1c7c2f34e15c2aa4418a5327a8550fdc272999a59e0dddebc3ee/glad2-2.0.8.tar.gz"
+sha256="b84079b9fa404f37171b961bdd1d8da21370e6c818defb8481c5b3fe3d6436da"
+srcdir="glad2-2.0.8"
+needs="org.python.python com.palletsprojects.jinja2"
+build_needs="org.gnu.bash org.gnu.coreutils org.gnu.findutils org.python.python"
+
+stage() {
+	site=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
+	mkdir -p "$DESTDIR$site"
+	cp -R glad "$DESTDIR$site/"
+	find "$DESTDIR$site" -name __pycache__ -prune -exec rm -rf {} +
+}

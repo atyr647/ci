@@ -1,0 +1,19 @@
+# python3-packaging: what Mesa's build compares Mako's version with (Python 3.13 has no distutils). Checksum: Void's.
+name=python3-packaging
+kit=io.pypa.packaging
+version=26.3
+revision=1
+summary="Version numbers and requirements in Python"
+license="Apache-2.0 OR BSD-2-Clause"
+source="https://files.pythonhosted.org/packages/source/p/packaging/packaging-26.3.tar.gz"
+sha256="94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79"
+srcdir="packaging-26.3"
+needs="org.python.python"
+build_needs="org.gnu.bash org.gnu.coreutils org.gnu.findutils org.python.python"
+
+stage() {
+	site=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
+	mkdir -p "$DESTDIR$site"
+	cp -R src/packaging "$DESTDIR$site/"
+	find "$DESTDIR$site" -name __pycache__ -prune -exec rm -rf {} +
+}

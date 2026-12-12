@@ -1,0 +1,29 @@
+# gettext: translations' tools (msgfmt, xgettext) and libtextstyle; polkit's and other builds merge translations into
+# their .policy and .desktop files with msgfmt. Its own copies of libxml, libunistring and the GLib bits it uses; no
+# Java, C#, Emacs, curses, OpenMP, ACLs or extended attributes; without examples or documentation. glibc has
+# libintl, so none here. Checksum: Void's.
+name=gettext
+kit=org.gnu.gettext
+version=0.22.5
+revision=2
+summary="Translation tools"
+license="GPL-3.0-or-later AND LGPL-2.1-or-later"
+source="https://ftp.gnu.org/gnu/gettext/gettext-0.22.5.tar.gz"
+sha256="ec1705b1e969b83a9f073144ec806151db88127f5e40fe5a94cb6c8fa48996a0"
+srcdir="gettext-0.22.5"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz"
+
+build() {
+	./configure --prefix=/usr --libdir=/usr/lib --libexecdir=/usr/lib --disable-static --disable-java --disable-csharp \
+		--disable-libasprintf --enable-threads=posix --disable-rpath --without-emacs --disable-acl --disable-xattr \
+		--with-included-glib \
+		--with-included-libxml --with-included-libunistring --disable-openmp --disable-curses --without-examples \
+		--without-git --without-cvs --without-xz
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+	rm -rf "$DESTDIR/usr/share/doc"
+}

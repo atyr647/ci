@@ -1,0 +1,27 @@
+# xdg-desktop-portal-wlr: the wlroots portal backend, screenshots and screen sharing on labwc (PipeWire streams).
+# Its source (a GitHub tag archive) came through the CI repository's ribbon-sources workflow (decision 175); checksum:
+# Void's. D-Bus through elogind's sd-bus; no man pages (scdoc is not a kit), no systemd units.
+name=xdg-desktop-portal-wlr
+kit=io.github.emersion.xdg-desktop-portal-wlr
+version=0.8.5
+revision=1
+summary="xdg-desktop-portal backend for wlroots compositors"
+license="MIT"
+source="https://github.com/emersion/xdg-desktop-portal-wlr/archive/v0.8.5.tar.gz"
+distfile="xdg-desktop-portal-wlr-0.8.5.tar.gz"
+sha256="4a789d4f814c33a689a3f30c21946c8a6b74beb8538602caec20e48cad10ad50"
+srcdir="xdg-desktop-portal-wlr-0.8.5"
+needs="org.gnu.glibc org.pipewire.pipewire org.freedesktop.wayland io.github.benhoyt.inih org.freedesktop.mesa org.freedesktop.libdrm io.github.elogind.elogind org.freedesktop.xdg-desktop-portal"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.pipewire.pipewire org.freedesktop.wayland org.freedesktop.wayland-protocols io.github.benhoyt.inih org.freedesktop.mesa org.freedesktop.libdrm io.github.elogind.elogind"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		-Dsd-bus-provider=libelogind -Dsystemd=disabled -Dman-pages=disabled
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+	install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/xdg-desktop-portal-wlr/LICENSE"
+}

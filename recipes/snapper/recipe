@@ -1,0 +1,40 @@
+# snapper: btrfs snapshots: postinstall sets up the root's config and the first snapshot, Limine lists them to boot
+# from, and the D-Bus service snapperd answers the snapper command. No ext4 or LVM thin snapshots, no zypper plugin.
+# Its tag archive comes through the CI repository. Checksum: Void's.
+name=snapper
+kit=io.github.opensuse.snapper
+version=0.13.1
+revision=3
+summary="Filesystem snapshot management"
+license="GPL-2.0-only"
+source="https://github.com/openSUSE/snapper/archive/v0.13.1.tar.gz"
+sha256="a689ff510663eaf186df33e9a46153b4a56dc1f18a0ca505335ed2dcc9b2d4e0"
+distfile="snapper-0.13.1.tar.gz"
+srcdir="snapper-0.13.1"
+needs="org.gnu.glibc org.gnu.gcc org.nongnu.acl org.freedesktop.dbus org.kernel.btrfs-progs org.kernel.util-linux org.gnome.libxml2 io.github.linux-pam.linux-pam org.gnu.ncurses io.github.json-c.json-c net.zlib.zlib"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.gnu.autoconf org.gnu.automake org.gnu.libtool org.gnu.m4 org.gnu.gettext org.boost.boost org.nongnu.acl org.freedesktop.dbus org.kernel.btrfs-progs org.gnome.libxml2 io.github.linux-pam.linux-pam org.gnu.ncurses io.github.json-c.json-c org.perl.perl"
+
+build() {
+	# as Void: the cron scripts' names and config place, pam_snapper under /usr/lib, and no boost_system (header-only now)
+	sed -i -e 's@suse.de-@@g' scripts/Makefile.am
+	sed -i -e 's@/etc/sysconfig/@/etc/conf.d/@g' scripts/snapper-hourly
+	sed -i -e 's@shell echo /@shell echo /usr/@g' pam/Makefile.am
+	sed -i -e 's/-lboost_system//' Makefile.am */Makefile.am
+	# ncurses is one library here (ncursesw): no separate libtinfo for the client's terminal width
+	sed -i -e 's/-ltinfo/-lncursesw/' client/utils/Makefile.am
+	autoreconf -fi
+	./configure --prefix=/usr --sysconfdir=/etc --libdir=/usr/lib --sbindir=/usr/bin --disable-static --disable-zypp \
+		--disable-systemd --disable-selinux --disable-doc --disable-ext4 --disable-lvm --with-conf=/etc/conf.d
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+	mkdir -p "$DESTDIR/etc/snapper/configs"
+	# the list of configs (SNAPPER_CONFIGS), which every snapper command reads first: make install puts it only where SUSE
+	# keeps it, as Void's template does by hand. Without it create-config failed ("reading sysconfig-file failed").
+	install -Dm644 data/sysconfig.snapper "$DESTDIR/etc/conf.d/snapper"
+	# configs made from the template keep no timeline: with TIMELINE_CREATE="yes" there, create-config runs
+	# systemctl enable --now snapper-timeline.timer. Ribbon snapshots before changes, not by the hour.
+	sed -i 's/^TIMELINE_CREATE="yes"$/TIMELINE_CREATE="no"/' "$DESTDIR/usr/share/snapper/config-templates/default"
+}

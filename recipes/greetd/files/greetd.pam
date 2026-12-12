@@ -1,0 +1,13 @@
+#%PAM-1.0
+# Ribbon's login (greetd and its login screen). The two Ribbon rules a Void-based install adds to greetd's own file
+# when ribbon-desktop installs (its INSTALL script) are here from the start, as a kit never edits another kit's file:
+# ribbon: Settings → Users, "Log in without a password": the group nopasswdlogin's members pass without one
+auth       sufficient   pam_succeed_if.so user ingroup nopasswdlogin
+auth      include   system-local-login
+# Mail's passwords: gnome-keyring's login keyring unlocked with the password typed at the login screen, and its
+# daemon started with the session ("-": skipped where gnome-keyring is not installed)
+-auth     optional  pam_gnome_keyring.so
+account   include   system-local-login
+password  include   system-local-login
+session   include   system-local-login
+-session  optional  pam_gnome_keyring.so auto_start

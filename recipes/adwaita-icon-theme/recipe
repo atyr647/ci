@@ -1,0 +1,19 @@
+# adwaita-icon-theme: GTK's fallback icons and the Adwaita cursor theme. Checksum Void's.
+name=adwaita-icon-theme
+kit=org.gnome.adwaita-icon-theme
+version=49.0
+revision=1
+summary="Adwaita icons and cursors"
+license="LGPL-3.0-or-later OR CC-BY-SA-3.0"
+source="https://download.gnome.org/sources/adwaita-icon-theme/49/adwaita-icon-theme-49.0.tar.xz"
+sha256="65166461d1b278aa942f59aa8d0fccf1108d71c65f372c6266e172449791755c"
+srcdir="adwaita-icon-theme-49.0"
+needs="org.freedesktop.hicolor-icon-theme"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.gtk3"
+
+build() {
+	meson setup build --prefix=/usr --buildtype=plain --wrap-mode=nodownload
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

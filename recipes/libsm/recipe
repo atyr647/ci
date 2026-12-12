@@ -1,0 +1,21 @@
+# libsm: X session management client library (Firefox reads its headers).
+name=libsm
+kit=org.x.libsm
+version=1.2.6
+revision=1
+summary="X session management library"
+license="MIT"
+source="https://www.x.org/releases/individual/lib/libSM-1.2.6.tar.xz"
+sha256="be7c0abdb15cbfd29ac62573c1c82e877f9d4047ad15321e7ea97d1e43d835be"
+srcdir="libSM-1.2.6"
+needs="org.gnu.glibc org.x.libice org.kernel.util-linux"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.x.xorgproto org.x.libice org.kernel.util-linux org.x.xtrans"
+
+build() {
+	./configure --prefix=/usr --disable-static --disable-docs --without-xmlto --without-fop
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

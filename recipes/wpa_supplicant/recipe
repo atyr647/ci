@@ -1,0 +1,31 @@
+# wpa_supplicant: Wi-Fi authentication; NetworkManager drives it over D-Bus (started by the bus). Its build
+# configuration is Void's (nl80211 and wext, WPA3 SAE and OWE, 802.1X EAP methods, WPS, P2P, mesh, D-Bus). Checksum:
+# Void's.
+name=wpa_supplicant
+kit=fi.w1.wpa-supplicant
+version=2.12.2
+revision=1
+summary="Wi-Fi authentication (WPA, WPA3, 802.1X)"
+license="BSD-3-Clause"
+source="https://w1.fi/releases/wpa_supplicant-2.12.2.tar.gz"
+sha256="69355cba5418b1beefbb0ab1dee8516ad863b19abab942b22535b6cd113012c5"
+srcdir="wpa_supplicant-2.12.2/wpa_supplicant"
+needs="org.gnu.glibc org.infradead.libnl org.openssl.openssl org.freedesktop.dbus"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.infradead.libnl org.openssl.openssl org.freedesktop.dbus org.kernel.linux-headers"
+
+build() {
+	cp "$RECIPE/files/config" .config
+	make -j"$JOBS" V=1 BINDIR=/usr/bin LIBDIR=/usr/lib
+}
+
+stage() {
+	make BINDIR=/usr/bin LIBDIR=/usr/lib DESTDIR="$DESTDIR" install
+	# NetworkManager asks it over the system bus; the bus starts it on that request
+	install -d "$DESTDIR/usr/share/dbus-1/system-services"
+	install -m644 dbus/fi.w1.wpa_supplicant1.service "$DESTDIR/usr/share/dbus-1/system-services/"
+	install -Dm644 dbus/dbus-wpa_supplicant.conf "$DESTDIR/usr/share/dbus-1/system.d/wpa_supplicant.conf"
+	install -Dm640 "$RECIPE/files/wpa_supplicant.conf" "$DESTDIR/etc/wpa_supplicant/wpa_supplicant.conf"
+	for m in doc/docbook/wpa_supplicant.8 doc/docbook/wpa_cli.8 doc/docbook/wpa_passphrase.8 doc/docbook/wpa_supplicant.conf.5; do
+		install -Dm644 "$m" "$DESTDIR/usr/share/man/man${m##*.}/${m##*/}"
+	done
+}

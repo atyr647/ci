@@ -1,0 +1,28 @@
+# db: Berkeley DB 5.3, the library nvi keeps its edit buffers in (the last release under the Sleepycat licence). C
+# only, no C++ library. Checksum: Void's.
+name=db
+kit=com.oracle.db
+version=5.3.28
+revision=1
+summary="Berkeley DB embedded database"
+license="Sleepycat"
+source="https://download.oracle.com/berkeley-db/db-5.3.28.tar.gz"
+sha256="e0a992d740709892e81f9d93f06daf305cf73fb81b545afe72478043172c3628"
+srcdir="db-5.3.28"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf"
+
+build() {
+	# its configure tests and sources predate C23 and GCC 14's errors (implicit int and declarations): gnu17 and
+	# -fpermissive, as Void builds it; otherwise configure finds no mutexes
+	cd build_unix
+	CFLAGS="${CFLAGS:-} -std=gnu17 -fpermissive" ../dist/configure --prefix=/usr --libdir=/usr/lib --enable-compat185 --enable-dbm \
+		--disable-static --disable-cxx
+	make -j"$JOBS" LIBSO_LIBS=-lpthread
+}
+
+stage() {
+	cd build_unix
+	make DESTDIR="$DESTDIR" install
+	rm -rf "$DESTDIR/usr/docs"
+}

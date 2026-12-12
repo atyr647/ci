@@ -1,0 +1,23 @@
+# libsecret: the Secret Service's client library and secret-tool: programs keep passwords in the login keyring through
+# it. Checksum: Void's.
+name=libsecret
+kit=org.gnome.libsecret
+version=0.21.8.2
+revision=1
+summary="Secret Service client library"
+license="LGPL-2.1-or-later"
+source="https://download.gnome.org/sources/libsecret/0.21/libsecret-0.21.8.2.tar.xz"
+sha256="142948339c5b971d8f6a8c7099521f6fd319b6fe73d2694b4e6d3310ed28b6e6"
+srcdir="libsecret-0.21.8.2"
+needs="org.gnu.glibc org.gnome.glib org.gnupg.libgcrypt org.gnupg.libgpg-error"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib org.sourceware.libffi org.pcre.pcre2 net.zlib.zlib org.kernel.util-linux org.gnupg.libgcrypt org.gnupg.libgpg-error"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dmanpage=false -Dcrypto=libgcrypt -Dvapi=false -Dgtk_doc=false -Dintrospection=false -Dbash_completion=disabled \
+		-Dpam=false -Dtpm2=false
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

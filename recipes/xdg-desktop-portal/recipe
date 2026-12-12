@@ -1,0 +1,29 @@
+# xdg-desktop-portal: the portal service sandboxed apps (Flatpak) and Firefox ask for files, screen sharing and
+# settings; Ribbon's ribbon-portals.conf picks the backends (wlr, Ribbon's chooser, gtk). Images and sounds an app
+# hands it are checked inside bubblewrap. Without geoclue (location), systemd units, docs or tests; with gudev for
+# cameras. Checksum Void's.
+name=xdg-desktop-portal
+kit=org.freedesktop.xdg-desktop-portal
+version=1.22.1
+revision=1
+summary="Desktop integration portals"
+license="LGPL-2.1-or-later"
+source="https://github.com/flatpak/xdg-desktop-portal/releases/download/1.22.1/xdg-desktop-portal-1.22.1.tar.xz"
+sha256="d4879ddb3d65ff1a8f19187497e6f13dc5d267bcac404a5d501218be355753d3"
+srcdir="xdg-desktop-portal-1.22.1"
+needs="org.gnu.glibc org.gnome.glib org.gnome.json-glib io.github.libfuse.fuse3 org.gnome.gdk-pixbuf org.freedesktop.gstreamer org.freedesktop.gst-plugins-base org.pipewire.pipewire org.gnome.libgudev io.github.containers.bubblewrap"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib org.gnome.json-glib io.github.libfuse.fuse3 org.gnome.gdk-pixbuf org.freedesktop.gstreamer org.freedesktop.gst-plugins-base org.pipewire.pipewire org.gnome.libgudev io.github.containers.bubblewrap org.gnu.gettext"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		-Dflatpak-interfaces=disabled -Dgeoclue=disabled -Dgudev=enabled -Dsystemd=disabled -Ddocumentation=disabled \
+		-Dtests=disabled -Dinstalled-tests=false -Dman-pages=disabled -Dsandboxed-image-validation=enabled \
+		-Dsandboxed-sound-validation=enabled -Dsystemd-user-unit-dir=/usr/lib/systemd/user
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+	rm -rf "$DESTDIR/usr/lib/systemd"
+}

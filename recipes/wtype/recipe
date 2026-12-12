@@ -1,0 +1,22 @@
+# wtype: types text and keys into the focused window through the virtual keyboard protocol (the shell's typed input).
+# Its source came through the CI repository's ribbon-sources workflow (decision 175). Checksum: Void's.
+name=wtype
+kit=io.github.atx.wtype
+version=0.5
+revision=1
+summary="Types text into Wayland windows"
+license="MIT"
+source="https://github.com/atx/wtype/archive/v0.5.tar.gz"
+distfile="wtype-0.5.tar.gz"
+sha256="684308ac8b47c510dddf4abac3aef86b4f7b8c0e165389a40608679a7a5b77ed"
+srcdir="wtype-0.5"
+needs="org.gnu.glibc org.freedesktop.wayland org.xkbcommon.libxkbcommon"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.freedesktop.wayland org.freedesktop.wayland-protocols org.xkbcommon.libxkbcommon"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

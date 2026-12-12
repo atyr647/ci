@@ -1,0 +1,22 @@
+# libsodium: Ed25519 and BLAKE2b for minisign. Checksum: Void's.
+name=libsodium
+kit=org.libsodium.libsodium
+version=1.0.22
+revision=1
+summary="Modern, easy-to-use cryptography"
+license="ISC"
+source="https://download.libsodium.org/libsodium/releases/libsodium-1.0.22.tar.gz"
+sha256="adbdd8f16149e81ac6078a03aca6fc03b592b89ef7b5ed83841c086191be3349"
+srcdir="libsodium-1.0.22"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--disable-static
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

@@ -1,0 +1,23 @@
+# libinput: keyboards, mice, touchpads and tablets for the compositor (acceleration, tapping, palm detection), with
+# its udev rules and quirks. Without libwacom, Lua plugins, the debug GUI, tests and documentation (each named off).
+name=libinput
+kit=org.freedesktop.libinput
+version=1.31.3
+revision=1
+summary="Input devices for Wayland compositors"
+license="MIT"
+source="https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.31.3/libinput-1.31.3.tar.gz"
+sha256="b6749bf6f1890f6631c0a70a027c35fec9d2e096a39f720548896e41474a9854"
+srcdir="libinput-1.31.3"
+needs="org.gnu.glibc io.github.eudev-project.eudev org.freedesktop.libevdev org.bitmath.mtdev"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python io.github.eudev-project.eudev org.freedesktop.libevdev org.bitmath.mtdev"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		-Dudev-dir=/usr/lib/udev -Dlibwacom=false -Dmtdev=true -Ddebug-gui=false -Dtests=false -Dinstall-tests=false \
+		-Ddocumentation=false -Dcoverity=false -Dlua-plugins=disabled
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

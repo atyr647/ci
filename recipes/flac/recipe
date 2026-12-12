@@ -1,0 +1,22 @@
+# flac: FLAC audio (libFLAC for libsndfile, and the flac tool). Checksum: Void's.
+name=flac
+kit=org.xiph.flac
+version=1.5.0
+revision=1
+summary="The FLAC lossless audio codec"
+license="BSD-3-Clause AND GPL-2.0-or-later"
+source="https://downloads.xiph.org/releases/flac/flac-1.5.0.tar.xz"
+sha256="f2c1c76592a82ffff8413ba3c4a1299b6c7ab06c734dee03fd88630485c2b920"
+srcdir="flac-1.5.0"
+needs="org.gnu.glibc org.gnu.gcc org.xiph.libogg"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.xiph.libogg"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--disable-static --disable-rpath --disable-doxygen-docs --disable-examples --disable-thorough-tests
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

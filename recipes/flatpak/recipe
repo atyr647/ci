@@ -1,0 +1,32 @@
+# flatpak: the apps Ribbon does not make itself, each in its own sandbox (bubblewrap, xdg-dbus-proxy and the portals,
+# all kits). The system helper runs as _flatpak (base-files r4) and lets wheel install for everyone through polkit;
+# Wayland's security context tells the compositor which clients are sandboxed. Without introspection, docs, man pages,
+# SELinux, malcontent or systemd units. Checksum: Void's.
+name=flatpak
+kit=org.flatpak.flatpak
+version=1.18.6
+revision=1
+summary="Sandboxed applications and their runtimes"
+license="LGPL-2.1-or-later"
+source="https://github.com/flatpak/flatpak/releases/download/1.18.6/flatpak-1.18.6.tar.xz"
+sha256="a822afacfc3a36196dbf7fa567f8d366114779564146903fceef0805b5147a14"
+srcdir="flatpak-1.18.6"
+needs="org.gnu.glibc org.gnome.glib io.github.ostreedev.ostree org.freedesktop.appstream org.libarchive.libarchive org.gnupg.gpgme org.gnupg.gnupg org.gnome.json-glib org.kernel.libcap io.github.seccomp.libseccomp org.freedesktop.polkit org.gnome.dconf io.github.libfuse.fuse3 se.curl.curl org.gnome.libxml2 org.gnome.gdk-pixbuf org.freedesktop.wayland org.x.libxau io.github.facebook.zstd io.github.containers.bubblewrap org.flatpak.xdg-dbus-proxy"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz org.gnu.bison io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python io.github.pyparsing.pyparsing org.gnu.gettext org.gnome.glib io.github.ostreedev.ostree org.freedesktop.appstream org.libarchive.libarchive org.gnupg.gpgme org.gnome.json-glib org.kernel.libcap io.github.seccomp.libseccomp org.freedesktop.polkit org.gnome.dconf io.github.libfuse.fuse3 se.curl.curl org.gnome.libxml2 org.gnome.gdk-pixbuf org.freedesktop.wayland org.freedesktop.wayland-protocols org.x.libxau org.x.xorgproto io.github.facebook.zstd io.github.containers.bubblewrap org.flatpak.xdg-dbus-proxy"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		-Ddbus_config_dir=/usr/share/dbus-1/system.d -Dsystem_bubblewrap=bwrap -Dsystem_dbus_proxy=xdg-dbus-proxy \
+		-Dsystem_helper=enabled -Dsystem_helper_user=_flatpak -Dprivileged_group=wheel \
+		-Dsystem_fusermount=/usr/bin/fusermount3 -Dwayland_security_context=enabled -Dseccomp=enabled \
+		-Ddconf=enabled -Dxauth=enabled -Dlibzstd=enabled -Dsystemd=disabled -Dselinux_module=disabled \
+		-Dmalcontent=disabled -Dgir=disabled -Dgtkdoc=disabled -Ddocbook_docs=disabled -Dman=disabled \
+		-Dtests=false -Dinstalled_tests=false -Dgdm_env_file=false
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+	rm -rf "$DESTDIR/usr/lib/systemd" "$DESTDIR/usr/lib/sysusers.d" "$DESTDIR/usr/lib/tmpfiles.d"
+}

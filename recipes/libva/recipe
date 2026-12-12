@@ -1,0 +1,23 @@
+# libva: VA-API, the video decoding and encoding interface; Mesa's VA driver (AMD's and the open NVIDIA's video
+# engines) is one of its back ends, and browsers and mpv use it. DRM, X11 and Wayland; without GLX. Its source came
+# through the CI repository's ribbon-sources workflow (decision 175); checksum: Void's.
+name=libva
+kit=io.github.intel.libva
+version=2.24.1
+revision=1
+summary="Video acceleration (VA-API)"
+license="MIT"
+source="https://github.com/intel/libva/archive/refs/tags/2.24.1.tar.gz"
+distfile="libva-2.24.1.tar.gz"
+sha256="0b4a3649ee8d683b9cce2ef094df4fb039d276c0cef7e49337c43d3b297b9f42"
+srcdir="libva-2.24.1"
+needs="org.gnu.glibc org.freedesktop.libdrm org.x.libx11 org.x.libxext org.x.libxfixes org.freedesktop.wayland"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.freedesktop.libdrm org.x.xorgproto org.x.libx11 org.x.libxext org.x.libxfixes org.x.libxcb org.x.libxau org.freedesktop.wayland org.freedesktop.wayland-protocols"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --buildtype=plain --wrap-mode=nodownload -Ddriverdir=/usr/lib/dri \
+		-Dwith_x11=yes -Dwith_glx=no -Dwith_wayland=yes -Ddisable_drm=false -Dwith_legacy=[]
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

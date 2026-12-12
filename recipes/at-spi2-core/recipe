@@ -1,0 +1,27 @@
+# at-spi2-core: the accessibility bus, ATK and its bridge (GTK 3 links ATK; Firefox and GTK apps speak to screen
+# readers through it). The bus is started by D-Bus activation from the session's dbus-daemon; no systemd units.
+# Without introspection or docs. Checksum Void's.
+name=at-spi2-core
+kit=org.gnome.at-spi2-core
+version=2.56.5
+revision=1
+summary="Accessibility bus, ATK and its bridge"
+license="LGPL-2.1-or-later"
+source="https://download.gnome.org/sources/at-spi2-core/2.56/at-spi2-core-2.56.5.tar.xz"
+sha256="0d5bbf324c1d9d89cef4e80879b149c12aa2f4ab9614348b9e6c172261f0fcdd"
+srcdir="at-spi2-core-2.56.5"
+needs="org.gnu.glibc org.gnome.glib org.freedesktop.dbus org.gnome.libxml2 org.x.libx11 org.x.libxi org.x.libxtst"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnu.gettext org.gnome.glib org.freedesktop.dbus org.gnome.libxml2 org.x.libx11 org.x.libxi org.x.libxtst org.x.xorgproto"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		-Ddbus_daemon=/usr/bin/dbus-daemon -Ddefault_bus=dbus-daemon -Duse_systemd=false -Dx11=enabled \
+		-Dsystemd_user_dir=/usr/lib/systemd/user -Ddocs=false -Dintrospection=disabled -Dgtk2_atk_adaptor=false
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+	rm -rf "$DESTDIR/usr/lib/systemd"
+}

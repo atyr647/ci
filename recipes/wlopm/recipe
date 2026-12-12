@@ -1,0 +1,22 @@
+# wlopm: output power (screens off and on) through wlr-output-power-management; the idle blanking. Its source came
+# through the CI repository's ribbon-sources workflow (decision 175). Checksum: Void's.
+name=wlopm
+kit=ht.sr.leon-plickat.wlopm
+version=1.0.0
+revision=1
+summary="Turns Wayland outputs on and off"
+license="GPL-3.0-only"
+source="https://git.sr.ht/~leon_plickat/wlopm/archive/v1.0.0.tar.gz"
+distfile="wlopm-1.0.0.tar.gz"
+sha256="15f31bbd855131943397dded3a26003f2f5056e4c6a1a93d35ff7697b3f1e439"
+srcdir="wlopm-v1.0.0"
+needs="org.gnu.glibc org.freedesktop.wayland"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.freedesktop.wayland"
+
+build() { make -j"$JOBS" PREFIX=/usr CFLAGS="-O2"; }
+
+stage() {
+	# (its Makefile installs the bash completion into a directory it does not make)
+	mkdir -p "$DESTDIR/usr/share/bash-completion/completions"
+	make PREFIX=/usr DESTDIR="$DESTDIR" install
+}

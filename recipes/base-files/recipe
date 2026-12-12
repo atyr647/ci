@@ -1,0 +1,33 @@
+# base-files: what a system needs that no upstream package brings: the first accounts and groups (root, nobody, and
+# dbus for the system bus, 81 as most distributions number it; polkitd for polkit, 102, and rtkit for RealtimeKit, 133,
+# as Arch numbers them; _flatpak for Flatpak's system helper, 134, and _greeter for Ribbon's greeter under greetd, 135
+# (in video and input), the names Void's packages give them, numbered next; the groups and their numbers are Void's, which Ribbon's installs have had so far), /etc/hosts,
+# shells, nsswitch.conf, profile and an empty fstab, all as defaults (decision 126: put down only where missing, so an
+# installed system's accounts are never overwritten), and /usr/lib/os-release (the one file:
+# build/overrides/base-files/os-release, which the Void-built image takes too) with /etc/os-release linking to it, and
+# /var's layout: /var/run and /var/lock as links into /run (where daemons such as crond put their pid files), /var/spool
+# and /var/opt (kit-build keeps empty directories as state lines), and /etc/mtab as a link to the kernel's mount table
+# (snapper reads only /etc/mtab: without it, postinstall's snapshot setup failed on every install). No source: the
+# files are here.
+name=base-files
+kit=org.ribbon.base-files
+version=1
+revision=6
+summary="The system's first accounts, groups and /etc files"
+license="MIT"
+needs=""
+build_needs="org.gnu.bash org.gnu.coreutils org.gnu.findutils"
+
+stage() {
+	f=$RECIPE/files
+	install -Dm644 "$f/os-release" "$DESTDIR/usr/lib/os-release"
+	mkdir -p "$DESTDIR/etc"
+	ln -s ../usr/lib/os-release "$DESTDIR/etc/os-release"
+	ln -s ../proc/self/mounts "$DESTDIR/etc/mtab"
+	for n in passwd group hosts shells nsswitch.conf profile fstab; do install -m644 "$f/$n" "$DESTDIR/etc/$n"; done
+	# only root reads the password file; it holds no password: both accounts are locked until one is set
+	install -m600 "$f/shadow" "$DESTDIR/etc/shadow"
+	mkdir -p "$DESTDIR/var/spool" "$DESTDIR/var/opt"
+	ln -s ../run "$DESTDIR/var/run"
+	ln -s ../run/lock "$DESTDIR/var/lock"
+}

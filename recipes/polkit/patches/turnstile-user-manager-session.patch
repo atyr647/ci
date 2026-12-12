@@ -1,0 +1,57 @@
+polkit: a process of turnstile's user service manager counts in the user's graphical session
+
+Ribbon's own (decision 200). turnstile runs the user's dinit in a PAM session of its own (service "turnstiled",
+no seat); the session's services and what they start are its processes. polkit took them for a session neither local
+nor active, so it refused the authentication agent the session runs under dinit ("Passed session and the session
+the caller is in differs") and treated the apps the shell starts as remote. Here such a process counts in the
+user's display session, as systemd's user services do; any other seatless session (ssh) is left alone.
+
+--- a/src/polkitbackend/polkitbackendsessionmonitor-systemd.c	2026-12-12 01:48:15.205448375 +0000
++++ b/src/polkitbackend/polkitbackendsessionmonitor-systemd.c	2026-12-12 01:48:15.220128964 +0000
+@@ -340,6 +340,30 @@
+  *
+  * Returns: %NULL if @error is set otherwise a #PolkitUnixSession that should be freed with g_object_unref().
+  */
++/* Ribbon: turnstile runs the user's service manager (dinit) in a PAM session of its own, service "turnstiled",
++ * without a seat. Its processes (the session's services, and what they start) are counted in the user's graphical
++ * session, as systemd's user services are counted in theirs: otherwise polkit takes them for a session that is
++ * neither local nor active, and refuses the agent they run, whose session is the graphical one. Only that service:
++ * any other seatless session (ssh) stays what it is. */
++static char *
++ribbon_session_for_user_manager (char *session_id)
++{
++  char *service = NULL;
++  char *display = NULL;
++  uid_t uid;
++
++  if (sd_session_get_service (session_id, &service) >= 0
++      && g_strcmp0 (service, "turnstiled") == 0
++      && sd_session_get_uid (session_id, &uid) >= 0
++      && sd_uid_get_display (uid, &display) >= 0)
++    {
++      free (session_id);
++      session_id = display;
++    }
++  free (service);
++  return session_id;
++}
++
+ PolkitSubject *
+ polkit_backend_session_monitor_get_session_for_subject (PolkitBackendSessionMonitor *monitor,
+                                                         PolkitSubject               *subject,
+@@ -384,6 +408,7 @@
+     {
+       if (sd_pidfd_get_session (pidfd, &session_id) >= 0)
+         {
++          session_id = ribbon_session_for_user_manager (session_id);
+           session = polkit_unix_session_new (session_id);
+           goto out;
+         }
+@@ -396,6 +421,7 @@
+ 
+   if (sd_pid_get_session (pid, &session_id) >= 0)
+     {
++      session_id = ribbon_session_for_user_manager (session_id);
+       session = polkit_unix_session_new (session_id);
+       goto out;
+     }

@@ -1,0 +1,20 @@
+# libxcvt: VESA CVT display modes (XWayland's RandR modes).
+name=libxcvt
+kit=org.x.libxcvt
+version=0.1.3
+revision=1
+summary="VESA CVT mode lines"
+license="MIT"
+source="https://www.x.org/releases/individual/lib/libxcvt-0.1.3.tar.xz"
+sha256="a929998a8767de7dfa36d6da4751cdbeef34ed630714f2f4a767b351f2442e01"
+srcdir="libxcvt-0.1.3"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

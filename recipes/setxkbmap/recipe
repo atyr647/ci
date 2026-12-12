@@ -1,0 +1,21 @@
+# setxkbmap: the keyboard layout of Xwayland's clients: the greeter and the installer set the chosen layout with it.
+# Checksum: Void's.
+name=setxkbmap
+kit=org.x.setxkbmap
+version=1.3.5
+revision=1
+summary="Set the keyboard layout of an X server"
+license="MIT"
+source="https://www.x.org/releases/individual/app/setxkbmap-1.3.5.tar.xz"
+sha256="360193cecc93f906d8383a8fb5c1f3a7eed35e6ced0e118a64ee56ae13c88cac"
+srcdir="setxkbmap-1.3.5"
+needs="org.gnu.glibc org.x.libx11 org.x.libxkbfile org.x.libxrandr org.freedesktop.xkeyboard-config"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.x.xorgproto org.x.libx11 org.x.libxkbfile org.x.libxrandr"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib --libexecdir=/usr/lib \
+		--with-xkb-config-root=/usr/share/X11/xkb
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

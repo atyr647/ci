@@ -1,0 +1,26 @@
+# ribbon-gaming: Ribbon's own package, built from this repository (tree/ links to it) in a root of kits and staged by
+# build/install/install.sh from build/install/manifests/ribbon-gaming.manifest, as `make install` stages it.
+# Written by build/kits/ribbon-recipes.sh from the package's template and build/install/deps.map: do not edit.
+name=ribbon-gaming
+kit=org.ribbon.gaming
+version=0.1.0
+revision=git
+summary="Ribbon OS gaming: Steam, gamescope Game Mode, tuned defaults"
+license="MIT"
+needs="com.feralinteractive.gamemode com.valvesoftware.gamescope io.github.sched-ext.scx org.freedesktop.xdg-utils org.git-scm.git org.khronos.vulkan-loader org.ribbon.desktop"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz"
+
+build() {
+	# the tree is read-only at /run/recipe; the scripts work in a copy of it
+	cp -RL "$RECIPE/tree" ribbon
+	O="$PWD/o" DISTDIR="$PWD" sh ribbon/build/install/build.sh ribbon-gaming
+}
+
+stage() {
+	O="$PWD/o" DISTDIR="$PWD" PREFIX=/usr RIBBON_PKG_BACKEND=kit sh ribbon/build/install/install.sh install ribbon-gaming
+	# a kit is its own record (the install record is the base-neutral installer's)
+	rm -rf "$DESTDIR/var/lib/ribbon/installed"
+	# the Flathub apps the package depends on: at boot pending queues each once (decision 186)
+	mkdir -p "$DESTDIR/usr/share/ribbon/flathub"
+	printf '%s\n' com.github.Matoking.protontricks com.valvesoftware.Steam com.vysp3r.ProtonPlus net.lutris.Lutris org.freedesktop.Platform.VulkanLayer.MangoHud org.freedesktop.Platform.VulkanLayer.vkBasalt > "$DESTDIR/usr/share/ribbon/flathub/ribbon-gaming.list"
+}

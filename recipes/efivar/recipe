@@ -1,0 +1,21 @@
+# efivar: libefivar and efivar, reading and writing UEFI variables (efibootmgr's boot entries). Its source came through
+# the CI repository's ribbon-sources workflow (decision 175). Checksum: Void's.
+name=efivar
+kit=io.github.rhboot.efivar
+version=39
+revision=1
+summary="UEFI variables"
+license="LGPL-2.1-only"
+source="https://github.com/rhboot/efivar/archive/39.tar.gz"
+distfile="efivar-39.tar.gz"
+sha256="c9edd15f2eeeea63232f3e669a48e992c7be9aff57ee22672ac31f5eca1609a6"
+srcdir="efivar-39"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf bsd.lv.mandoc org.kernel.linux-headers"
+
+build() {
+	sed -i 's/-march=native//' src/include/defaults.mk
+	make -j"$JOBS" libdir=/usr/lib bindir=/usr/bin mandir=/usr/share/man
+}
+
+stage() { make libdir=/usr/lib bindir=/usr/bin mandir=/usr/share/man DESTDIR="$DESTDIR" install; }

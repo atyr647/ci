@@ -1,0 +1,22 @@
+# npth: GnuPG's portable threads. Checksum Void's.
+name=npth
+kit=org.gnupg.npth
+version=1.8
+revision=1
+summary="GnuPG portable threads"
+license="LGPL-2.1-or-later"
+source="https://www.gnupg.org/ftp/gcrypt/npth/npth-1.8.tar.bz2"
+sha256="8bd24b4f23a3065d6e5b26e98aba9ce783ea4fd781069c1b35d149694e90ca3e"
+srcdir="npth-1.8"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.sourceware.bzip2"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib --libexecdir=/usr/lib \
+		--disable-static
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

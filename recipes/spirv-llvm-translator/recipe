@@ -1,0 +1,26 @@
+# spirv-llvm-translator: LLVM IR to SPIR-V and back; Mesa's CLC (Intel's precompiled shaders) needs it, at LLVM's own
+# version. Built, as Gentoo builds it, against the SPIR-V headers' commit it was released with (newer than the
+# headers' kit). Both sources came through the CI repository's ribbon-sources workflow (decision 175); their checksums
+# are Gentoo's (sha512, held there; the sha256 here is of the same files).
+name=spirv-llvm-translator
+kit=org.khronos.spirv-llvm-translator
+version=22.1.8
+revision=1
+summary="LLVM to SPIR-V translator"
+license="NCSA"
+source="https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/v22.1.8.tar.gz https://github.com/KhronosGroup/SPIRV-Headers/archive/fef168c54ed2e37c314eb251806aaf9877f38465.tar.gz"
+distfile="spirv-llvm-translator-22.1.8.tar.gz spirv-headers-fef168c54ed2e37c314eb251806aaf9877f38465.tar.gz"
+sha256="895bca0285fd4118800912a54527c0ae0d0c6e62591e807c3c96c6b342c4c5e2 8492ecada56585ec978260f2fa31c87d9ff0f8a1af47de8c57db69eed16cc2d8"
+srcdir="SPIRV-LLVM-Translator-22.1.8"
+needs="org.gnu.glibc org.gnu.gcc org.llvm.llvm org.khronos.spirv-tools"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.cmake.cmake io.github.michaelforney.samurai org.python.python org.llvm.llvm org.khronos.spirv-tools net.zlib.zlib io.github.facebook.zstd"
+
+build() {
+	cmake -S . -B build -G Ninja -DCMAKE_MAKE_PROGRAM=samu -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=ON -DLLVM_DIR=/usr/lib/cmake/llvm \
+		-DLLVM_SPIRV_INCLUDE_TESTS=OFF \
+		-DLLVM_EXTERNAL_SPIRV_HEADERS_SOURCE_DIR="$PWD/../SPIRV-Headers-fef168c54ed2e37c314eb251806aaf9877f38465"
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" cmake --install build; }

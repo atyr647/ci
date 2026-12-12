@@ -1,0 +1,23 @@
+# alsa-lib: the kernel's sound devices for programs (PipeWire's ALSA side, and programs that use ALSA directly, through
+# pipewire-alsa). Checksum: Void's.
+name=alsa-lib
+kit=org.alsa-project.alsa-lib
+version=1.2.16.1
+revision=1
+summary="The ALSA sound library"
+license="LGPL-2.1-or-later"
+source="https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.16.1.tar.bz2"
+sha256="f740db7f488255944ffd4428416ee3390a96742856916433df468c281436480e"
+srcdir="alsa-lib-1.2.16.1"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.sourceware.bzip2 org.kernel.linux-headers"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--disable-static --disable-python
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

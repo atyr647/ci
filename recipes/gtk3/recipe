@@ -1,0 +1,27 @@
+# gtk3: GTK 3.24, for Firefox (decision in STACK.md section 2.2: GTK 3 stays for Firefox alone). Wayland and X11
+# backends, the file print backend only (no CUPS kit), no colord, Broadway, cloudproviders, tracker, introspection,
+# docs, demos or tests. gtk-update-icon-cache comes with it. Checksum Void's.
+name=gtk3
+kit=org.gnome.gtk3
+version=3.24.52
+revision=1
+summary="The GTK 3 toolkit"
+license="LGPL-2.1-or-later"
+source="https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz"
+sha256="80931fa472a77b9a164f6740e3c0b444fac6770054632d35a7ff9d679e5e7b9f"
+srcdir="gtk-3.24.52"
+needs="org.gnu.glibc org.gnome.glib org.gnome.pango org.cairographics.cairo org.gnome.gdk-pixbuf org.gnome.at-spi2-core io.github.anholt.libepoxy org.freedesktop.wayland org.xkbcommon.libxkbcommon org.freedesktop.fontconfig org.freetype.freetype io.github.harfbuzz.harfbuzz org.fribidi.fribidi org.x.libx11 org.x.libxext org.x.libxi org.x.libxrandr org.x.libxcursor org.x.libxfixes org.x.libxdamage org.x.libxcomposite org.x.libxinerama org.freedesktop.hicolor-icon-theme org.freedesktop.shared-mime-info"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnu.gettext org.perl.perl org.gnome.glib org.gnome.pango org.cairographics.cairo org.gnome.gdk-pixbuf org.gnome.at-spi2-core io.github.anholt.libepoxy org.freedesktop.wayland org.freedesktop.wayland-protocols org.xkbcommon.libxkbcommon org.x.libx11 org.x.libxext org.x.libxi org.x.libxrandr org.x.libxcursor org.x.libxfixes org.x.libxdamage org.x.libxcomposite org.x.libxinerama org.x.xorgproto org.freedesktop.libglvnd org.freedesktop.mesa"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		-Dx11_backend=true -Dwayland_backend=true -Dbroadway_backend=false -Dxinerama=yes -Dprint_backends=file \
+		-Dcolord=no -Dcloudproviders=false -Dtracker3=false -Dprofiler=false -Dintrospection=false -Dgtk_doc=false -Dman=false \
+		-Ddemos=false -Dexamples=false -Dtests=false -Dinstalled_tests=false
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+}

@@ -1,0 +1,24 @@
+# libsfdo: freedesktop.org's desktop entry, icon theme and base directory specifications as small libraries; labwc
+# finds a window's icon with it (the titlebar's icon, Ribbon's rc.xml layout). Checksum: Void's.
+name=libsfdo
+kit=org.freedesktop.libsfdo
+version=0.1.4
+revision=1
+summary="Libraries for some of the freedesktop.org specifications"
+license="BSD-2-Clause"
+source="https://gitlab.freedesktop.org/vyivel/libsfdo/-/archive/v0.1.4/libsfdo-v0.1.4.tar.gz"
+sha256="9d74a9bff1f872e38ab662d8e2b5f6ecd404d7f82f84e9c324013f856688fa2d"
+srcdir="libsfdo-v0.1.4"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		-Dexamples=false -Dtests=false
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+	install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/libsfdo/LICENSE"
+}

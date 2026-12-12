@@ -1,0 +1,19 @@
+# wireless-regdb: which Wi-Fi channels and powers each country allows; the kernel reads the signed regulatory.db.
+# Checksum: Void's.
+name=wireless-regdb
+kit=org.kernel.wireless-regdb
+version=2026.09.03
+revision=1
+summary="The wireless regulatory database"
+license="ISC"
+source="https://www.kernel.org/pub/software/network/wireless-regdb/wireless-regdb-2026.09.03.tar.xz"
+sha256="b22e0901227b820cd1c280abe681a15b773a5103a5e10dc442e94ebb34cbf58d"
+srcdir="wireless-regdb-2026.09.03"
+build_needs="org.gnu.coreutils org.gnu.bash org.gnu.findutils"
+
+stage() {
+	# the kernel loads the signed database itself (cfg80211, from /usr/lib/firmware)
+	install -Dm644 regulatory.db "$DESTDIR/usr/lib/firmware/regulatory.db"
+	install -Dm644 regulatory.db.p7s "$DESTDIR/usr/lib/firmware/regulatory.db.p7s"
+	install -Dm644 regulatory.db.5 "$DESTDIR/usr/share/man/man5/regulatory.db.5"
+}

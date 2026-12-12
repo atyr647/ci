@@ -1,0 +1,34 @@
+# python3-modules: the extension modules the python kit is built without (it is in the base set, built before libffi,
+# OpenSSL, SQLite and the rest): ctypes, ssl and hashlib, sqlite3, bz2, curses, readline and uuid. The same Python
+# source and configure as the python kit, built again with those libraries; only the modules it lacks are kept, put in
+# its lib-dynload, where Python finds them. Checksum: python3's (Void's).
+name=python3-modules
+kit=org.python.modules
+version=3.13.7
+revision=1
+summary="Python's ctypes, ssl, sqlite3, bz2, curses, readline and uuid modules"
+license="PSF-2.0"
+source="https://www.python.org/ftp/python/3.13.7/Python-3.13.7.tar.xz"
+sha256="5462f9099dfd30e238def83c71d91897d8caa5ff6ebc7a50f14d4802cdaaa79a"
+srcdir="Python-3.13.7"
+needs="org.python.python org.gnu.glibc org.sourceware.libffi org.openssl.openssl org.sqlite.sqlite org.sourceware.bzip2 org.gnu.ncurses org.gnu.readline org.kernel.util-linux"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz net.zlib.zlib io.github.pkgconf.pkgconf org.sourceware.libffi org.openssl.openssl org.sqlite.sqlite org.sourceware.bzip2 org.gnu.ncurses org.gnu.readline org.kernel.util-linux"
+
+mods="_ctypes _ssl _hashlib _sqlite3 _bz2 _curses _curses_panel readline _uuid"
+
+build() {
+	./configure --prefix=/usr --enable-shared --without-ensurepip --without-static-libpython
+	make -j"$JOBS"
+	# every module was built: configure leaves out one whose library it does not find, without failing
+	for m in $mods; do
+		ls build/lib.*/"$m".cpython-*.so >/dev/null 2>&1 || { echo "python3-modules: $m was not built" >&2; exit 1; }
+	done
+	# and each loads in the Python just built
+	for m in $mods; do LD_LIBRARY_PATH=$PWD ./python -c "import $m" || exit 1; done
+}
+
+stage() {
+	d=$DESTDIR/usr/lib/python3.13/lib-dynload
+	mkdir -p "$d"
+	for m in $mods; do install -m755 build/lib.*/"$m".cpython-*.so "$d/"; done
+}

@@ -1,0 +1,23 @@
+# lld: LLVM's linker, built on its own against the llvm kit (the same release file, its lld directory): Limine links
+# its BIOS and UEFI stages with ld.lld. With the ELF, COFF and wasm front ends LLVM builds. Checksum: the llvm recipe's.
+name=lld
+kit=org.llvm.lld
+version=22.1.8
+revision=1
+summary="The LLVM linker"
+license="Apache-2.0 WITH LLVM-exception"
+source="https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/llvm-project-22.1.8.src.tar.xz"
+sha256="922f1817a0df7b1489272d18134ee0087a8b068828f87ac63b9861b1a9965888"
+srcdir="llvm-project-22.1.8.src"
+needs="org.gnu.glibc org.gnu.gcc org.llvm.llvm"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.cmake.cmake io.github.michaelforney.samurai org.python.python org.llvm.llvm net.zlib.zlib io.github.facebook.zstd"
+
+build() {
+	cmake -S lld -B build -G Ninja -DCMAKE_MAKE_PROGRAM=samu -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+		-DLLVM_DIR=/usr/lib/cmake/llvm -DLLVM_MAIN_SRC_DIR="$PWD/llvm" -DLLVM_LINK_LLVM_DYLIB=ON \
+		-DLLVM_INCLUDE_TESTS=OFF \
+		-DBUILD_SHARED_LIBS=OFF
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" cmake --install build --strip; }

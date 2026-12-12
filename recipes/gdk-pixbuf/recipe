@@ -1,0 +1,26 @@
+# gdk-pixbuf: image loading for GTK (PNG, JPEG, GIF and the small formats), every loader built into the library so
+# no loaders.cache is needed. Without TIFF (no libtiff kit), introspection, docs, man pages or tests. SVG needs
+# librsvg's loader (Rust): not yet. Checksum Void's.
+name=gdk-pixbuf
+kit=org.gnome.gdk-pixbuf
+version=2.42.12
+revision=1
+summary="Image loading for GTK"
+license="LGPL-2.1-or-later"
+source="https://download.gnome.org/sources/gdk-pixbuf/2.42/gdk-pixbuf-2.42.12.tar.xz"
+sha256="b9505b3445b9a7e48ced34760c3bcb73e966df3ac94c95a148cb669ab748e3c7"
+srcdir="gdk-pixbuf-2.42.12"
+needs="org.gnu.glibc org.gnome.glib org.libpng.libpng org.libjpeg-turbo.libjpeg-turbo org.freedesktop.shared-mime-info"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnu.gettext org.gnome.glib org.libpng.libpng org.libjpeg-turbo.libjpeg-turbo org.freedesktop.shared-mime-info"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		-Dpng=enabled -Djpeg=enabled -Dtiff=disabled -Dgif=enabled -Dothers=enabled -Dbuiltin_loaders=all \
+		-Dgtk_doc=false -Ddocs=false -Dman=false -Dintrospection=disabled -Dtests=false -Dinstalled_tests=false
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+}

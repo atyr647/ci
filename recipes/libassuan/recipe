@@ -1,0 +1,22 @@
+# libassuan: the IPC library between GnuPG's programs and gpgme. Checksum Void's.
+name=libassuan
+kit=org.gnupg.libassuan
+version=3.0.2
+revision=1
+summary="GnuPG IPC library"
+license="LGPL-2.1-or-later"
+source="https://www.gnupg.org/ftp/gcrypt/libassuan/libassuan-3.0.2.tar.bz2"
+sha256="d2931cdad266e633510f9970e1a2f346055e351bb19f9b78912475b8074c36f6"
+srcdir="libassuan-3.0.2"
+needs="org.gnu.glibc org.gnupg.libgpg-error"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.sourceware.bzip2 org.gnupg.libgpg-error"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib --libexecdir=/usr/lib \
+		--disable-static --disable-doc
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

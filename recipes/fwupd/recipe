@@ -1,0 +1,35 @@
+# fwupd: firmware updates from the LVFS (fwupdmgr; the daemon is started by D-Bus): UEFI capsules for the machine's own
+# firmware (with fwupd-efi), and USB, Thunderbolt, NVMe and other devices' firmware. Signatures checked with GnuTLS. No
+# TPM measurements, modem or peer-to-peer plugins. Release file; checksum: Fedora's sha512 (88a787fd...).
+name=fwupd
+kit=org.fwupd.fwupd
+version=2.1.10
+revision=1
+summary="Firmware update daemon"
+license="LGPL-2.1-or-later"
+source="https://github.com/fwupd/fwupd/releases/download/2.1.10/fwupd-2.1.10.tar.xz"
+sha256="cb23ab505cabaf616dacfc199f710f883329e8782ca3aa67548bdb7181d62fab"
+srcdir="fwupd-2.1.10"
+needs="org.gnu.glibc org.gnome.glib io.github.hughsie.libxmlb info.libusb.libusb org.sqlite.sqlite org.kernel.util-linux se.curl.curl org.freedesktop.libdrm org.freedesktop.polkit net.zlib.zlib org.tukaani.xz org.netfilter.libmnl org.gnutls.gnutls org.gnu.readline io.github.elogind.elogind org.fwupd.fwupd-efi io.github.vcrhonek.hwdata"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib org.sourceware.libffi org.pcre.pcre2 net.zlib.zlib org.kernel.util-linux org.gnu.gettext io.github.hughsie.libxmlb info.libusb.libusb org.sqlite.sqlite se.curl.curl org.freedesktop.libdrm org.freedesktop.polkit org.netfilter.libmnl org.gnutls.gnutls org.gnu.readline org.gnu.ncurses io.github.elogind.elogind io.github.libexpat.expat org.duktape.duktape io.github.facebook.zstd org.kernel.linux-headers io.github.vcrhonek.hwdata com.palletsprojects.jinja2 com.palletsprojects.markupsafe"
+
+build() {
+	# Jinja2 (build root): libfwupdplugin/rustgen.py makes the C parsers of the firmware formats' structures from
+	# their .rs descriptions with it
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dsupported_build=enabled -Dsystemd=disabled -Dlogind=enabled -Defi_binary=false -Dplugin_uefi_capsule_splash=false \
+		-Dintrospection=disabled -Ddocs=disabled -Dman=false -Dtests=false -Dbash_completion=false -Dfish_completion=false \
+		-Dpassim=disabled -Dplugin_modem_manager=disabled -Dumockdev_tests=disabled -Dvalgrind=disabled -Dopenssl=disabled \
+		-Dgnutls=enabled -Dpolkit=enabled -Dlibdrm=enabled -Dlibmnl=enabled -Dreadline=enabled -Dblkid=enabled \
+		-Dfirmware-packager=false -Dmetainfo=false -Dvendor_ids_dir=/usr/share/hwdata
+	# the daemon's objects include libfwupd's generated *-struct.h but meson does not order them after those headers:
+	# make the headers first, or a parallel build can compile the daemon before they exist
+	h=$(sed -n 's/^build \(libfwupd\/[^ :]*-struct\.h\):.*/\1/p' build/build.ninja)
+	[ -n "$h" ] || { echo "fwupd: no libfwupd/*-struct.h in build.ninja (the recipe's ordering fix is out of date)" >&2; exit 1; }
+	# shellcheck disable=SC2086
+	samu -C build $h
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

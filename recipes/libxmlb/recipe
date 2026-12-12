@@ -1,0 +1,24 @@
+# libxmlb: a binary XML store with queries (AppStream keeps its catalogue cache in one). Its source (a GitHub tag
+# archive) came through the CI repository's ribbon-sources workflow (decision 175); checksum: Void's. No GObject
+# introspection, docs or tests; xb-tool kept.
+name=libxmlb
+kit=io.github.hughsie.libxmlb
+version=0.3.30
+revision=1
+summary="A library to help create and query binary XML blobs"
+license="LGPL-2.1-or-later"
+source="https://github.com/hughsie/libxmlb/archive/0.3.30.tar.gz"
+distfile="libxmlb-0.3.30.tar.gz"
+sha256="42bccefed2c210fd6161485bdc0c76574d1c8d24e397f21cf29ff25003e8026a"
+srcdir="libxmlb-0.3.30"
+needs="org.gnu.glibc org.gnome.glib org.tukaani.xz io.github.facebook.zstd"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib org.tukaani.xz io.github.facebook.zstd"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		-Dgtkdoc=false -Dintrospection=false -Dtests=false -Dstemmer=false -Dcli=true -Dlzma=enabled -Dzstd=enabled
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

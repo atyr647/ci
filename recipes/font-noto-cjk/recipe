@@ -1,0 +1,19 @@
+# Noto Sans CJK: Chinese, Japanese and Korean (simplified and traditional Chinese, Japanese and Korean forms in one
+# collection per weight); regular, medium and bold (decision 184). The release's OTC archive; checksum: its sha512 is
+# Fedora's.
+name=font-noto-cjk
+kit=org.notofonts.noto-sans-cjk
+version=2.004
+revision=1
+summary="Noto Sans CJK"
+license="OFL-1.1"
+source="https://github.com/googlefonts/noto-cjk/releases/download/Sans2.004/03_NotoSansCJK-OTC.zip"
+sha256="528f4e1b25ff3badb0321b38d015d954c4c0de926c7830ef50e4a1948f6a3eed"
+distfile="NotoSansCJK-OTC-2.004.zip"
+srcdir="NotoSansCJK-OTC-2.004"
+build_needs="org.gnu.coreutils org.gnu.bash org.gnu.findutils"
+
+stage() {
+	for w in Regular Medium Bold; do install -Dm644 "NotoSansCJK-$w.ttc" "$DESTDIR/usr/share/fonts/noto-cjk/NotoSansCJK-$w.ttc"; done
+	install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/font-noto-cjk/LICENSE"
+}

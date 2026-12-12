@@ -1,0 +1,24 @@
+# duktape: a small embeddable JavaScript engine; polkit reads its rules (JavaScript) with it, where the other choice
+# is Firefox's whole engine. The shared library only (its Makefile's debug copy is not installed). Checksum: Void's.
+name=duktape
+kit=org.duktape.duktape
+version=2.7.0
+revision=1
+summary="An embeddable JavaScript engine"
+license="MIT"
+source="https://duktape.org/duktape-2.7.0.tar.xz"
+sha256="90f8d2fa8b5567c6899830ddef2c03f3c27960b11aca222fa17aa7ac613c2890"
+srcdir="duktape-2.7.0"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz"
+
+build() {
+	sed -i 's|^CC.*||' Makefile.sharedlibrary
+	make -f Makefile.sharedlibrary CC=gcc LDFLAGS="-Wl,--no-as-needed,-lm" INSTALL_PREFIX=/usr
+}
+
+stage() {
+	make -f Makefile.sharedlibrary INSTALL_PREFIX=/usr DESTDIR="$DESTDIR" install
+	rm -f "$DESTDIR"/usr/lib/libduktaped.*
+	install -Dm644 LICENSE.txt "$DESTDIR/usr/share/licenses/duktape/LICENSE.txt"
+}

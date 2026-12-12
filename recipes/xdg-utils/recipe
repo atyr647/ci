@@ -1,0 +1,24 @@
+# xdg-utils: xdg-open, xdg-mime and the other shell helpers programs call to open a file or link with the person's
+# choice. Shell scripts; their help text is made by Ribbon's refentry-txt.py from the DocBook pages (no xmlto), and
+# without the manual pages. Checksum: Void's.
+name=xdg-utils
+kit=org.freedesktop.xdg-utils
+version=1.2.1
+revision=1
+summary="xdg-open and the other desktop helpers"
+license="MIT"
+source="https://gitlab.freedesktop.org/xdg/xdg-utils/-/archive/v1.2.1/xdg-utils-v1.2.1.tar.bz2"
+sha256="93d510dccf328378f012fe195b4574c2fac1cd65a74d0852d6eaa72e5a2065a7"
+srcdir="xdg-utils-v1.2.1"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.sourceware.bzip2 org.python.python"
+
+build() {
+	./configure --prefix=/usr --mandir=/usr/share/man
+	# the help text the scripts print (--help, --manual), from their DocBook pages without xmlto
+	for x in xdg-desktop-menu xdg-desktop-icon xdg-mime xdg-icon-resource xdg-open xdg-email xdg-screensaver xdg-settings; do
+		python3 -I "$RECIPE/files/refentry-txt.py" "scripts/desc/$x.xml" > "scripts/$x.txt" || return 1
+	done
+	make -C scripts scripts
+}
+
+stage() { make -C scripts DESTDIR="$DESTDIR" install; }

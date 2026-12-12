@@ -1,0 +1,25 @@
+# libepoxy: OpenGL function pointer handling for GL and EGL (GTK 3, and Xwayland's glamor once it is rebuilt on
+# Mesa). The tag archive comes through the CI repository (decision 175); checksum Void's.
+name=libepoxy
+kit=io.github.anholt.libepoxy
+version=1.5.10
+revision=1
+summary="OpenGL function pointer management"
+license="MIT"
+source="https://github.com/anholt/libepoxy/archive/1.5.10.tar.gz"
+sha256="a7ced37f4102b745ac86d6a70a9da399cc139ff168ba6b8002b4d8d43c900c15"
+distfile="libepoxy-1.5.10.tar.gz"
+srcdir="libepoxy-1.5.10"
+needs="org.gnu.glibc org.freedesktop.libglvnd org.x.libx11"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.freedesktop.libglvnd org.freedesktop.mesa org.x.libx11 org.x.xorgproto"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		-Dglx=yes -Degl=yes -Dx11=true -Ddocs=false -Dtests=false
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+}

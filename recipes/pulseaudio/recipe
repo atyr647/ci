@@ -1,0 +1,31 @@
+# pulseaudio: the PulseAudio client side only: libpulse (what most programs play sound through; PipeWire's
+# pipewire-pulse answers it) and pactl, paplay and parec (the shell's volume and event sounds). No daemon. Checksum:
+# Void's.
+name=pulseaudio
+kit=org.freedesktop.pulseaudio
+version=16.1
+revision=1
+summary="PulseAudio client library and tools (pactl, paplay)"
+license="LGPL-2.1-or-later"
+source="https://www.freedesktop.org/software/pulseaudio/releases/pulseaudio-16.1.tar.xz"
+sha256="8eef32ce91d47979f95fd9a935e738cd7eb7463430dabc72863251751e504ae4"
+srcdir="pulseaudio-16.1"
+needs="org.gnu.glibc org.freedesktop.dbus com.github.libsndfile.libsndfile org.gnome.glib"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib org.sourceware.libffi org.pcre.pcre2 net.zlib.zlib org.kernel.util-linux org.freedesktop.dbus com.github.libsndfile.libsndfile org.xiph.libogg org.xiph.libvorbis org.xiph.flac org.opus-codec.opus org.gnu.m4 org.perl.perl org.kernel.linux-headers"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Ddaemon=false -Dclient=true -Ddoxygen=false -Dman=false -Dtests=false -Ddatabase=simple -Dglib=enabled \
+		-Ddbus=enabled \
+		-Dalsa=disabled -Dasyncns=disabled -Davahi=disabled -Dbluez5=disabled -Delogind=disabled -Dfftw=disabled \
+		-Dgsettings=disabled -Dgstreamer=disabled -Dgtk=disabled -Djack=disabled -Dlirc=disabled -Dopenssl=disabled \
+		-Dorc=disabled -Doss-output=disabled -Dsamplerate=disabled -Dsoxr=disabled -Dspeex=disabled -Dsystemd=disabled \
+		-Dtcpwrap=disabled -Dudev=disabled -Dvalgrind=disabled -Dx11=disabled -Dwebrtc-aec=disabled -Dadrian-aec=false \
+		-Dbashcompletiondir=no -Dzshcompletiondir=no
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+}

@@ -1,0 +1,25 @@
+# usbutils: lsusb (ribbon-doctor), usb-devices and usbhid-dump; names from udev's hardware database.
+# Checksum: Void's.
+name=usbutils
+kit=org.kernel.usbutils
+version=019
+revision=1
+summary="Lists USB devices (lsusb)"
+license="GPL-2.0-or-later"
+source="https://cdn.kernel.org/pub/linux/utils/usb/usbutils/usbutils-019.tar.xz"
+sha256="659f40c440e31ba865c52c818a33d3ba6a97349e3353f8b1985179cb2aa71ec5"
+srcdir="usbutils-019"
+needs="org.gnu.glibc info.libusb.libusb io.github.eudev-project.eudev"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python info.libusb.libusb io.github.eudev-project.eudev"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+	# lsusb.py would need Python at run time; lsusb itself is what ribbon-doctor runs
+	rm -f "$DESTDIR/usr/bin/lsusb.py"
+}

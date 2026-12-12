@@ -1,0 +1,25 @@
+# xfsprogs: mkfs.xfs, xfs_repair and the other XFS tools (data drives, Disks). Without xfs_io's line editing and
+# translations. Checksum: Void's.
+name=xfsprogs
+kit=org.kernel.xfsprogs
+version=6.19.0
+revision=1
+summary="XFS filesystem tools"
+license="GPL-2.0-only AND LGPL-2.1-only"
+source="https://cdn.kernel.org/pub/linux/utils/fs/xfs/xfsprogs/xfsprogs-6.19.0.tar.xz"
+sha256="f3b0d758ed3802b20f838fefc42bbff431e0f0df2fe03cd50d0aa4ad86dcd0fc"
+srcdir="xfsprogs-6.19.0"
+needs="org.gnu.glibc org.kernel.util-linux io.github.benhoyt.inih org.lttng.liburcu"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.kernel.util-linux io.github.benhoyt.inih org.lttng.liburcu org.kernel.linux-headers"
+
+build() {
+	./configure --prefix=/usr --sbindir=/usr/bin --libdir=/usr/lib --enable-lib64=no --enable-editline=no \
+		--enable-gettext=no \
+		--disable-static
+	make -j"$JOBS"
+}
+
+stage() {
+	make install DIST_ROOT="$DESTDIR" PKG_ROOT_SBIN_DIR=/usr/bin PKG_ROOT_LIB_DIR=/usr/lib
+	rm -rf "$DESTDIR/usr/share/doc"
+}

@@ -1,0 +1,21 @@
+# traceroute: the route to a host (ribbon-doctor), with UDP and ICMP datagram probes that need no privilege (ping's
+# group range). Checksum: Void's.
+name=traceroute
+kit=net.sourceforge.traceroute
+version=2.1.6
+revision=1
+summary="Traces the route to a host"
+license="GPL-2.0-or-later"
+source="https://downloads.sourceforge.net/traceroute/traceroute-2.1.6.tar.gz"
+sha256="9ccef9cdb9d7a98ff7fbf93f79ebd0e48881664b525c4b232a0fcec7dcb9db5e"
+srcdir="traceroute-2.1.6"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.kernel.linux-headers"
+
+build() { make -j"$JOBS" CFLAGS="-O2"; }
+
+stage() {
+	install -Dm755 traceroute/traceroute "$DESTDIR/usr/bin/traceroute"
+	ln -s traceroute "$DESTDIR/usr/bin/traceroute6"
+	install -Dm644 traceroute/traceroute.8 "$DESTDIR/usr/share/man/man8/traceroute.8"
+}

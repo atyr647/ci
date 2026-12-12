@@ -1,0 +1,52 @@
+# lua: Lua 5.4 (WirePlumber's policy scripts run in it): lua5.4 with line editing, luac5.4, and one shared liblua5.4
+# with its pkg-config file (lua5.4, and lua). Checksum: Void's.
+name=lua
+kit=org.lua.lua
+version=5.4.9
+revision=1
+summary="The Lua language (5.4)"
+license="MIT"
+source="https://www.lua.org/ftp/lua-5.4.9.tar.gz"
+sha256="2335b6c582a52654f94612bf10d2f4672805d05329aa6568b1d8cd9e5c6fb8e6"
+srcdir="lua-5.4.9"
+needs="org.gnu.glibc org.gnu.readline"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.gnu.readline org.gnu.ncurses"
+
+build() {
+	make -j"$JOBS" MYCFLAGS="$CFLAGS -fPIC" linux-readline
+	# one shared library (Lua's makefile makes only the static one): its core and standard libraries, which lua links to;
+	# luac reads the core's internals, so it keeps the static library
+	cd src
+	gcc -shared -Wl,-soname,liblua5.4.so.5.4 -o liblua5.4.so.5.4.9 $(ls ./*.o | grep -v '/lua\.o$' | grep \
+		-v '/luac\.o$') -lm
+	ln -sf liblua5.4.so.5.4.9 liblua5.4.so.5.4
+	ln -sf liblua5.4.so.5.4 liblua5.4.so
+	gcc -o lua5.4 lua.o -Wl,-E -L. -llua5.4 -lreadline -lm
+}
+
+stage() {
+	cd src
+	install -Dm755 lua5.4 "$DESTDIR/usr/bin/lua5.4"
+	install -Dm755 luac "$DESTDIR/usr/bin/luac5.4"
+	ln -s lua5.4 "$DESTDIR/usr/bin/lua"
+	ln -s luac5.4 "$DESTDIR/usr/bin/luac"
+	install -Dm755 liblua5.4.so.5.4.9 "$DESTDIR/usr/lib/liblua5.4.so.5.4.9"
+	ln -s liblua5.4.so.5.4.9 "$DESTDIR/usr/lib/liblua5.4.so.5.4"
+	ln -s liblua5.4.so.5.4 "$DESTDIR/usr/lib/liblua5.4.so"
+	install -d "$DESTDIR/usr/include/lua5.4"
+	install -m644 lua.h luaconf.h lualib.h lauxlib.h lua.hpp "$DESTDIR/usr/include/lua5.4/"
+	install -Dm644 ../doc/lua.1 "$DESTDIR/usr/share/man/man1/lua5.4.1"
+	install -Dm644 ../doc/luac.1 "$DESTDIR/usr/share/man/man1/luac5.4.1"
+	install -d "$DESTDIR/usr/lib/pkgconfig"
+	cat > "$DESTDIR/usr/lib/pkgconfig/lua5.4.pc" <<-EOF
+		prefix=/usr
+		libdir=\${prefix}/lib
+		includedir=\${prefix}/include/lua5.4
+		Name: Lua
+		Description: An extensible extension language
+		Version: 5.4.9
+		Libs: -L\${libdir} -llua5.4 -lm
+		Cflags: -I\${includedir}
+	EOF
+	ln -s lua5.4.pc "$DESTDIR/usr/lib/pkgconfig/lua.pc"
+}

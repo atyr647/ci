@@ -1,0 +1,123 @@
+# Noto Sans for the scripts Inter lacks: Arabic, Hebrew, the Indic scripts, Thai, Lao, Khmer, Myanmar, Georgian,
+# Armenian, Ethiopic, Thaana and Sinhala, with Noto Sans, Sans Mono and Serif for Latin, Greek and Cyrillic, and the
+# symbols and maths faces; regular and bold of each (decision 184). The fonts are the hinted TrueType files of Noto's
+# 2026.12.01 monthly release, downloaded one by one: its archive (over a gigabyte) is checked by the
+# CI repository against Fedora's sha512 and each of these files against it (build/ci/noto-sans.members), so the
+# checksums here are the release's. CJK is font-noto-cjk.
+name=font-noto-sans
+kit=org.notofonts.noto-sans
+version=2026.12.01
+revision=1
+summary="Noto Sans, Serif and Mono for the world's scripts"
+license="OFL-1.1"
+source="https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoNaskhArabic/hinted/ttf/NotoNaskhArabic-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoNaskhArabic/hinted/ttf/NotoNaskhArabic-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSans/hinted/ttf/NotoSans-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSans/hinted/ttf/NotoSans-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansArabic/hinted/ttf/NotoSansArabic-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansArabic/hinted/ttf/NotoSansArabic-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansArmenian/hinted/ttf/NotoSansArmenian-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansArmenian/hinted/ttf/NotoSansArmenian-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansBengali/hinted/ttf/NotoSansBengali-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansBengali/hinted/ttf/NotoSansBengali-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansDevanagari/hinted/ttf/NotoSansDevanagari-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansDevanagari/hinted/ttf/NotoSansDevanagari-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansEthiopic/hinted/ttf/NotoSansEthiopic-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansEthiopic/hinted/ttf/NotoSansEthiopic-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansGeorgian/hinted/ttf/NotoSansGeorgian-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansGeorgian/hinted/ttf/NotoSansGeorgian-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansGujarati/hinted/ttf/NotoSansGujarati-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansGujarati/hinted/ttf/NotoSansGujarati-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansGurmukhi/hinted/ttf/NotoSansGurmukhi-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansGurmukhi/hinted/ttf/NotoSansGurmukhi-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansHebrew/hinted/ttf/NotoSansHebrew-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansHebrew/hinted/ttf/NotoSansHebrew-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansKannada/hinted/ttf/NotoSansKannada-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansKannada/hinted/ttf/NotoSansKannada-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansKhmer/hinted/ttf/NotoSansKhmer-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansKhmer/hinted/ttf/NotoSansKhmer-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansLao/hinted/ttf/NotoSansLao-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansLao/hinted/ttf/NotoSansLao-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansMalayalam/hinted/ttf/NotoSansMalayalam-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansMalayalam/hinted/ttf/NotoSansMalayalam-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansMath/hinted/ttf/NotoSansMath-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansMono/hinted/ttf/NotoSansMono-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansMono/hinted/ttf/NotoSansMono-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansMyanmar/hinted/ttf/NotoSansMyanmar-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansMyanmar/hinted/ttf/NotoSansMyanmar-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansOriya/hinted/ttf/NotoSansOriya-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansOriya/hinted/ttf/NotoSansOriya-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansSinhala/hinted/ttf/NotoSansSinhala-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansSinhala/hinted/ttf/NotoSansSinhala-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansSymbols/hinted/ttf/NotoSansSymbols-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansSymbols/hinted/ttf/NotoSansSymbols-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansSymbols2/hinted/ttf/NotoSansSymbols2-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansTamil/hinted/ttf/NotoSansTamil-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansTamil/hinted/ttf/NotoSansTamil-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansTelugu/hinted/ttf/NotoSansTelugu-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansTelugu/hinted/ttf/NotoSansTelugu-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansThaana/hinted/ttf/NotoSansThaana-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansThaana/hinted/ttf/NotoSansThaana-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansThai/hinted/ttf/NotoSansThai-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSansThai/hinted/ttf/NotoSansThai-Regular.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerif/hinted/ttf/NotoSerif-Bold.ttf \
+	https://raw.githubusercontent.com/notofonts/notofonts.github.io/noto-monthly-release-2026.12.01/fonts/NotoSerif/hinted/ttf/NotoSerif-Regular.ttf"
+sha256="04017b0ccdd1156dcde3bc386734c1b03165261762f16a025c8afc9088ae76e9 \
+	6f0a92031367b2f5a2078fe9d24f3433122b61a0bad57c423aad8f3c39aa2e6e \
+	1df075a380fc7cb898acf64c1f7b3b4dd780de3caa860178bf929de35817a913 \
+	478c558ea716033cd60c03438f628dfa75694dcf6b5f6d505a2f05fd2b4f3823 \
+	4e5462d2e8be880317b9f49b5b2da109ddb6a3563d91cc604b67f3535832a555 \
+	bdff3e5659d67e67def05b33f749683b9376ae819d65d3dd62ac4640b3aaef48 \
+	58e4529f7f44d1fcfbd5d81d446b656f1230267ebfa96f8006956f18fbe4bbe2 \
+	720df88c332417a235b4d6209d14ec2e2bf4bfe2a954b7453d869ea593bfce1e \
+	923c6a4c2eb618a57ed83f4bca855b4f5287b87906a4d9df40a2ffa8ebd8c2e8 \
+	b55c62ee531e3214da6c0701daecea89a52ba42db7d8206b92e6b51f397a3193 \
+	6a09c8d797cfc803d32cdc731e809424d74cbaff59f503de34ade421a08e5bc2 \
+	4e3c66638958c3e2ab5d37f47a8deb89fffeb7be9985c665a519bbc7ba762313 \
+	b45f16db963a94ccb6590b65d3b0e48f55cde011f7c0d4f3c00531e6b8500d6f \
+	f6f7fc379db9438959a2b0527e7a2cf36ea9c84626d56ec444fff37fc24c3c10 \
+	a7f6bc365b7c33372e9ff0b0422f35dad52df501a8fcd4e8766cefa430508693 \
+	d3e33254b09e7bb2c5cf0f17e554b80462056c5a107097f258d495168c3a9346 \
+	7c1da9cad53f83804a330bad413b015987f4b6520da54263b0e39b7b8736525b \
+	9b5a7aaeeb649a2e75a49d8b006a1f87db1b61c0df3b001609f4e0725d88dbf6 \
+	4f1bb4b1a05a0ebe1520678132a9448fce8f1741552c5292d7df7a7786d2c956 \
+	658d0207da305a1411c539a8b0bbeda64d4146e54fb4827facddb890b6b90d74 \
+	da9226e886c245a7e11673c24dec82bded64d8574c1e1f03983bf89297d2aaa8 \
+	cdefaf8efd47045f6820928eba84db5bed7557539328952b5f828315485e02ee \
+	3db1507b3f856185fc7c00dc0addfd4797a8ea6955b86d1d21fa659cc9d5e849 \
+	9ad74dc64838c6855b96f671fc08e425a58921b9d0c71712ea79c328a27e6e38 \
+	17e5bb518c0ea3d998d42bf920d0771a79dc6f3c12c5d9f3c122c7e6c8ce3076 \
+	e66675f2082788f0511a714bef5a1748928294b38c8e286a96ea73a864b5e605 \
+	18e3bf1443320fa807f9b85a9971d2bc3efe28b41bb96f75fde2096acb316709 \
+	0a86e5e1ccfe34ca78c43fac6829dc751b42bcc469272a9a55325aae587bfbe7 \
+	d5c52d4fdf019feb21cdb748573308fa5fdd94a81d5bc71c603c076207039590 \
+	c08de7fa8d032a5d6a4d120fb82c78cec60b362a4e73fa26360d89759ff2a7f9 \
+	d51afd5739c7ba6c44fcab35a88160e25dfb69a2d4ad0bd99533f8d894af1f96 \
+	a21ea0ba6ea49fda7b34ca39a504b487f1130885d36e1a4f9f4255b3ba6994bc \
+	65b5e2b2c4a1fba9ae8be1f026cb35b03dcb8886d9b2a4147054fde12f7e767d \
+	99a8c6768416747653232ded39292e789ca579f4272adfb2886f6aa219d20302 \
+	fafce4db400bc0b214907ccdbfb0ad2f18a57bfefd08c8a571830b84088cf2fc \
+	1c575e8aba40d6baf200e8abac534e9517f431d38cc8131715643037eec149da \
+	a16645d056017927406546aa78e4ce15e782fd8783467267b75450453d007415 \
+	e1f8867effb18940b02173a120641e526e5aaa8efc176870e62b2d49b1e6fd3f \
+	9e32612d47004552f3125e78648a9e2e7899a216ccd3cefbb93a9b5f4c809feb \
+	af83250e7c5bdd37d542187a724ac6b33453a6550e741cebcacf7a771891f75e \
+	d0e98e9a2c046594c5021437273943be7e79e0fd980fde125279e22302212595 \
+	c4a0a80f0041ce4be81e2478faad22776d23edb98ae3f0d19bd37044820ecf9d \
+	683682d585698b8b44da066d4903762d8aaa471bdffb919ac869753689ba3950 \
+	3c0a186feb3c63c7f6d63e1511dcdc144e745ae09b98e217c83f3e317974f6f9 \
+	ec98c4f82abfe52ebe00be298d39c469deb86cf027929987759ba1eab361fbb4 \
+	b274780b69d1d23fe84b55e809a152cb2ac5306d33864b1f87622f6971871aae \
+	476597290f449013cb07477b1089219db333c6af9ec0e436a74139ea9b2c8536 \
+	7543935bdcef770c9d3dd54222651b29040e5ec82f3bc58542392b2c7a9cbd3c \
+	2ac6c6e8a478e23b15f76e4894af1fa2210f8f350e4e6e54aad530bec03efbfb \
+	61cf814eec46b294d6ea4401ac295d0cecd5207bd2331dcc5a15e7301d30ee44 \
+	96656aa5cec8f1d6fd0e804c1fad397e1a1cfa082e6642124e0bda68cd8363ce \
+	19e72cd8d595fae5bd74a5206f5d938512e1183d4fed7abb1ec1be1d7efa5f88"
+build_needs="org.gnu.coreutils org.gnu.bash org.gnu.findutils"
+
+stage() {
+	for f in ./*.ttf; do install -Dm644 "$f" "$DESTDIR/usr/share/fonts/noto/$(basename "$f")"; done
+	[ "$(ls "$DESTDIR/usr/share/fonts/noto" | wc -l)" = 52 ] || { echo "not every font is here" >&2; exit 1; }
+	install -Dm644 "$RECIPE/files/OFL.txt" "$DESTDIR/usr/share/licenses/font-noto-sans/OFL.txt"
+}

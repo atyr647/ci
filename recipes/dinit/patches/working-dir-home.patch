@@ -1,0 +1,56 @@
+dinit: a service with no working-dir starts in the service manager's home (HOME), "/" for the system
+
+Ribbon's own (decision 206). dinit's default is the folder of the service description, and Ribbon's are in
+/usr/lib/dinit.d: inside /usr, the system kits' view, which an update replaces. Every service then worked in the old
+view after a switch: getcwd failed in everything it started (kitd's kit-defaults, under dbus-daemon, printed 115
+such lines in one update), and the old view stayed busy until each restarted. The system manager's HOME is "/" (the
+kernel's), a person's dinit has their home; one that is unset or not there gives "/".
+
+diff -ru a/doc/manpages/dinit-service.5.m4 b/doc/manpages/dinit-service.5.m4
+--- a/doc/manpages/dinit-service.5.m4
++++ b/doc/manpages/dinit-service.5.m4
+@@ -210,7 +210,7 @@
+ \fBworking\-dir\fR = \fIdirectory\fR
+ Specifies the working directory for this service.
+ For a scripted service, this affects both the start command and the stop command.
+-The default is the directory containing the service description.
++The default is the service manager's home directory (\fBHOME\fR), or \fB/\fR if it has none.
+ The value is subject to variable substitution (see \fBVARIABLE SUBSTITUTION\fR).
+ .TP
+ \fBrun\-as\fR = \fIuser-id\fR
+diff -ru a/src/baseproc-service.cc b/src/baseproc-service.cc
+--- a/src/baseproc-service.cc
++++ b/src/baseproc-service.cc
+@@ -261,7 +261,10 @@
+         }
+ 
+         if (forkpid == 0) {
+-            const char * working_dir_c = service_dsc_dir;
++            // Ribbon: HOME (the person's home, "/" for the system), not the description's folder, which is in /usr: a view
++            // an update replaces, after which nothing the service starts could find its working directory
++            const char *working_dir_c = std::getenv("HOME");
++            if (working_dir_c == nullptr || working_dir_c[0] != '/' || access(working_dir_c, X_OK) != 0) working_dir_c = "/";
+             if (!working_dir.empty()) working_dir_c = working_dir.c_str();
+             after_fork(getpid());
+             run_proc_params run_params{cmd.data(), working_dir_c, logfile, pipefd[1], run_as_uid, run_as_gid, rlimits};
+diff -ru a/src/proc-service.cc b/src/proc-service.cc
+--- a/src/proc-service.cc
++++ b/src/proc-service.cc
+@@ -1,4 +1,5 @@
+ #include <cstring>
++#include <cstdlib>
+ #include <type_traits>
+ 
+ #include <sys/un.h>
+@@ -948,7 +949,10 @@
+ 
+     if (forkpid == 0) {
+         close(pipefd[0]);
+-        const char *working_dir_c = service_dsc_dir;
++        // Ribbon: HOME (the person's home, "/" for the system), not the description's folder, which is in /usr: a view
++        // an update replaces, after which nothing the service starts could find its working directory
++        const char *working_dir_c = std::getenv("HOME");
++        if (working_dir_c == nullptr || working_dir_c[0] != '/' || access(working_dir_c, X_OK) != 0) working_dir_c = "/";
+         if (!working_dir.empty()) working_dir_c = working_dir.c_str();
+         run_proc_params run_params{cmd.data(), working_dir_c, logfile, pipefd[1], run_as_uid, run_as_gid, rlimits};
+         run_params.on_console = false;

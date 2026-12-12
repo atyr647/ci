@@ -1,0 +1,26 @@
+# upower: batteries, the power supply and lid (the shell's battery, the upower tool; the bus starts upowerd). Without
+# phone batteries (libimobiledevice) and introspection data. Checksum: Void's.
+name=upower
+kit=org.freedesktop.upower
+version=1.91.3
+revision=1
+summary="Batteries and power sources"
+license="GPL-2.0-or-later"
+source="https://gitlab.freedesktop.org/upower/upower/-/archive/v1.91.3/upower-v1.91.3.tar.bz2"
+sha256="12227b3dcd34c5097bbda25984b192ea0bd5e11dce479358d9ef70415a38e4b6"
+srcdir="upower-v1.91.3"
+needs="org.gnu.glibc org.gnome.glib org.gnome.libgudev info.libusb.libusb org.freedesktop.polkit"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib org.sourceware.libffi org.pcre.pcre2 net.zlib.zlib org.kernel.util-linux org.sourceware.bzip2 org.gnome.libgudev info.libusb.libusb io.github.eudev-project.eudev org.freedesktop.polkit io.github.libexpat.expat org.duktape.duktape org.gnu.gettext"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dos_backend=linux -Dsystemdsystemunitdir=no -Dintrospection=disabled -Dgtk-doc=false -Dman=false \
+		-Didevice=disabled \
+		-Dpolkit=enabled -Dinstalled_tests=false -Dudevrulesdir=/usr/lib/udev/rules.d -Dudevhwdbdir=/usr/lib/udev/hwdb.d
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+}

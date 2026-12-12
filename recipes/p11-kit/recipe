@@ -1,0 +1,23 @@
+# p11-kit: PKCS#11 modules shared between programs, and the system's trusted certificates as one (gcr and gnome-keyring
+# are built on it). Checksum: Void's.
+name=p11-kit
+kit=org.freedesktop.p11-kit
+version=0.26.6
+revision=1
+summary="Loading and sharing PKCS#11 modules"
+license="BSD-3-Clause"
+source="https://github.com/p11-glue/p11-kit/releases/download/0.26.6/p11-kit-0.26.6.tar.xz"
+sha256="5fda95dc89964af32dbd8e01b139c166717cf96c4fee3d601bcd60bdb23d23c6"
+srcdir="p11-kit-0.26.6"
+needs="org.gnu.glibc org.sourceware.libffi org.gnu.libtasn1"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.sourceware.libffi org.gnu.libtasn1"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dlibffi=enabled -Dtrust_module=enabled -Dtrust_paths=/etc/ssl/certs/ca-certificates.crt -Dsystemd=disabled \
+		-Dbash_completion=disabled -Dzsh_completion=disabled -Dgtk_doc=false -Dman=false -Dnls=false -Dtest=false
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

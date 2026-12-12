@@ -1,0 +1,24 @@
+# labwc: Ribbon's compositor (0.20, Void's current one), on wlroots, with XWayland, its menus and titles drawn with
+# cairo and pango, labnag, and window icons from icon themes (libsfdo: the titlebar's icon in Ribbon's rc.xml). Without
+# SVG icons and themes (librsvg is Rust: not a kit yet), translations and manual pages (each named off). Its source came through the CI repository's
+# ribbon-sources workflow (decision 175).
+name=labwc
+kit=org.labwc.labwc
+version=0.20.3
+revision=2
+summary="A window-stacking Wayland compositor"
+license="GPL-2.0-only"
+source="https://github.com/labwc/labwc/archive/refs/tags/0.20.3.tar.gz"
+distfile="labwc-0.20.3.tar.gz"
+sha256="1e70a5b74f149c5b47da76063dbdf967c44b2d7b6e94d3fdf65f70fc252f65c9"
+srcdir="labwc-0.20.3"
+needs="org.gnu.glibc org.x.xwayland org.freedesktop.wlroots org.freedesktop.wayland org.xkbcommon.libxkbcommon org.x.libxcb org.x.xcb-util-wm org.freedesktop.libdrm org.gnome.libxml2 org.gnome.glib org.cairographics.cairo org.gnome.pango org.freedesktop.libinput org.cairographics.pixman org.libpng.libpng org.freedesktop.libsfdo"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.freedesktop.wlroots org.freedesktop.wayland org.freedesktop.wayland-protocols org.xkbcommon.libxkbcommon org.x.libxcb org.x.xcb-proto org.x.libxau org.x.xorgproto org.x.xcb-util-wm org.freedesktop.libdrm org.gnome.libxml2 org.gnome.glib org.cairographics.cairo org.gnome.pango org.freedesktop.libinput org.cairographics.pixman org.libpng.libpng org.freetype.freetype org.freedesktop.fontconfig io.github.harfbuzz.harfbuzz org.fribidi.fribidi org.x.libx11 org.x.libxext org.x.libxrender org.x.libxft org.sourceware.libffi org.pcre.pcre2 net.zlib.zlib org.kernel.util-linux io.github.libexpat.expat ht.sr.kennylevinsen.seatd org.freedesktop.libdisplay-info org.freedesktop.libevdev org.bitmath.mtdev io.github.eudev-project.eudev org.freedesktop.xkeyboard-config org.x.xwayland org.freedesktop.libsfdo"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --buildtype=plain --wrap-mode=nodownload \
+		-Dxwayland=enabled -Dsvg=disabled -Dicon=enabled -Dnls=disabled -Dman-pages=disabled -Dlabnag=enabled -Dtest=disabled
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

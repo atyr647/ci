@@ -1,0 +1,20 @@
+# python3-markupsafe: Jinja's escaping. Its pure Python half only (the optional C speedups are not built: the base
+# set's Python has no setuptools); what it is for here is elogind's build. Checksum: Void's.
+name=python3-markupsafe
+kit=com.palletsprojects.markupsafe
+version=3.0.4
+revision=1
+summary="Escaping for HTML and XML in Python"
+license="BSD-3-Clause"
+source="https://files.pythonhosted.org/packages/source/M/MarkupSafe/markupsafe-3.0.4.tar.gz"
+sha256="2e9ad7dd851bf45fab9f75cbff4cb493fee9979e8d8c7c9c3ee119022518edd6"
+srcdir="markupsafe-3.0.4"
+needs="org.python.python"
+build_needs="org.gnu.bash org.gnu.coreutils org.gnu.findutils org.python.python"
+
+stage() {
+	site=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
+	mkdir -p "$DESTDIR$site/markupsafe"
+	cp src/markupsafe/__init__.py src/markupsafe/_native.py src/markupsafe/py.typed "$DESTDIR$site/markupsafe/"
+	install -Dm644 LICENSE.txt "$DESTDIR/usr/share/licenses/python3-markupsafe/LICENSE.txt"
+}

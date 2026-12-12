@@ -1,0 +1,24 @@
+# alsa-utils: alsamixer, aplay and arecord, speaker-test, and alsactl (which keeps the cards' mixer levels across
+# boots). Without alsaloop (libsamplerate), the bat tester, translations and manual pages. Checksum: Void's.
+name=alsa-utils
+kit=org.alsa-project.alsa-utils
+version=1.2.16
+revision=1
+summary="ALSA tools (alsamixer, aplay, alsactl)"
+license="GPL-2.0-or-later"
+source="https://www.alsa-project.org/files/pub/utils/alsa-utils-1.2.16.tar.bz2"
+sha256="092399d5e8749a1d5e188e393157521cec4b75693b60ebb79bbce728cff2232c"
+srcdir="alsa-utils-1.2.16"
+needs="org.gnu.glibc org.alsa-project.alsa-lib org.gnu.ncurses"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.sourceware.bzip2 org.alsa-project.alsa-lib org.gnu.ncurses org.kernel.linux-headers"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--disable-alsaconf --disable-alsaloop --disable-bat --disable-xmlto --disable-rst2man --disable-nls \
+		--with-udev-rules-dir=/usr/lib/udev/rules.d --with-alsactl-lock-dir=/run/lock --with-systemdsystemunitdir=no
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

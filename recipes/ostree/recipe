@@ -1,0 +1,26 @@
+# ostree: libostree, the content-addressed store Flatpak keeps its apps and runtimes in, with its ostree tool.
+# Downloads with curl, signatures with gpgme and ed25519 (libsodium), archives with libarchive. Without
+# introspection, man pages, grub2 hooks or systemd units. Checksum Void's.
+name=ostree
+kit=io.github.ostreedev.ostree
+version=2026.7
+revision=1
+summary="Content-addressed file store"
+license="LGPL-2.0-or-later"
+source="https://github.com/ostreedev/ostree/releases/download/v2026.7/libostree-2026.7.tar.xz"
+sha256="43e0295e869927edfd41e7cb9cdf5ca8f8515a6f1460af4b381f1f701168494c"
+srcdir="libostree-2026.7"
+needs="org.gnu.glibc org.gnome.glib se.curl.curl org.openssl.openssl org.gnupg.gpgme org.gnupg.libgpg-error org.libsodium.libsodium org.libarchive.libarchive io.github.libfuse.fuse3 org.kernel.e2fsprogs org.tukaani.xz net.zlib.zlib"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.gnu.bison org.gnome.glib se.curl.curl org.openssl.openssl org.gnupg.gpgme org.gnupg.libgpg-error org.gnupg.libassuan org.libsodium.libsodium org.libarchive.libarchive io.github.libfuse.fuse3 org.kernel.e2fsprogs net.zlib.zlib org.kernel.linux-headers org.python.python"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib --libexecdir=/usr/lib \
+		--disable-static --with-curl --without-soup --with-openssl --with-ed25519-libsodium --without-selinux --without-libsystemd \
+		--disable-man --disable-introspection --disable-gtk-doc --without-dracut --without-mkinitcpio
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+	rm -rf "$DESTDIR/usr/lib/systemd" "$DESTDIR/usr/lib/tmpfiles.d"
+}

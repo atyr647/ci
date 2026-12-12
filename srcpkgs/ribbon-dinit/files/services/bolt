@@ -1,0 +1,9 @@
+# bolt (Thunderbolt and USB4 devices: authorises the ones the person has enrolled when they are plugged in). Ribbon's
+# own description, for a base that has no other (a service in /etc/dinit.d or /run/dinit.d wins). D-Bus would start it
+# only when asked, and a device plugged in asks nothing: it runs from the boot, as ribbon-hw enables it.
+type = process
+command = /usr/lib/ribbon/libexec boltd
+smooth-recovery = true
+logfile = /var/log/dinit/bolt.log
+depends-on: system
+depends-on: dbus

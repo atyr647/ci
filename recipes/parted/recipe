@@ -1,0 +1,23 @@
+# parted: libparted and parted (the installer reads and makes partition tables with them). Without line editing
+# (no readline kit) and translations. Checksum: Void's.
+name=parted
+kit=org.gnu.parted
+version=3.8
+revision=1
+summary="Partitions disks"
+license="GPL-3.0-or-later"
+source="https://ftp.gnu.org/gnu/parted/parted-3.8.tar.xz"
+sha256="a2b7811f47b0ddb1f7b1d0aa456f7c1270da70708ce231c2fe054c7199eafa63"
+srcdir="parted-3.8"
+needs="org.gnu.glibc org.kernel.util-linux org.sourceware.lvm2"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.kernel.util-linux org.sourceware.lvm2 org.debian.libaio io.github.eudev-project.eudev"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--disable-static --without-readline --disable-nls --enable-device-mapper
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

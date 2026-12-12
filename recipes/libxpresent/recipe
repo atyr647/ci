@@ -1,0 +1,20 @@
+# libxpresent: the X Present extension's client library (mpv's X11 output times frames with it). Checksum: Void's.
+name=libxpresent
+kit=org.x.libxpresent
+version=1.0.2
+revision=1
+summary="X Present extension library"
+license="MIT"
+source="https://www.x.org/releases/individual/lib/libXpresent-1.0.2.tar.gz"
+sha256="e98a211e51d8b9381d16b24a57cecb926a23e743b9e0b1ffc3e870206b7dee1a"
+srcdir="libXpresent-1.0.2"
+needs="org.gnu.glibc org.x.libx11 org.x.libxext org.x.libxfixes org.x.libxrandr"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.x.xorgproto org.x.libx11 org.x.libxext org.x.libxfixes org.x.libxrandr"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib --libexecdir=/usr/lib \
+		--disable-static
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

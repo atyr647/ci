@@ -1,0 +1,180 @@
+Mk4tcl on Tcl 9 (and still 8.6): sizes are Tcl_Size (a typedef of int under 8.6), the channel type is
+version 5 (close2Proc and wideSeekProc; Tcl 9 takes no other), Tcl_Alloc's result is cast, and the stubs and
+the tests ask for 8.6 or later rather than exactly 8. Metakit's tests pass on both (60 of 62; two need large data).
+
+diff -ruN a/tcl/mk4tcl.cpp b/tcl/mk4tcl.cpp
+--- a/tcl/mk4tcl.cpp	2026-12-10 15:12:15.525302181 +0000
++++ b/tcl/mk4tcl.cpp	2026-12-10 15:12:15.529322426 +0000
+@@ -410,18 +410,41 @@
+   return TCL_ERROR;
+ }
+ 
++// close and seek through close2Proc and wideSeekProc: Tcl 9 takes only a version 5 channel type (its closeProc and
++// seekProc slots must be empty), and 8.6 reads this layout too
++static int mkClose2(ClientData instanceData, Tcl_Interp *interp, int flags) {
++  if ((flags & (TCL_CLOSE_READ | TCL_CLOSE_WRITE)) != 0)
++    return EINVAL;  // no half-close
++  return mkClose(instanceData, interp);
++}
++
++static long long mkWideSeek(ClientData instanceData, long long offset, int
++  seekMode, int *errorCodePtr) {
++  return mkSeek(instanceData, (long)offset, seekMode, errorCodePtr);
++}
++
+ static Tcl_ChannelType mkChannelType =  {
+   "mk",  /* Type name.                  */
+-  0,  /* Set blocking/nonblocking behaviour. NULL'able */
+-  mkClose,  /* Close channel, clean instance data      */
++  TCL_CHANNEL_VERSION_5,
++  TCL_CLOSE2PROC,  /* Close: close2Proc below */
+   mkInput,  /* Handle read request               */
+   (Tcl_DriverOutputProc*)mkOutput,  /* Handle write request              */
+-  (Tcl_DriverSeekProc*)mkSeek,  /* Move location of access point.    NULL'able
+-    */
++#if TCL_MAJOR_VERSION < 9
++  (Tcl_DriverSeekProc*)mkSeek,  /* 8.6 takes a channel with no seekProc as one that cannot seek */
++#else
++  0,  /* Seek: wideSeekProc below */
++#endif
+   0,  /* Set options.              NULL'able */
+   0,  /* Get options.              NULL'able */
+   (Tcl_DriverWatchProc*)mkWatchChannel,  /* Initialize notifier               */
+-  mkGetFile /* Get OS handle from the channel.         */
++  mkGetFile, /* Get OS handle from the channel.         */
++  mkClose2,  /* Close, with the directions */
++  0,  /* Set blocking/nonblocking behaviour. NULL'able */
++  0,  /* Flush. */
++  0,  /* Handler. */
++  (Tcl_DriverWideSeekProc*)mkWideSeek,  /* Move location of access point. */
++  0,  /* Thread action. */
++  0   /* Truncate. */
+ };
+ 
+ ///////////////////////////////////////////////////////////////////////////////
+@@ -493,7 +516,7 @@
+   switch (prop_.Type()) {
+     case 'S':
+        {
+-        int len;
++        Tcl_Size len;
+         const char *ptr = Tcl_GetStringFromObj(obj_, &len);
+         prop_(row_).SetData(c4_Bytes(ptr, len + 1));
+       }
+@@ -501,7 +524,7 @@
+ 
+     case 'B':
+        {
+-        int len;
++        Tcl_Size len;
+         const t4_byte *ptr = Tcl_GetByteArrayFromObj(obj_, &len);
+         prop_(row_).SetData(c4_Bytes(ptr, len));
+       }
+@@ -1051,7 +1074,7 @@
+   if (usable) {
+     const c4_Property &cached = *(c4_Property*)objPtr->internalRep.twoPtrValue.
+       ptr2;
+-    int length;
++    Tcl_Size length;
+     const char *string = Tcl_GetStringFromObj(objPtr, &length);
+     if (!(length > 2 && string[length - 2] == ':')) {
+       int n = view_.FindPropIndexByName(string);
+@@ -1065,7 +1088,7 @@
+ 
+     char type = 'S';
+ 
+-    int length;
++    Tcl_Size length;
+     char *string = Tcl_GetStringFromObj(objPtr, &length);
+     c4_Property *prop;
+ 
+@@ -1200,7 +1223,7 @@
+   }
+ 
+   cursorPtr->length = s.GetLength();
+-  cursorPtr->bytes = strcpy(Tcl_Alloc(cursorPtr->length + 1), s);
++  cursorPtr->bytes = strcpy((char *)Tcl_Alloc(cursorPtr->length + 1), s);
+   LeaveMutex();
+ }
+ 
+@@ -1420,7 +1443,7 @@
+ }
+ 
+ int Tcl::tcl_ListObjLength(Tcl_Obj *obj_) {
+-  int result;
++  Tcl_Size result;
+   _error = Tcl_ListObjLength(interp, obj_, &result);
+   return _error ?  - 1: result;
+ }
+@@ -1493,7 +1516,7 @@
+ 
+ void Tcl::list2desc(Tcl_Obj *in_, Tcl_Obj *out_) {
+   Tcl_Obj *o,  **ov;
+-  int oc;
++  Tcl_Size oc;
+   if (Tcl_ListObjGetElements(0, in_, &oc, &ov) == TCL_OK && oc > 0) {
+     char sep = '[';
+     for (int i = 0; i < oc; ++i) {
+@@ -1695,7 +1718,7 @@
+         int size = asView(var).GetSize();
+         changeIndex(var) = size;
+ 
+-        int oc = objc - 3;
++        Tcl_Size oc = objc - 3;
+         Tcl_Obj **ov = (Tcl_Obj **)objv + 3;
+ 
+         // 2003-03-16, allow giving all pairs as list
+@@ -1846,7 +1869,7 @@
+         }
+ 
+         const char *name = Tcl_GetStringFromObj(objv[2], 0);
+-        int len = 0;
++        Tcl_Size len = 0;
+         const char *file = objc < 4 ? "": Tcl_GetStringFromObj(objv[3], &len);
+ #ifdef WIN32
+         np = work.Define(name, file, mode, shared);
+@@ -1866,7 +1889,7 @@
+ 
+     case 1:
+        { // end
+-        int len;
++        Tcl_Size len;
+         const char *name = Tcl_GetStringFromObj(objv[2], &len);
+         c4_FileStrategy strat;
+ #ifdef WIN32
+@@ -2627,7 +2650,7 @@
+ }
+ 
+ static int Mktcl_Cmds(Tcl_Interp *interp, bool /*safe*/) {
+-  if (Tcl_InitStubs(interp, "8.1", 0) == 0)
++  if (Tcl_InitStubs(interp, "8.6-", 0) == 0)
+     return TCL_ERROR;
+ 
+   // Create workspace if not present.
+diff -ruN a/tcl/mk4tcl.h b/tcl/mk4tcl.h
+--- a/tcl/mk4tcl.h	2026-12-10 15:12:15.533206648 +0000
++++ b/tcl/mk4tcl.h	2026-12-10 15:12:15.537295556 +0000
+@@ -8,6 +8,11 @@
+ 
+ #include <tcl.h>
+ 
++// Tcl 9 counts sizes in Tcl_Size (ptrdiff_t); 8.6 has int and no name for it
++#if TCL_MAJOR_VERSION < 9
++typedef int Tcl_Size;
++#endif
++
+ #ifdef BUILD_Mk4tcl
+ #undef TCL_STORAGE_CLASS
+ #define TCL_STORAGE_CLASS DLLEXPORT
+diff -ruN a/tcl/tests/initests.tcl b/tcl/tests/initests.tcl
+--- a/tcl/tests/initests.tcl	2026-12-10 15:12:15.541216435 +0000
++++ b/tcl/tests/initests.tcl	2026-12-10 15:12:15.545200841 +0000
+@@ -2,7 +2,7 @@
+ 
+ if {[info exists testsInited]} return
+ 
+-package require Tcl 8.4
++package require Tcl 8.4-
+ 
+ if {[lsearch [namespace children] ::tcltest] == -1} {
+   package require tcltest 2.2

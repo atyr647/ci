@@ -1,0 +1,20 @@
+# libxkbfile: reading and writing XKB keymaps (xkbcomp and the X server use it).
+name=libxkbfile
+kit=org.x.libxkbfile
+version=1.2.0
+revision=1
+summary="XKB file handling"
+license="MIT"
+source="https://www.x.org/releases/individual/lib/libxkbfile-1.2.0.tar.xz"
+sha256="7f71884e5faf56fb0e823f3848599cf9b5a9afce51c90982baeb64f635233ebf"
+srcdir="libxkbfile-1.2.0"
+needs="org.gnu.glibc org.x.libx11"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.x.libx11 org.x.libxcb org.x.libxau org.x.xorgproto org.x.xcb-proto org.x.xtrans"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

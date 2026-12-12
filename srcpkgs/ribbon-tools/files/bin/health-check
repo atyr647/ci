@@ -1,0 +1,11 @@
+#!/bin/sh
+# health-check - the ribbon-health service: ribbon-doctor's findings, once a boot, in /var/lib/ribbon/health (which
+# Settings → About shows). It waits HEALTH_DELAY seconds (90) first, so that what a boot is still starting is not
+# reported as failed; "Check again" in About runs the same through pkexec, without the wait.
+#   health-check [--now]
+[ "${1:-}" = --now ] || sleep "${HEALTH_DELAY:-90}"
+mkdir -p /var/lib/ribbon
+# the doctor's exit status is its problem count: what matters here is that the report was written
+rm -f /var/lib/ribbon/health.new
+ribbon-doctor --report /var/lib/ribbon/health >/dev/null 2>&1
+[ -s /var/lib/ribbon/health ] && [ ! -e /var/lib/ribbon/health.new ]

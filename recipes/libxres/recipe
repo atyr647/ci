@@ -1,0 +1,21 @@
+# libxres: X Resource extension client library: gamescope asks the X server which process owns a window with it.
+# Checksum: Void's.
+name=libxres
+kit=org.x.libxres
+version=1.2.3
+revision=1
+summary="X Resource extension library"
+license="MIT"
+source="https://www.x.org/releases/individual/lib/libXres-1.2.3.tar.xz"
+sha256="d2de8f5401d6c86a8992791654547eb8def585dfdc0c08cc16e24ef6aeeb69dc"
+srcdir="libXres-1.2.3"
+needs="org.gnu.glibc org.x.libx11 org.x.libxext"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.x.xorgproto org.x.libx11 org.x.libxext"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib --libexecdir=/usr/lib \
+		--disable-static --enable-malloc0returnsnull
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

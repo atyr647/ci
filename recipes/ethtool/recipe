@@ -1,0 +1,21 @@
+# ethtool: a network card's link, speed and offloads (ribbon-doctor), through netlink. Checksum: Void's.
+name=ethtool
+kit=org.kernel.ethtool
+version=7.1
+revision=1
+summary="Queries and sets network device settings"
+license="GPL-2.0-only"
+source="https://www.kernel.org/pub/software/network/ethtool/ethtool-7.1.tar.xz"
+sha256="4d78c26edc0255bc92f4b995b5fd66108d75ff966ed4694f6025a6d370bc2496"
+srcdir="ethtool-7.1"
+needs="org.gnu.glibc org.netfilter.libmnl"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.netfilter.libmnl org.kernel.linux-headers"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

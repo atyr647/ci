@@ -1,0 +1,37 @@
+# pipewire: Ribbon's sound (the user services pipewire and pipewire-pulse), with ALSA cards, Bluetooth audio (SBC, mSBC
+# and Opus; headset profiles natively), the JACK and ALSA plugins (libjack and pipewire-alsa), cameras through V4L2,
+# pw-cli, pw-top and pw-cat. Real-time priority through RealtimeKit. Without the AAC, aptX, LDAC and LC3 codecs,
+# WebRTC echo cancelling, network streaming (RAOP, ROC, AVB), GStreamer and manual pages. Checksum: Void's.
+name=pipewire
+kit=org.pipewire.pipewire
+version=1.6.12
+revision=1
+summary="Audio and video streams (PipeWire)"
+license="MIT AND LGPL-2.1-or-later"
+source="https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.12/pipewire-1.6.12.tar.gz"
+sha256="73dd5d5c7e67993d33de0930df5189bd5cb8883d8e3c81ab7866b1370f029eb3"
+srcdir="pipewire-1.6.12"
+needs="org.gnu.glibc org.alsa-project.alsa-lib org.freedesktop.dbus io.github.eudev-project.eudev org.gnu.readline org.gnu.ncurses org.kernel.sbc org.bluez.bluez org.opus-codec.opus com.github.libsndfile.libsndfile io.github.elogind.elogind org.kernel.libcap org.freedesktop.pulseaudio org.gnome.glib"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib org.sourceware.libffi org.pcre.pcre2 net.zlib.zlib org.kernel.util-linux org.alsa-project.alsa-lib org.freedesktop.dbus io.github.eudev-project.eudev org.gnu.readline org.gnu.ncurses org.kernel.sbc org.bluez.bluez org.opus-codec.opus com.github.libsndfile.libsndfile org.xiph.libogg org.xiph.libvorbis org.xiph.flac io.github.elogind.elogind org.kernel.libcap org.freedesktop.pulseaudio org.kernel.linux-headers"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		--auto-features=disabled -Dspa-plugins=enabled -Dsupport=enabled -Daudioconvert=enabled -Daudiomixer=enabled \
+		-Dcontrol=enabled -Dvolume=enabled -Daudiotestsrc=enabled -Dvideoconvert=enabled -Dv4l2=enabled -Dalsa=enabled \
+		-Dpipewire-alsa=enabled -Dpipewire-jack=enabled -Djack-devel=true -Dbluez5=enabled \
+		-Dbluez5-backend-hsp-native=enabled \
+		-Dbluez5-backend-hfp-native=enabled -Dbluez5-codec-opus=enabled -Dopus=enabled -Ddbus=enabled -Dudev=enabled \
+		-Dreadline=enabled -Dpw-cat=enabled -Dsndfile=enabled -Dlibpulse=enabled -Dlogind=enabled \
+		-Dlogind-provider=libelogind \
+		-Dflatpak=enabled -Dlegacy-rtkit=true -Dsession-managers=[] -Drlimits-install=false \
+		-Dpam-defaults-install=false \
+		-Dsystemd-system-service=disabled -Dsystemd-user-service=disabled -Ddocs=disabled -Dman=disabled \
+		-Dexamples=disabled \
+		-Dtests=disabled -Dinstalled_tests=disabled -Dudevrulesdir=/usr/lib/udev/rules.d
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+}

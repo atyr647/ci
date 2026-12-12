@@ -1,0 +1,27 @@
+# gcr: gcr 3's base libraries (gck and gcr-base), what gnome-keyring is built on. No GTK widgets, no SSH agent.
+# Checksum: Void's.
+name=gcr
+kit=org.gnome.gcr
+version=3.41.2
+revision=1
+summary="GNOME crypto services library"
+license="LGPL-2.0-or-later"
+source="https://download.gnome.org/sources/gcr/3.41/gcr-3.41.2.tar.xz"
+sha256="bad10f3c553a0e1854649ab59c5b2434da22ca1a54ae6138f1f53961567e1ab7"
+srcdir="gcr-3.41.2"
+needs="org.gnu.glibc org.gnome.glib org.gnupg.libgcrypt org.gnupg.libgpg-error org.freedesktop.p11-kit org.gnome.libsecret"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib org.sourceware.libffi org.pcre.pcre2 net.zlib.zlib org.kernel.util-linux org.gnupg.libgcrypt org.gnupg.libgpg-error org.freedesktop.p11-kit org.gnome.libsecret org.gnu.gettext"
+
+build() {
+	# meson.build asks a not-found ssh-add and ssh-agent for their paths even with ssh_agent off (an error): the
+	# paths are only used by the agent, which is not built
+	sed -i -e "s|find_program('ssh-add', required: get_option('ssh_agent')).path()|'/usr/bin/ssh-add'|" \
+		-e "s|find_program('ssh-agent', required: get_option('ssh_agent')).path()|'/usr/bin/ssh-agent'|" meson.build
+	grep -q "find_program('ssh-a" meson.build && { echo "gcr: meson.build's ssh lines changed" >&2; exit 1; }
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dgtk=false -Dintrospection=false -Dgtk_doc=false -Dssh_agent=false -Dsystemd=disabled -Dgpg_path=/usr/bin/gpg
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

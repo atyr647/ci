@@ -1,0 +1,20 @@
+# python3-jinja2: the template language elogind's build renders its files with. Checksum: Void's.
+name=python3-jinja2
+kit=com.palletsprojects.jinja2
+version=3.1.6
+revision=1
+summary="Templates for Python"
+license="BSD-3-Clause"
+source="https://files.pythonhosted.org/packages/source/j/jinja2/jinja2-3.1.6.tar.gz"
+sha256="0137fb05990d35f1275a587e9aee6d56da821fc83491a0fb838183be43f66d6d"
+srcdir="jinja2-3.1.6"
+needs="org.python.python com.palletsprojects.markupsafe"
+build_needs="org.gnu.bash org.gnu.coreutils org.gnu.findutils org.python.python"
+
+stage() {
+	site=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
+	mkdir -p "$DESTDIR$site"
+	cp -R src/jinja2 "$DESTDIR$site/"
+	find "$DESTDIR$site" -name __pycache__ -prune -exec rm -rf {} +
+	install -Dm644 LICENSE.txt "$DESTDIR/usr/share/licenses/python3-jinja2/LICENSE.txt"
+}

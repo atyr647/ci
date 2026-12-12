@@ -1,0 +1,20 @@
+# attr: extended attributes (libattr, getfattr, setfattr); acl builds on it, and cp keeps attributes with it. Without
+# translations. Checksum: Void's.
+name=attr
+kit=org.nongnu.attr
+version=2.6.0
+revision=1
+summary="Extended attributes"
+license="LGPL-2.1-or-later AND GPL-2.0-or-later"
+source="https://download.savannah.nongnu.org/releases/attr/attr-2.6.0.tar.gz"
+sha256="d42fa374513180bb48cb11a46696f488240e5124ff1e6ad88b0abff706985612"
+srcdir="attr-2.6.0"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz"
+
+build() {
+	./configure --prefix=/usr --libdir=/usr/lib --libexecdir=/usr/lib --sysconfdir=/etc --disable-static --disable-nls
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

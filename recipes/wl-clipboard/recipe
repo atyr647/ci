@@ -1,0 +1,23 @@
+# wl-clipboard: wl-copy and wl-paste, the shell's clipboard bridge between Tk (X11) and Wayland. Its source came through
+# the CI repository's ribbon-sources workflow (decision 175). Checksum: Void's.
+name=wl-clipboard
+kit=io.github.bugaevc.wl-clipboard
+version=2.3.0
+revision=1
+summary="Command-line copy and paste for Wayland"
+license="GPL-3.0-or-later"
+source="https://github.com/bugaevc/wl-clipboard/archive/v2.3.0.tar.gz"
+distfile="wl-clipboard-2.3.0.tar.gz"
+sha256="b4dc560973f0cd74e02f817ffa2fd44ba645a4f1ea94b7b9614dacc9f895f402"
+srcdir="wl-clipboard-2.3.0"
+needs="org.gnu.glibc org.freedesktop.wayland"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.freedesktop.wayland org.freedesktop.wayland-protocols"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dzshcompletiondir=no -Dfishcompletiondir=no
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

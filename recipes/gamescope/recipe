@@ -1,0 +1,70 @@
+# gamescope: the compositor Game Mode runs Steam's Big Picture in (ribbon-gamemode-session), on the DRM backend with
+# Xwayland for the games; also runs nested in a labwc window. Built with the libraries Valve pins (its wlroots fork,
+# libliftoff, libdisplay-info, vkroots, glm, stb, ReShade and SPIR-V headers, statically, at their commits): the GitHub
+# archives come through the CI repository, the freedesktop GitLab ones directly. Checksums: Void's. No OpenVR, no SDL2
+# window (the Wayland one is used nested), no AVIF screenshots (PNG).
+name=gamescope
+kit=com.valvesoftware.gamescope
+version=3.17.1
+revision=1
+summary="SteamOS session compositor"
+license="BSD-2-Clause AND BSD-3-Clause AND MIT"
+source="https://github.com/ValveSoftware/gamescope/archive/refs/tags/3.17.1.tar.gz \
+	https://github.com/g-truc/glm/archive/0af55ccecd98d4e5a8d1fad7de25ba429d60e863.tar.gz \
+	https://github.com/nothings/stb/archive/5736b15f7ea0ffb08dd38af21067c314d6a3aae9.tar.gz \
+	https://github.com/Joshua-Ashton/vkroots/archive/20733b938267dcac60f6ac105dbb757f9cc8df9c.tar.gz \
+	https://github.com/Joshua-Ashton/reshade/archive/696b14cd6006ae9ca174e6164450619ace043283.tar.gz \
+	https://github.com/KhronosGroup/SPIRV-Headers/archive/d790ced752b5bfc06b6988baadef6eb2d16bdf96.tar.gz \
+	https://gitlab.freedesktop.org/emersion/libdisplay-info/-/archive/c67a3e9bedb05ab61c7443704a1a107e76254595/libdisplay-info-c67a3e9bedb05ab61c7443704a1a107e76254595.tar.gz \
+	https://gitlab.freedesktop.org/emersion/libliftoff/-/archive/8b08dc1c14fd019cc90ddabe34ad16596b0691f4/libliftoff-8b08dc1c14fd019cc90ddabe34ad16596b0691f4.tar.gz \
+	https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/d783533489e1f75d6886c2ab5c5960090ef268f8/wlroots-d783533489e1f75d6886c2ab5c5960090ef268f8.tar.gz"
+sha256="088ba74384d50995b912e52dab2419a3e05435e4cd23bbf6ef1fb357f30b3ffa \
+	e7f187d83523f505eb38dd25d297ea6c0d4ed856d733e808f18253f5a8fa88a0 \
+	d00921d49b06af62aa6bfb97c1b136bec661dd11dd4eecbcb0da1f6da7cedb4c \
+	863ee36f80faa84d28e1f73b588f6f52d391d210267938a57f7a8fa14b9fd1ce \
+	3aa6feda7773cc8ffa8fb012fe95e6207c776101e29198d0e0d34a0c5e339f6a \
+	90141b3f6261dba643fe546d56b4539e61fe40e307c5c3b9985ea9fa0622ac3f \
+	34f2109f3ba5a56f4e12062210261c98214f32b5568684311aa029da518bf2fd \
+	8de28aee6f90f47b7fc7037dcd2360166197c0b5d2033f3afdbd34f2ea1bf216 \
+	d4d7c5f4ff5729d5eff33859b58ab7ced812aca54367b75ecbdaf9aae448fff6"
+distfile="gamescope-3.17.1.tar.gz \
+	glm-0af55ccecd98d4e5a8d1fad7de25ba429d60e863.tar.gz \
+	stb-5736b15f7ea0ffb08dd38af21067c314d6a3aae9.tar.gz \
+	vkroots-20733b938267dcac60f6ac105dbb757f9cc8df9c.tar.gz \
+	reshade-696b14cd6006ae9ca174e6164450619ace043283.tar.gz \
+	SPIRV-Headers-d790ced752b5bfc06b6988baadef6eb2d16bdf96.tar.gz \
+	libdisplay-info-c67a3e9bedb05ab61c7443704a1a107e76254595.tar.gz \
+	libliftoff-8b08dc1c14fd019cc90ddabe34ad16596b0691f4.tar.gz \
+	wlroots-d783533489e1f75d6886c2ab5c5960090ef268f8.tar.gz"
+srcdir="gamescope-3.17.1"
+needs="org.gnu.glibc org.gnu.gcc org.x.libx11 org.x.libxdamage org.x.libxcomposite org.x.libxcursor org.x.libxrender org.x.libxext org.x.libxfixes org.x.libxxf86vm org.x.libxtst org.x.libxres org.x.libxmu org.x.libxi org.x.libxcb org.x.xcb-util-wm org.x.xwayland org.freedesktop.libdrm org.freedesktop.libei org.freedesktop.wayland org.xkbcommon.libxkbcommon org.kernel.libcap org.cairographics.pixman io.github.eudev-project.eudev org.freedesktop.libdecor org.luajit.luajit org.freedesktop.libinput ht.sr.kennylevinsen.seatd org.khronos.vulkan-loader org.pipewire.pipewire io.github.vcrhonek.hwdata"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnu.glibc org.gnu.gcc org.x.libx11 org.x.libxdamage org.x.libxcomposite org.x.libxcursor org.x.libxrender org.x.libxext org.x.libxfixes org.x.libxxf86vm org.x.libxtst org.x.libxres org.x.libxmu org.x.libxi org.x.libxcb org.x.xcb-util-wm org.x.xwayland org.freedesktop.libdrm org.freedesktop.libei org.freedesktop.wayland org.xkbcommon.libxkbcommon org.kernel.libcap org.cairographics.pixman io.github.eudev-project.eudev org.freedesktop.libdecor org.luajit.luajit org.freedesktop.libinput ht.sr.kennylevinsen.seatd org.khronos.vulkan-loader org.pipewire.pipewire io.github.vcrhonek.hwdata org.freedesktop.wayland-protocols org.x.xorgproto org.x.xcb-proto org.x.libxau org.khronos.vulkan-headers org.khronos.glslang org.freedesktop.libevdev org.bitmath.mtdev org.sourceware.libffi io.github.libexpat.expat org.freedesktop.xkeyboard-config"
+
+build() {
+	# the pieces Valve builds gamescope with, at its pinned commits, where its tag's submodules would be
+	for p in subprojects/glm:glm-0af55ccecd98d4e5a8d1fad7de25ba429d60e863 subprojects/stb:stb-5736b15f7ea0ffb08dd38af21067c314d6a3aae9 subprojects/vkroots:vkroots-20733b938267dcac60f6ac105dbb757f9cc8df9c src/reshade:reshade-696b14cd6006ae9ca174e6164450619ace043283 \
+		thirdparty/SPIRV-Headers:SPIRV-Headers-d790ced752b5bfc06b6988baadef6eb2d16bdf96 subprojects/libdisplay-info:libdisplay-info-c67a3e9bedb05ab61c7443704a1a107e76254595 subprojects/libliftoff:libliftoff-8b08dc1c14fd019cc90ddabe34ad16596b0691f4 \
+		subprojects/wlroots:wlroots-d783533489e1f75d6886c2ab5c5960090ef268f8; do
+		rm -rf "${p%%:*}"
+		cp -R "../${p#*:}" "${p%%:*}"
+	done
+	cp subprojects/packagefiles/glm/meson.build subprojects/glm/
+	cp subprojects/packagefiles/stb/meson.build subprojects/stb/
+	# libdisplay-info's tests want edid-decode; the version is the tag's, not git describe's
+	sed -i "s/subdir('test')//" subprojects/libdisplay-info/meson.build
+	sed -i "s/^vcs_tag = run_command.*/vcs_tag = '3.17.1'/" src/meson.build
+	CFLAGS="${CFLAGS:-} -Wno-error=unused-variable -Wno-error=unused-but-set-variable -Wno-error=unused-result -Wno-error=return-type" \
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		--force-fallback-for=libliftoff,vkroots,wlroots,libdisplay-info \
+		-Denable_openvr_support=false -Denable_tests=false -Denable_zenity=false -Dbenchmark=disabled \
+		-Dsdl2_backend=disabled -Davif_screenshots=disabled -Ddrm_backend=enabled -Dpipewire=enabled \
+		-Dinput_emulation=enabled -Drt_cap=enabled
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+	# the static pieces it was linked with are its own, not the system's
+	rm -rf "$DESTDIR"/usr/include "$DESTDIR"/usr/lib/pkgconfig "$DESTDIR"/usr/lib/*.a "$DESTDIR"/usr/bin/di-edid-decode
+}

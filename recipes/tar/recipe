@@ -1,0 +1,20 @@
+# tar. Without POSIX ACLs: tar 1.35's own acl_*_at helpers clash with the ones acl 2.4 declares (acl is in the base
+# set since decision 194, so its header is in every root); extended attributes it keeps through the C library.
+name=tar
+kit=org.gnu.tar
+version=1.35
+revision=2
+summary="The GNU tar"
+license="GPL-3.0-or-later"
+source="https://ftp.gnu.org/gnu/tar/tar-1.35.tar.xz"
+sha256="4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16"
+srcdir="tar-1.35"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz"
+
+build() {
+	FORCE_UNSAFE_CONFIGURE=1 ./configure --prefix=/usr --sbindir=/usr/bin --without-posix-acls
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

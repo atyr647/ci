@@ -1,0 +1,23 @@
+#!/bin/sh
+# ribbon-gpu-helper - Settings → About, Graphics driver: install one NVIDIA driver (or Nouveau) as root.
+#   pkexec /usr/bin/ribbon-gpu-helper DRIVER        DRIVER: nvidia nvidia580 nvidia470 nouveau
+# The word is compared whole against that list; anything else is refused (exit 2) before anything runs. Then
+# a snapshot first (ribbon-snapshot pre: it also arms the boot fallback, so a driver that does not start gives the
+# previous system back after a few tries; the sheet in About says so), then ribbon-gpu install DRIVER (packages through
+# the seam, the module and its settings); the driver is used after a restart.
+# Tests: RIBBON_GPU_TEST=1 with RIBBON_GPU_TOOL and RIBBON_GPU_SNAPSHOT (stand-ins for ribbon-gpu and ribbon-snapshot);
+# without it the helper runs only as root.
+set -u
+[ $# -eq 1 ] || { echo "ribbon-gpu-helper: usage: ribbon-gpu-helper DRIVER" >&2; exit 2; }
+case $1 in
+	nvidia|nvidia580|nvidia470|nouveau) ;;
+	*) echo "ribbon-gpu-helper: not a driver this offers" >&2; exit 2 ;;
+esac
+tool=/usr/bin/ribbon-gpu snap=/usr/bin/ribbon-snapshot
+if [ -n "${RIBBON_GPU_TEST:-}" ]; then tool=${RIBBON_GPU_TOOL:?} snap=${RIBBON_GPU_SNAPSHOT:?}
+elif [ "$(id -u)" -ne 0 ]; then echo "ribbon-gpu-helper: run me through pkexec" >&2; exit 1; fi
+# a root without snapshots (ext4, say) has none to take: ribbon-snapshot says so and the install goes on
+if [ "$("$snap" backend 2>/dev/null)" != none ]; then
+	"$snap" pre "graphics driver $1" >/dev/null || { echo "ribbon-gpu-helper: no snapshot could be taken; nothing was installed" >&2; exit 1; }
+fi
+exec "$tool" install "$1"

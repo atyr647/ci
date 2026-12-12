@@ -1,0 +1,49 @@
+#!/bin/sh
+# install-to-disk - the live half of `build/kits/kit-image.sh install`: in Ribbon's desktop made from kits, started by
+# dinit, it installs Ribbon onto the empty second disk with the real installer, as a person would with the defaults
+# (btrfs, Limine, zram, no encryption) and automatic login. The live system's root is a disk of its own here, not the
+# ISO's overlay, so the installer copies it from / (RIBBON_INSTALL_SRC). Then it makes the installed system run the
+# probe (ci-probe, as its user) at its first boot, takes this service out of it, and powers off. Every line for the
+# host starts "RIBBON-CI " on the serial console.
+OUT=/dev/ttyS0
+[ -w "$OUT" ] || OUT=/dev/console
+say() { echo "RIBBON-CI $*" > "$OUT"; }
+finish() { say "install-done"; sync; poweroff; exit "$1"; }
+DISK=/dev/vdb
+say "info install: started; kernel $(uname -r)"
+t=0; while [ ! -b "$DISK" ] && [ $t -lt 60 ]; do sleep 1; t=$((t + 1)); done
+[ -b "$DISK" ] || { say "FAIL install: no disk $DISK"; finish 1; }
+if [ -d /sys/firmware/efi ]; then say "ok   install: booted by UEFI"; else say "FAIL install: not booted by UEFI (no /sys/firmware/efi)"; fi
+start=$(date +%s)
+# the account's password reaches the installer the way the Tcl/Tk installer hands it over (a Tcl dict on stdin)
+printf 'password %s\n' "ribbon-ci-pass" |
+	RIBBON_INSTALL_SRC=/ ribbon-install --disk "$DISK" --fs btrfs --bootloader limine --swap zram --gpu none \
+		--user tester --fullname "CI Tester" --hostname ribbon-ci --timezone UTC --autologin --yes --secrets-stdin \
+		> /tmp/ribbon-install.log 2>&1
+st=$?
+# the log's end, without rsync's progress meter (it redraws its line with carriage returns)
+tr '\r' '\n' < /tmp/ribbon-install.log | grep -avE 'to-chk=|^ *[0-9,]+B +[0-9]+%' | tail -n 150 | cut -c1-300 | sed 's/\x1b\[[0-9;]*m//g' |
+	while IFS= read -r l; do say "info install| $l"; done
+[ $st -eq 0 ] || { say "FAIL install: ribbon-install exited $st"; finish 1; }
+say "ok   install: ribbon-install finished in $(( $(date +%s) - start )) s"
+dev=$(blkid -o device -t TYPE=btrfs "$DISK"* 2>/dev/null | head -n1)
+m=/run/ribbon-ci-target
+mkdir -p "$m"
+if [ -n "$dev" ] && mount -o subvol=@ "$dev" "$m"; then
+	# this service stays in the live system; the probe runs in the installed one, as the account the installer made
+	rm -f "$m/etc/dinit.d/boot.d/ribbon-ci-install" "$m/etc/dinit.d/ribbon-ci-install"
+	cat > "$m/etc/dinit.d/ribbon-ci-installed" <<-'SVC'
+		# CI only (build/kits/kit-image.sh install): the installed system's checks
+		type = process
+		command = /usr/bin/env RIBBON_CI=1 RIBBON_CI_USER=tester RIBBON_CI_INSTALLED=1 /etc/kit-image/ci-probe
+		restart = false
+		depends-on: loginready
+	SVC
+	ln -sfn ../ribbon-ci-installed "$m/etc/dinit.d/boot.d/ribbon-ci-installed"
+	[ -x "$m/etc/kit-image/ci-probe" ] || say "FAIL install: the probe was not copied to the installed system"
+	sync; umount "$m"
+	say "ok   install: the probe is in the installed system ($dev)"
+else
+	say "FAIL install: cannot mount the installed root (btrfs: ${dev:-none})"
+fi
+finish 0

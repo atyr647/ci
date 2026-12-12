@@ -1,0 +1,26 @@
+# gnupg: GnuPG 2.5, the OpenPGP tools; Flatpak and libostree check repository signatures through gpgme and gpg.
+# dirmngr fetches keys from keyservers over HTTPS (GnuTLS). Without LDAP, SQLite (the keybox daemon's store),
+# translations or docs. Checksum Void's.
+name=gnupg
+kit=org.gnupg.gnupg
+version=2.5.24
+revision=2
+summary="OpenPGP tools"
+license="GPL-3.0-or-later"
+source="https://www.gnupg.org/ftp/gcrypt/gnupg/gnupg-2.5.24.tar.bz2"
+sha256="bf149d01a2b9fcc0e4589b8ae8697d3d5c557ea48ed95a3fa55dd3b1187e6039"
+srcdir="gnupg-2.5.24"
+needs="org.gnu.glibc org.gnupg.libgpg-error org.gnupg.libassuan org.gnupg.libgcrypt org.gnupg.libksba org.gnupg.npth net.zlib.zlib org.sourceware.bzip2 org.gnu.readline org.gnutls.gnutls"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.sourceware.bzip2 org.gnupg.libgpg-error org.gnupg.libassuan org.gnupg.libgcrypt org.gnupg.libksba org.gnupg.npth net.zlib.zlib org.gnu.readline org.gnu.ncurses org.gnutls.gnutls se.lysator.nettle org.gmplib.gmp org.gnu.libtasn1 io.github.facebook.zstd"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib --libexecdir=/usr/lib \
+		--disable-static --disable-ldap --disable-ntbtls --disable-sqlite --disable-nls --disable-doc --disable-tests
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+	ln -sf gpg "$DESTDIR/usr/bin/gpg2"
+	rm -rf "$DESTDIR/usr/share/doc"
+}

@@ -1,0 +1,23 @@
+# ribbon-base: Ribbon's own package, built from this repository (tree/ links to it) in a root of kits and staged by
+# build/install/install.sh from build/install/manifests/ribbon-base.manifest, as `make install` stages it.
+# Written by build/kits/ribbon-recipes.sh from the package's template and build/install/deps.map: do not edit.
+name=ribbon-base
+kit=org.ribbon.base
+version=0.1.0
+revision=git
+summary="Ribbon OS base system"
+license="MIT"
+needs="au.org.apana.gondor.dash bsd.lv.mandoc com.darwinsys.file com.github.scop.bash-completion com.tuxera.ntfs-3g cz.ucw.mj.pciutils dev.networkmanager.networkmanager fi.w1.wpa-supplicant io.github.cronie-crond.cronie io.github.dosfstools.dosfstools io.github.eudev-project.eudev io.github.exfatprogs.exfatprogs io.github.iputils.iputils io.github.mic92.iana-etc io.github.opensuse.snapper io.github.rhboot.efibootmgr io.github.shadow-maint.shadow io.gitlab.procps-ng.procps net.apparmor.apparmor net.sourceforge.traceroute org.chrony-project.chrony org.debian.nvi org.fwupd.fwupd org.gnu.bash org.gnu.coreutils org.gnu.diffutils org.gnu.findutils org.gnu.gawk org.gnu.gcc org.gnu.glibc org.gnu.grep org.gnu.gzip org.gnu.ncurses org.gnu.sed org.gnu.tar org.gnu.which org.greenwoodsoftware.less org.iana.tzdata org.kernel.btrfs-progs org.kernel.cryptsetup org.kernel.dracut org.kernel.e2fsprogs org.kernel.ethtool org.kernel.f2fs-tools org.kernel.iproute2 org.kernel.iw org.kernel.kbd org.kernel.kmod org.kernel.linux-firmware org.kernel.man-pages org.kernel.usbutils org.kernel.util-linux org.kernel.xfsprogs org.limine-bootloader.limine org.netfilter.nftables org.ribbon.base-files org.ribbon.dinit org.ribbon.kernel org.ribbon.tools org.smartmontools.smartmontools org.sofproject.sof-firmware org.sourceware.lvm2 ws.sudo.sudo"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz"
+
+build() {
+	# the tree is read-only at /run/recipe; the scripts work in a copy of it
+	cp -RL "$RECIPE/tree" ribbon
+	O="$PWD/o" DISTDIR="$PWD" sh ribbon/build/install/build.sh ribbon-base
+}
+
+stage() {
+	O="$PWD/o" DISTDIR="$PWD" PREFIX=/usr RIBBON_PKG_BACKEND=kit sh ribbon/build/install/install.sh install ribbon-base
+	# a kit is its own record (the install record is the base-neutral installer's)
+	rm -rf "$DESTDIR/var/lib/ribbon/installed"
+}

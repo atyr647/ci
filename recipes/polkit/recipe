@@ -1,0 +1,36 @@
+# polkit: who may do what (org.freedesktop.PolicyKit1): Ribbon's privileged helpers ask it through pkexec, and
+# elogind, UDisks and NetworkManager through D-Bus. Sessions from elogind; rules read with duktape; passwords through
+# PAM (/etc/pam.d/polkit-1, written for Ribbon's stack). polkitd runs as the polkitd account (102, base-files). Its
+# rules directories are 0755 root, not upstream's 0700 polkitd: a kit's files are root's, and rules are not secret.
+# pkexec and polkit-agent-helper-1 are setuid root. Without introspection, manual pages and the examples. Its source
+# came through the CI repository's ribbon-sources workflow (decision 175); checksum: Void's.
+# patches/turnstile-user-manager-session.patch: the processes of turnstile's user session count in the user's graphical
+# session (decision 200).
+name=polkit
+kit=org.freedesktop.polkit
+version=127
+revision=2
+summary="Authorization (PolicyKit)"
+license="LGPL-2.0-or-later"
+source="https://github.com/polkit-org/polkit/archive/127.tar.gz"
+distfile="polkit-127.tar.gz"
+sha256="9b7bc16f086479dcc626c575976568ba4a85d34297a750d8ab3d2e57f6d8b988"
+srcdir="polkit-127"
+needs="org.gnu.glibc org.gnome.glib org.duktape.duktape io.github.libexpat.expat io.github.linux-pam.linux-pam io.github.elogind.elogind org.freedesktop.dbus"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib org.duktape.duktape io.github.libexpat.expat io.github.linux-pam.linux-pam io.github.elogind.elogind org.gnu.gettext org.perl.perl"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain \
+		--wrap-mode=nodownload -Dsession_tracking=elogind -Dauthfw=pam -Dpam_prefix=/etc/pam.d -Dpolkitd_user=polkitd \
+		-Dpolkitd_uid=102 -Dprivileged_group=wheel -Dintrospection=false -Dman=false -Dexamples=false -Dtests=false \
+		-Dgtk_doc=false -Dgettext=true
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+	install -Dm644 "$RECIPE/files/polkit-1" "$DESTDIR/etc/pam.d/polkit-1"
+	chmod 755 "$DESTDIR/usr/share/polkit-1/rules.d" "$DESTDIR/etc/polkit-1/rules.d"
+	chmod 4755 "$DESTDIR/usr/bin/pkexec" "$DESTDIR/usr/lib/polkit-1/polkit-agent-helper-1"
+}

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Called by Steam's "Switch to Desktop": end Game Mode and return to the
+# login screen, where "ribbon-session" is the desktop.
+if command -v steam >/dev/null 2>&1; then steam -shutdown >/dev/null 2>&1
+else flatpak run com.valvesoftware.Steam -shutdown >/dev/null 2>&1; fi
+sleep 2
+pkill -x gamescope

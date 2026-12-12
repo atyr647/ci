@@ -1,0 +1,22 @@
+# vali: Varlink services and clients in C, and its code generator; kanshictl talks to kanshi through it. Checksum:
+# Void's.
+name=vali
+kit=org.freedesktop.vali
+version=0.1.1
+revision=1
+summary="Varlink for C"
+license="MIT"
+source="https://gitlab.freedesktop.org/emersion/vali/-/archive/v0.1.1/vali-v0.1.1.tar.gz"
+sha256="4d3e91ad7c12f51e5aeea6a290142cec99131ecfe6751cd35ef36f956ee946dd"
+srcdir="vali-v0.1.1"
+needs="org.gnu.glibc io.github.any1.aml io.github.json-c.json-c"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python io.github.any1.aml io.github.json-c.json-c"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Ddefault_library=shared
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }
