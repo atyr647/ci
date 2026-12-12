@@ -1,0 +1,26 @@
+== alttab-native
+  note while the helper holds the keyboard this labwc hands the bound Tab to the helper, not to the bind (one step either way)
+  note a layer-shell TOP bar is drawn above the Tk switcher (override-redirect X windows sit under the top layer): 0 255 0
+== alttab-profile
+  cold: open=28 helper-up=28 prepared=42 ev-hello=42 ev-ready=42 ev-shot=42 shot-read=43 shot-loaded=46 blurred=57 ev-caps=62 reveal=113 mapped=116 drawn=117 flushed=120 
+  cold: open=27 helper-up=28 prepared=30 ev-hello=30 ev-ready=30 ev-caps=30 ev-shot=40 shot-read=40 shot-loaded=42 blurred=53 reveal=100 mapped=104 drawn=104 flushed=108 
+  cold: open=27 helper-up=27 prepared=29 ev-hello=29 ev-ready=29 ev-caps=29 ev-shot=40 shot-read=40 shot-loaded=43 blurred=53 reveal=99 mapped=103 drawn=103 flushed=107 
+  cold: open=27 helper-up=27 prepared=29 ev-hello=29 ev-ready=29 ev-caps=29 ev-shot=40 shot-read=40 shot-loaded=43 blurred=53 reveal=99 mapped=103 drawn=103 flushed=107 
+  cold: open=27 helper-up=27 prepared=29 ev-hello=29 ev-ready=29 ev-caps=29 ev-shot=40 shot-read=40 shot-loaded=43 blurred=53 reveal=99 mapped=103 drawn=103 flushed=107 
+  warm: open=27 helper-up=27 prepared=28 ev-ready=28 ev-shot=38 shot-read=38 shot-loaded=42 blurred=52 ev-cap=56 cap-4=57 ev-cap=58 cap-3=58 ev-cap=59 cap-2=59 reveal=98 mapped=102 drawn=102 flushed=106 ev-cap=233 cap-4=234 ev-cap=234 cap-3=235 ev-cap=236 cap-2=236 ev-cap=433 cap-4=434 ev-cap=435 cap-3=435 ev-cap=436 cap-2=437 ev-cap=633 cap-4=634 ev-cap=635 cap-3=636 ev-cap=636 cap-2=637 ev-cap=833 cap-4=834 ev-cap=835 cap-3=836 ev-cap=836 cap-2=837 ev-cap=1034 cap-4=1035 ev-cap=1036 cap-3=1036 ev-cap=1037 cap-2=1037 
+  warm: open=27 helper-up=27 prepared=29 ev-ready=29 ev-shot=37 shot-read=38 shot-loaded=41 blurred=51 ev-cap=56 cap-4=56 ev-cap=57 cap-3=57 ev-cap=58 cap-2=59 reveal=99 mapped=104 drawn=104 flushed=107 ev-cap=234 cap-4=234 ev-cap=235 cap-3=236 ev-cap=236 cap-2=237 ev-cap=434 cap-4=435 ev-cap=435 cap-3=436 ev-cap=437 cap-2=437 ev-cap=634 cap-4=635 ev-cap=636 cap-3=636 ev-cap=637 cap-2=638 ev-cap=834 cap-4=835 ev-cap=836 cap-3=837 ev-cap=837 cap-2=838 ev-cap=1035 cap-4=1035 ev-cap=1036 cap-3=1037 ev-cap=1037 cap-2=1038 
+  warm: open=27 helper-up=27 prepared=29 ev-ready=29 ev-shot=37 shot-read=38 shot-loaded=41 blurred=51 ev-cap=56 cap-4=56 ev-cap=57 cap-3=57 ev-cap=58 cap-2=59 reveal=99 mapped=103 drawn=103 flushed=107 ev-cap=233 cap-4=234 ev-cap=235 cap-3=236 ev-cap=237 cap-2=237 ev-cap=434 cap-4=435 ev-cap=436 cap-3=436 ev-cap=437 cap-2=437 ev-cap=634 cap-4=635 ev-cap=636 cap-3=636 ev-cap=637 cap-2=637 ev-cap=834 cap-4=835 ev-cap=836 cap-3=837 ev-cap=837 cap-2=838 ev-cap=1034 cap-4=1035 ev-cap=1036 cap-3=1037 ev-cap=1038 cap-2=1038 
+  warm: open=27 helper-up=27 prepared=29 ev-ready=29 ev-shot=37 shot-read=37 shot-loaded=40 blurred=51 ev-cap=55 cap-4=56 ev-cap=57 cap-3=57 ev-cap=58 cap-2=58 reveal=99 mapped=103 drawn=103 flushed=106 ev-cap=233 cap-4=234 ev-cap=235 cap-3=235 ev-cap=236 cap-2=236 ev-cap=434 cap-4=434 ev-cap=435 cap-3=436 ev-cap=436 cap-2=437 ev-cap=634 cap-4=635 ev-cap=635 cap-3=636 ev-cap=637 cap-2=637 ev-cap=834 cap-4=835 ev-cap=836 cap-3=836 ev-cap=837 cap-2=837 ev-cap=1034 cap-4=1035 ev-cap=1036 cap-3=1036 ev-cap=1037 cap-2=1038 
+  warm: open=27 helper-up=27 prepared=28 ev-ready=28 ev-shot=38 shot-read=38 shot-loaded=40 blurred=51 ev-cap=55 cap-4=55 ev-cap=56 cap-3=56 ev-cap=57 cap-2=58 reveal=99 mapped=103 drawn=103 flushed=106 ev-cap=233 cap-4=233 ev-cap=234 cap-3=235 ev-cap=235 cap-2=236 ev-cap=433 cap-4=434 ev-cap=435 cap-3=435 ev-cap=436 cap-2=436 ev-cap=633 cap-4=634 ev-cap=635 cap-3=635 ev-cap=636 cap-2=637 ev-cap=833 cap-4=834 ev-cap=835 cap-3=836 ev-cap=836 cap-2=837 ev-cap=1034 cap-4=1034 ev-cap=1035 cap-3=1036 ev-cap=1036 cap-2=1037 
+== settings-input-live
+== term
+  note key to keybind running ribbon-shell-ctl probe: mean 4.7 ms, min 3.3 ms (includes starting sh + timeout + the shell reading the FIFO)
+  note shell side of that switch: activate + minimize + raise written in 3.20 ms
+  note move: rc.xml rewrite + SIGHUP + key written 1.9 ms (mean of 5)
+  note every place incl. those without a rewrite: 1.08 ms (mean of 9)
+== hud-surface
+  note Game HUD surface against labwc 0.20.3 in /home/runner/work/ci/ci/out/root
+  note S10 is not run against a root (it needs the repo tree and xvfb on the host)
+== randr-keys
+  note wlr-randr wlr-randr: unrecognized option '--version'; labwc 0.20.3 (+xwayland +nls +rsvg +libsfdo) wlroots-0.20.2
+  note keys wlr-randr has that the fixture does not: [].description
