@@ -1,0 +1,28 @@
+# iio-sensor-proxy: a convertible's orientation and the ambient light (screen rotation and auto-brightness), over the
+# system bus. Checksum: Void's.
+name=iio-sensor-proxy
+kit=org.freedesktop.iio-sensor-proxy
+version=3.9
+revision=1
+summary="Accelerometer, light and proximity sensors"
+license="GPL-3.0-or-later"
+source="https://gitlab.freedesktop.org/hadess/iio-sensor-proxy/-/archive/3.9/iio-sensor-proxy-3.9.tar.gz"
+sha256="af5edd307dcfa52dc3a242d13b7cc756e90a71640caf332efbad960e21649ae4"
+srcdir="iio-sensor-proxy-3.9"
+needs="org.gnu.glibc org.gnome.glib org.gnome.libgudev org.freedesktop.polkit"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib org.sourceware.libffi org.pcre.pcre2 net.zlib.zlib org.kernel.util-linux org.gnome.libgudev org.freedesktop.polkit io.github.eudev-project.eudev"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dsystemdsystemunitdir=/usr/lib/systemd/system -Dudevrulesdir=/usr/lib/udev/rules.d -Dtests=false \
+		-Dgtk-tests=false -Dgtk_doc=false \
+		-Dssc-support=disabled -Dgeoclue-user=geoclue
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+	# a systemd unit, which it installs whatever it is told; Ribbon's service is dinit's
+	rm -rf "$DESTDIR/usr/lib/systemd"
+}

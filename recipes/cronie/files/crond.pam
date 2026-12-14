@@ -1,0 +1,6 @@
+#%PAM-1.0
+# crond runs an account's jobs as that account through the system's stack: its account checks, its credentials (only
+# the auth stack's setcred step runs; nothing asks for a password) and its session
+auth      include   system-auth
+account   include   system-auth
+session   include   system-auth

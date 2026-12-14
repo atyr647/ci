@@ -1,0 +1,35 @@
+name: ribbon-sources
+# Ribbon OS: the sources build/ci/sources.list names, downloaded on a runner (they cannot be from a session), each
+# checked against its checksum, and committed (one commit, replaced each time) to the branch ribbon-distfiles, from
+# which build/ci/fetch-sources.sh take puts them into a session's out/distfiles. Exported with ribbon-image.yml
+# (build/ci/export.sh) and run on the same push, or by hand.
+on:
+  push:
+    branches: [ ribbon-image ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ribbon-sources
+  cancel-in-progress: true
+
+jobs:
+  sources:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and check
+        run: sh build/ci/fetch-sources.sh download "$RUNNER_TEMP/distfiles"
+      - name: Commit to ribbon-distfiles
+        run: |
+          cd "$RUNNER_TEMP/distfiles"
+          git init -q -b ribbon-distfiles
+          git config user.name "ribbon-ci"
+          git config user.email "ribbon-ci@users.noreply.github.com"
+          cp "$GITHUB_WORKSPACE/build/ci/sources.list" .
+          git add -A
+          git commit -q -m "Ribbon sources for $(git -C "$GITHUB_WORKSPACE" log -1 --format=%s | cut -c1-60)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ribbon-distfiles:ribbon-distfiles

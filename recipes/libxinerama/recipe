@@ -1,0 +1,21 @@
+# libxinerama: Xinerama extension client library (monitor layout for X clients such as GTK's X11 backend).
+name=libxinerama
+kit=org.x.libxinerama
+version=1.1.6
+revision=1
+summary="Xinerama extension library"
+license="MIT"
+source="https://www.x.org/releases/individual/lib/libXinerama-1.1.6.tar.xz"
+sha256="d00fc1599c303dc5cbc122b8068bdc7405d6fcb19060f4597fc51bd3a8be51d7"
+srcdir="libXinerama-1.1.6"
+needs="org.gnu.glibc org.x.libx11 org.x.libxext"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.x.xorgproto org.x.libx11 org.x.libxext"
+
+build() {
+	./configure --prefix=/usr --disable-static --disable-docs --without-xmlto --without-fop
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

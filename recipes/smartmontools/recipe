@@ -1,0 +1,23 @@
+# smartmontools: smartctl and smartd (Disks' health, ribbon-doctor). The drive database as released; no updater
+# (it fetches with curl and checks with gpg). Checksum: Void's.
+name=smartmontools
+kit=org.smartmontools.smartmontools
+version=7.5
+revision=1
+summary="Disk health (SMART)"
+license="GPL-2.0-or-later"
+source="https://downloads.sourceforge.net/smartmontools/smartmontools-7.5.tar.gz"
+sha256="690b83ca331378da9ea0d9d61008c4b22dde391387b9bbad7f29387f2595f76e"
+srcdir="smartmontools-7.5"
+needs="org.gnu.glibc org.gnu.gcc io.github.stevegrubb.libcap-ng"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf io.github.stevegrubb.libcap-ng org.kernel.linux-headers"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--with-libcap-ng=yes --with-systemdsystemunitdir=no --without-update-smart-drivedb --with-initscriptdir=no
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

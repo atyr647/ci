@@ -1,0 +1,21 @@
+# hicolor-icon-theme: the fallback icon theme's folders and index, which every icon theme inherits. Checksum Void's.
+name=hicolor-icon-theme
+kit=org.freedesktop.hicolor-icon-theme
+version=0.18
+revision=1
+summary="The fallback icon theme"
+license="GPL-2.0-only"
+source="https://icon-theme.freedesktop.org/releases/hicolor-icon-theme-0.18.tar.xz"
+sha256="db0e50a80aa3bf64bb45cbca5cf9f75efd9348cf2ac690b907435238c3cf81d7"
+srcdir="hicolor-icon-theme-0.18"
+needs=""
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python"
+
+build() {
+	meson setup build --prefix=/usr --buildtype=plain --wrap-mode=nodownload
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+}

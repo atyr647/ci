@@ -1,0 +1,26 @@
+# nftables: nft, the firewall (Ribbon's nftables service loads the rules Settings → Firewall writes), with JSON. Without
+# its interactive shell (no readline kit), the Python module and the manual pages (made with a2x). Checksum: Void's.
+name=nftables
+kit=org.netfilter.nftables
+version=1.1.5
+revision=1
+summary="The nft firewall tool"
+license="GPL-2.0-only"
+source="https://www.netfilter.org/projects/nftables/files/nftables-1.1.5.tar.xz"
+sha256="1daf10f322e14fd90a017538aaf2c034d7cc1eb1cc418ded47445d714ea168d4"
+srcdir="nftables-1.1.5"
+needs="org.gnu.glibc org.netfilter.libmnl org.netfilter.libnftnl org.gmplib.gmp io.github.akheron.jansson"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.netfilter.libmnl org.netfilter.libnftnl org.gmplib.gmp io.github.akheron.jansson org.kernel.linux-headers io.github.westes.flex org.gnu.bison org.gnu.m4"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--with-json --without-cli --disable-man-doc --disable-python
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+	# the firewall is Ribbon's (ribbon-firewall writes its rules); the example rule sets stay as examples
+	rm -f "$DESTDIR/etc/nftables.conf"
+	:
+}

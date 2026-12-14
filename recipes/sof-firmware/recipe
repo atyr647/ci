@@ -1,0 +1,20 @@
+# sof-firmware: the firmware and topologies of Intel laptops' audio DSPs (most Intel laptops since 2019 have no sound
+# without it). Checksum: Void's.
+name=sof-firmware
+kit=org.sofproject.sof-firmware
+version=2025.12.2
+revision=1
+summary="Sound Open Firmware for Intel audio DSPs"
+license="BSD-3-Clause"
+source="https://github.com/thesofproject/sof-bin/releases/download/v2025.12.2/sof-bin-2025.12.2.tar.gz"
+sha256="533f63e3a6d94c09ce05a782657b675fa683ff20787c0979226cf563ec79f517"
+srcdir="sof-bin-2025.12.2"
+build_needs="org.gnu.coreutils org.gnu.bash org.gnu.findutils"
+
+stage() {
+	install -d "$DESTDIR/usr/lib/firmware/intel"
+	for d in sof sof-ace-tplg sof-ipc4 sof-ipc4-lib sof-ipc4-tplg sof-tplg; do
+		[ -e "$d" ] && cp -R "$d" "$DESTDIR/usr/lib/firmware/intel/"
+	done
+	install -Dm644 LICENCE* -t "$DESTDIR/usr/share/licenses/sof-firmware/" 2>/dev/null || :
+}

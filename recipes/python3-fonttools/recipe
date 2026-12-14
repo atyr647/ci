@@ -1,0 +1,20 @@
+# python3-fonttools: fontTools, which ribbon-desktop's build cuts the greeter's Space Grotesk SemiBold and the
+# wallpaper's glyphs with. Pure Python (no compiled speed-ups); its modules only. PyPI's file; checksum: PyPI's sha256.
+name=python3-fonttools
+kit=com.github.fonttools.fonttools
+version=4.59.0
+revision=1
+summary="Library to manipulate font files from Python"
+license="MIT"
+source="https://files.pythonhosted.org/packages/source/f/fonttools/fonttools-4.59.0.tar.gz"
+sha256="be392ec3529e2f57faa28709d60723a763904f71a2b63aabe14fee6648fe3b14"
+srcdir="fonttools-4.59.0"
+needs="org.python.python"
+build_needs="org.gnu.bash org.gnu.coreutils org.gnu.findutils org.python.python"
+
+stage() {
+	site=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
+	mkdir -p "$DESTDIR$site"
+	cp -R Lib/fontTools "$DESTDIR$site/"
+	find "$DESTDIR$site" -name __pycache__ -prune -exec rm -rf {} +
+}

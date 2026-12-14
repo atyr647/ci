@@ -1,0 +1,6 @@
+# cronie (crontab jobs). Ribbon's own description (one of yours in /etc/dinit.d wins). Enabled by the installer.
+type = process
+command = /sbin/crond -n
+smooth-recovery = true
+logfile = /var/log/dinit/cronie.log
+depends-on: system

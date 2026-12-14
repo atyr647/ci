@@ -1,0 +1,24 @@
+# gpgme: the library programs use GnuPG through (libostree and Flatpak verify signatures with it). The C library
+# alone: no C++, Qt or Python bindings. Checksum Void's.
+name=gpgme
+kit=org.gnupg.gpgme
+version=2.3.1
+revision=1
+summary="GnuPG made easy"
+license="LGPL-2.1-or-later"
+source="https://www.gnupg.org/ftp/gcrypt/gpgme/gpgme-2.3.1.tar.bz2"
+sha256="2bf94e0e677e5a8fc31f79dd323f91c5416b36fb851058bc1e8bce39f2642434"
+srcdir="gpgme-2.3.1"
+needs="org.gnu.glibc org.gnupg.libgpg-error org.gnupg.libassuan org.gnupg.gnupg"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.sourceware.bzip2 org.gnupg.libgpg-error org.gnupg.libassuan org.gnupg.gnupg"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib --libexecdir=/usr/lib \
+		--disable-static --enable-fd-passing --enable-languages=cl --disable-gpgsm-test --disable-gpgconf-test --disable-g13-test \
+		--disable-gpg-test
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

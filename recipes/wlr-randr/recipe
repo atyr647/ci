@@ -1,0 +1,21 @@
+# wlr-randr: lists outputs and sets their mode, scale, position and transform (Settings Display). Checksum: Arch's
+# (Void's template names a different file).
+name=wlr-randr
+kit=org.freedesktop.wlr-randr
+version=0.5.0
+revision=1
+summary="Lists and sets Wayland outputs"
+license="MIT"
+source="https://gitlab.freedesktop.org/emersion/wlr-randr/-/archive/v0.5.0/wlr-randr-v0.5.0.tar.gz"
+sha256="c566d94fddb84f801c733f1415a4ad5b75870305346363074cbdf468d4ac263a"
+srcdir="wlr-randr-v0.5.0"
+needs="org.gnu.glibc org.freedesktop.wayland"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.freedesktop.wayland"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

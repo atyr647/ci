@@ -1,0 +1,29 @@
+.\" From void-runit 20250212 (https://github.com/void-linux/void-runit), released under CC0-1.0.
+.\" Ribbon: the example is a dinit service (void-runit's was a runit service script).
+.Dd September 27, 2012
+.Dt PAUSE 1
+.Os Linux
+.Sh NAME
+.Nm pause
+.Nd don't exit, efficiently
+.Sh SYNOPSIS
+.Nm pause
+.Sh DESCRIPTION
+.Nm pause
+waits to be terminated by a signal.
+It can be used when service supervision is used but there is no
+long-running program to supervise.
+.Nm pause
+uses minimal system resources.
+.Sh EXAMPLES
+A dinit service that only holds a state while it is started:
+.Bd -literal -offset indent
+type = process
+command = /usr/bin/pause
+.Ed
+.Sh SEE ALSO
+.Xr sleep 1 ,
+.Xr pause 2
+.Sh AUTHOR
+.An Leah Neukirchen ,
+.Mt leah@vuxu.org .

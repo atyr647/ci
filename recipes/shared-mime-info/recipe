@@ -1,0 +1,22 @@
+# shared-mime-info: freedesktop.org.xml and update-mime-database, which builds the MIME cache at install (with Ribbon's
+# ribbon-kit.xml). The cache itself is made on the system, not shipped. Without translations. Checksum: Void's.
+name=shared-mime-info
+kit=org.freedesktop.shared-mime-info
+version=2.4
+revision=1
+summary="The shared MIME database"
+license="GPL-2.0-or-later"
+source="https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.4/shared-mime-info-2.4.tar.gz"
+sha256="531291d0387eb94e16e775d7e73788d06d2b2fdd8cd2ac6b6b15287593b6a2de"
+srcdir="shared-mime-info-2.4"
+needs="org.gnu.glibc org.gnu.gcc org.gnome.glib org.gnome.libxml2"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib org.gnome.libxml2 org.gnu.gettext"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dupdate-mimedb=false -Dbuild-translations=false -Dbuild-tests=false
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

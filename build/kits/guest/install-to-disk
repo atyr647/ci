@@ -1,0 +1,90 @@
+#!/bin/sh
+# install-to-disk - the live half of `build/kits/kit-image.sh install`: in Ribbon's desktop made from kits, started by
+# dinit, it installs Ribbon onto the empty second disk with the real installer, as a person would with the defaults
+# (btrfs, Limine, zram) and automatic login; with /etc/kit-image/install-passphrase (KIT_IMAGE_INSTALL_PASSPHRASE) the
+# root is encrypted with that passphrase. The live system's root is a disk of its own, with the live marker: the
+# installer finds its files there itself, as from the USB image. Then it makes the installed system run the probe
+# (ci-probe, as its user) at its first boot, takes this service out of it, and powers off. Every line for the host
+# starts "RIBBON-CI " on the serial console.
+OUT=/dev/ttyS0
+[ -w "$OUT" ] || OUT=/dev/console
+say() { echo "RIBBON-CI $*" > "$OUT"; }
+finish() { say "install-done"; sync; poweroff; exit "$1"; }
+DISK=/dev/vdb
+say "info install: started; kernel $(uname -r)"
+t=0; while [ ! -b "$DISK" ] && [ $t -lt 60 ]; do sleep 1; t=$((t + 1)); done
+[ -b "$DISK" ] || { say "FAIL install: no disk $DISK"; finish 1; }
+if [ -d /sys/firmware/efi ]; then say "ok   install: booted by UEFI"; else say "FAIL install: not booted by UEFI (no /sys/firmware/efi)"; fi
+start=$(date +%s)
+# the account's password (and the disk's passphrase) reach the installer the way the Tcl/Tk installer hands them over
+# (a Tcl dict on stdin)
+PASSFILE=/etc/kit-image/install-passphrase
+DISKPASS=; enc=
+if [ -s "$PASSFILE" ]; then DISKPASS=$(cat "$PASSFILE"); enc=--encrypt; say "info install: the root is encrypted (LUKS2)"; fi
+{ printf 'password %s\n' "ribbon-ci-pass"; [ -z "$DISKPASS" ] || printf 'passphrase {%s}\n' "$DISKPASS"; } |
+	ribbon-install --disk "$DISK" --fs btrfs --bootloader limine --swap zram --gpu none $enc \
+		--user tester --fullname "CI Tester" --hostname ribbon-ci --timezone UTC --autologin --yes --secrets-stdin \
+		> /tmp/ribbon-install.log 2>&1
+st=$?
+# the log's end, without rsync's progress meter (it redraws its line with carriage returns)
+tr '\r' '\n' < /tmp/ribbon-install.log | grep -avE 'to-chk=|^ *[0-9,]+B +[0-9]+%' | tail -n 150 | cut -c1-300 | sed 's/\x1b\[[0-9;]*m//g' |
+	while IFS= read -r l; do say "info install| $l"; done
+[ $st -eq 0 ] || { say "FAIL install: ribbon-install exited $st"; finish 1; }
+say "ok   install: ribbon-install finished in $(( $(date +%s) - start )) s"
+mapper=
+if [ -n "$DISKPASS" ]; then
+	luks=$(blkid -o device -t TYPE=crypto_LUKS "$DISK"* 2>/dev/null | head -n1)
+	if [ -n "$luks" ] && printf '%s' "$DISKPASS" | cryptsetup open --key-file - "$luks" ribbon-ci-root; then
+		mapper=/dev/mapper/ribbon-ci-root
+		say "ok   install: the root is a LUKS volume ($luks) and the passphrase opens it"
+	else
+		say "FAIL install: no LUKS volume on $DISK that the passphrase opens (${luks:-none})"
+	fi
+	dev=$mapper
+else
+	dev=$(blkid -o device -t TYPE=btrfs "$DISK"* 2>/dev/null | head -n1)
+fi
+m=/run/ribbon-ci-target
+mkdir -p "$m"
+if [ -n "$dev" ] && mount -o subvol=@ "$dev" "$m"; then
+	# this service stays in the live system; the probe runs in the installed one, as the account the installer made
+	rm -f "$m/etc/dinit.d/boot.d/ribbon-ci-install" "$m/etc/dinit.d/ribbon-ci-install"
+	cat > "$m/etc/dinit.d/ribbon-ci-installed" <<-'SVC'
+		# CI only (build/kits/kit-image.sh install): the installed system's checks
+		type = process
+		command = /usr/bin/env RIBBON_CI=1 RIBBON_CI_USER=tester RIBBON_CI_INSTALLED=1 /etc/kit-image/ci-probe
+		restart = false
+		depends-on: loginready
+	SVC
+	# an encrypted root: the probe checks it too
+	[ -z "$mapper" ] || sed -i 's|RIBBON_CI_INSTALLED=1|RIBBON_CI_INSTALLED=1 RIBBON_CI_ENCRYPTED=1|' "$m/etc/dinit.d/ribbon-ci-installed"
+	ln -sfn ../ribbon-ci-installed "$m/etc/dinit.d/boot.d/ribbon-ci-installed"
+	[ -x "$m/etc/kit-image/ci-probe" ] || say "FAIL install: the probe was not copied to the installed system"
+	say "info install: $(grep -h '^RIBBON_ROOT_CMDLINE=' "$m/etc/default/ribbon-limine" 2>/dev/null || echo 'no RIBBON_ROOT_CMDLINE')"
+	sync; umount "$m"
+	say "ok   install: the probe is in the installed system ($dev)"
+else
+	say "FAIL install: cannot mount the installed root (btrfs: ${dev:-none})"
+fi
+[ -z "$mapper" ] || cryptsetup close ribbon-ci-root || :
+if [ -n "$DISKPASS" ]; then
+	# the boot's passphrase prompt on the serial console too, where the host answers it (kit-image.sh install): the
+	# kernel's last console= is /dev/console. The ESP's menu only; the next boot-menu update writes it as it was.
+	esp=$(blkid -o device -t TYPE=vfat "$DISK"* 2>/dev/null | head -n1)
+	e=/run/ribbon-ci-esp; mkdir -p "$e"
+	if [ -n "$esp" ] && mount "$esp" "$e"; then
+		conf=$(find "$e" -name limine.conf 2>/dev/null | head -n1)
+		if [ -n "$conf" ] && grep -q 'cmdline:' "$conf"; then
+			grep 'cmdline:' "$conf" | grep -q 'rd.luks.uuid=' && say "ok   install: the boot menu unlocks the root (rd.luks.uuid)" ||
+				{ say "FAIL install: the boot menu's command line has no rd.luks.uuid";
+				  grep 'cmdline:' "$conf" | head -n2 | while read -r l; do say "info install: ${conf#"$e"}: $l"; done; }
+			sed -i 's|^\([[:space:]]*cmdline:.*\)$|\1 console=tty0 console=ttyS0,115200|' "$conf"
+		else
+			say "FAIL install: no boot menu (limine.conf with a cmdline) on the ESP ($esp)"
+		fi
+		sync; umount "$e"
+	else
+		say "FAIL install: cannot mount the ESP (${esp:-none})"
+	fi
+fi
+finish 0

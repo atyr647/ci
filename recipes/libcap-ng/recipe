@@ -1,0 +1,24 @@
+# libcap-ng: dropping and keeping capabilities, the simple way (pscap, netcap, filecap). The tag's archive has no
+# configure: autoreconf makes it. Without its Python bindings. Its source came through the CI repository's ribbon-sources workflow (build/ci/sources.list; decision 175).
+name=libcap-ng
+kit=io.github.stevegrubb.libcap-ng
+version=0.9.3
+revision=1
+summary="Capabilities made simple"
+license="LGPL-2.1-or-later"
+source="https://github.com/stevegrubb/libcap-ng/archive/refs/tags/v0.9.3.tar.gz"
+distfile="libcap-ng-0.9.3.tar.gz"
+sha256="fe11ebbb55904763b3532f19069f13ec319042634620180a03bd4653d301563e"
+srcdir="libcap-ng-0.9.3"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.gnu.autoconf org.gnu.automake org.gnu.libtool org.gnu.m4 org.perl.perl org.kernel.linux-headers"
+
+build() {
+	# the tag has no NEWS, which automake (gnu strictness) wants
+	touch NEWS
+	autoreconf -fi
+	./configure --prefix=/usr --bindir=/usr/bin --sbindir=/usr/bin --libdir=/usr/lib --sysconfdir=/etc --disable-static --without-python3
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

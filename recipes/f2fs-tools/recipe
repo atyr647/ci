@@ -1,0 +1,21 @@
+# f2fs-tools: mkfs.f2fs and fsck.f2fs (flash drives and SD cards in Disks). The source is a git snapshot: configure is
+# made here. Checksum: Void's.
+name=f2fs-tools
+kit=org.kernel.f2fs-tools
+version=1.17.0
+revision=1
+summary="F2FS filesystem tools"
+license="GPL-2.0-only"
+source="https://git.kernel.org/cgit/linux/kernel/git/jaegeuk/f2fs-tools.git/snapshot/f2fs-tools-1.17.0.tar.gz"
+sha256="1dbc89ada373b43cc9130b47ad3f575117583ca74715e952046c88a121a2a469"
+srcdir="f2fs-tools-1.17.0"
+needs="org.gnu.glibc org.kernel.util-linux"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.gnu.autoconf org.gnu.automake org.gnu.libtool org.gnu.m4 org.perl.perl org.kernel.util-linux org.kernel.linux-headers"
+
+build() {
+	autoreconf -fi
+	./configure --prefix=/usr --sbindir=/usr/bin --libdir=/usr/lib --disable-static --without-selinux
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

@@ -1,0 +1,44 @@
+# ribbon-dinit: what the package installs. The boot's own programs come first (boot-tools: from void-runit, CC0-1.0;
+# build.sh compiles the C ones): the random seed, modules-load.d, suspend, the wtmp records and crypttab's volumes.
+file 755 usr/bin @build/seedrng
+file 755 usr/bin @build/pause
+file 755 usr/bin @files/boot-tools/modules-load
+file 755 usr/bin @files/boot-tools/zzz
+link usr/bin/ZZZ zzz
+file 755 usr/lib/ribbon @build/wtmp
+file 644 usr/lib/ribbon @files/boot-tools/crypt.awk
+man @files/boot-tools/modules-load.8
+man @files/boot-tools/zzz.8
+man @files/boot-tools/pause.1
+# yours: run at the end of the early boot and at shutdown when executable (a kit copies them only where there are none)
+file 755 etc @files/rc.local
+file 755 etc @files/rc.shutdown
+# hostname and locale.conf are written by build.sh
+conf @build/hostname
+conf @build/locale.conf
+file 755 usr/lib/ribbon @files/init
+file 755 usr/lib/ribbon @files/boot.sh
+file 755 usr/lib/ribbon @files/udev-trigger
+file 755 usr/lib/ribbon @files/power
+file 755 usr/lib/ribbon @files/firewall-load
+file 755 usr/lib/ribbon @files/libexec
+file 755 usr/lib/dinit @files/shutdown-hook
+dir usr/lib/dinit.d
+file 644 usr/lib/dinit.d @files/services/*
+dir usr/lib/dinit.d/user/boot.d
+file 644 usr/lib/dinit.d/user @files/user-services/*
+link usr/lib/dinit.d/user/boot.d/dbus ../dbus
+link usr/lib/dinit.d/user/boot.d/pipewire ../pipewire
+link usr/lib/dinit.d/user/boot.d/wireplumber ../wireplumber
+link usr/lib/dinit.d/user/boot.d/pipewire-pulse ../pipewire-pulse
+# PID 1 and the power commands: installing this package into / replaces the running system's init
+link usr/bin/init ../lib/ribbon/init
+link usr/bin/halt ../lib/ribbon/power
+link usr/bin/poweroff ../lib/ribbon/power
+link usr/bin/reboot ../lib/ribbon/power
+link usr/bin/shutdown ../lib/ribbon/power
+license @repo/LICENSE
+state /etc/dinit.d/boot.d 0755 root root
+state /etc/zzz.d/suspend 0755 root root
+state /etc/zzz.d/resume 0755 root root
+state /var/log/dinit 0755 root root

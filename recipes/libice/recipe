@@ -1,0 +1,21 @@
+# libice: the Inter-Client Exchange library, under X session management (Firefox reads its headers).
+name=libice
+kit=org.x.libice
+version=1.1.2
+revision=1
+summary="Inter-Client Exchange library"
+license="MIT"
+source="https://www.x.org/releases/individual/lib/libICE-1.1.2.tar.xz"
+sha256="974e4ed414225eb3c716985df9709f4da8d22a67a2890066bc6dfc89ad298625"
+srcdir="libICE-1.1.2"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.x.xorgproto  org.x.xtrans"
+
+build() {
+	./configure --prefix=/usr --disable-static --disable-docs --without-xmlto --without-fop
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

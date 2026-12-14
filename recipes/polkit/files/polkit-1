@@ -1,0 +1,6 @@
+#%PAM-1.0
+# polkit asks for a password (pkexec, an administrator's or the user's own) through the system's stack
+auth      include   system-auth
+account   include   system-auth
+password  include   system-auth
+session   include   system-auth

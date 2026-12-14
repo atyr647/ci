@@ -1,0 +1,17 @@
+# gnu-efi: the headers, start-up code and link script a UEFI program is built with (fwupd-efi). Build-time only:
+# nothing of it runs on the system. Checksum: Void's.
+name=gnu-efi
+kit=net.sourceforge.gnu-efi
+version=3.0.18
+revision=1
+summary="Library for building UEFI applications with the GNU toolchain"
+license="BSD-2-Clause"
+source="https://downloads.sourceforge.net/gnu-efi/gnu-efi-3.0.18.tar.bz2"
+sha256="7f212c96ee66547eeefb531267b641e5473d7d8529f0bd8ccdefd33cf7413f5c"
+srcdir="gnu-efi-3.0.18"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.sourceware.bzip2 org.gnu.binutils"
+
+build() { make PREFIX=/usr LIBDIR=/usr/lib HOSTARCH=x86_64 ARCH=x86_64; }
+
+stage() { make PREFIX=/usr LIBDIR=/usr/lib HOSTARCH=x86_64 ARCH=x86_64 INSTALLROOT="$DESTDIR" install; }

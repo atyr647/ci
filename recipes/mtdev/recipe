@@ -1,0 +1,20 @@
+# mtdev: turns the kernel's older multitouch events into slots (libinput reads touchpads through it). Its source came through the CI repository's ribbon-sources workflow (build/ci/sources.list; decision 175).
+name=mtdev
+kit=org.bitmath.mtdev
+version=1.1.7
+revision=1
+summary="Multitouch protocol translation"
+license="MIT"
+source="http://bitmath.org/code/mtdev/mtdev-1.1.7.tar.bz2"
+sha256="a107adad2101fecac54ac7f9f0e0a0dd155d954193da55c2340c97f2ff1d814e"
+srcdir="mtdev-1.1.7"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.sourceware.bzip2"
+
+build() {
+	
+	./configure --prefix=/usr --bindir=/usr/bin --sbindir=/usr/bin --libdir=/usr/lib --sysconfdir=/etc --disable-static 
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

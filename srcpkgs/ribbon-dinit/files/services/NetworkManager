@@ -1,0 +1,8 @@
+# NetworkManager (wired, Wi-Fi, VPN; the shell's network menu and Settings → Network speak to it on the system bus).
+# Ribbon's own description (one of yours in /etc/dinit.d wins). Enabled by the installer (boot.d).
+type = process
+command = /sbin/NetworkManager -n
+smooth-recovery = true
+logfile = /var/log/dinit/NetworkManager.log
+depends-on: system
+depends-on: dbus

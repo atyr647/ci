@@ -1,0 +1,22 @@
+# Papirus: the app and place icons the dock, the launcher and Files show; Ribbon's generated folder theme inherits it.
+# Papirus and Papirus-Dark (no Light or ePapirus: STACK.md item 8), at every size. Papirus-Dark is the theme every
+# palette, labwc and ribbon-theme's folder theme name; it is 3.4 MB of recoloured symbolic icons and links into
+# ../Papirus. The tag archive comes through the CI repository (decision 175); checksum Void's.
+name=papirus-icon-theme
+kit=io.github.papirus-development-team.papirus-icon-theme
+version=20260801
+revision=2
+summary="Papirus icon theme"
+license="GPL-3.0-only"
+source="https://github.com/PapirusDevelopmentTeam/papirus-icon-theme/archive/20260801.tar.gz"
+sha256="646f622e9e7e9e65eef9d0ab58999d4920ddb33d98e6a75232627cfe3bd508f9"
+distfile="papirus-icon-theme-20260801.tar.gz"
+srcdir="papirus-icon-theme-20260801"
+needs="org.freedesktop.hicolor-icon-theme"
+build_needs="org.gnu.coreutils org.gnu.bash org.gnu.findutils"
+
+stage() {
+	mkdir -p "$DESTDIR/usr/share/icons"
+	cp -a Papirus Papirus-Dark "$DESTDIR/usr/share/icons/"
+	install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/papirus-icon-theme/LICENSE"
+}

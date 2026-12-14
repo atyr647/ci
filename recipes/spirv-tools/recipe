@@ -1,0 +1,25 @@
+# spirv-tools: SPIR-V's assembler, validator and optimiser, as one shared library and its tools; Mesa (CLC) and
+# glslang use it. Without its tests. Its source came through the CI repository's ribbon-sources workflow (decision
+# 175); checksum: Void's.
+name=spirv-tools
+kit=org.khronos.spirv-tools
+version=2026.4
+revision=1
+summary="SPIR-V tools"
+license="Apache-2.0"
+source="https://github.com/KhronosGroup/SPIRV-Tools/archive/refs/tags/v2026.4.tar.gz"
+distfile="SPIRV-Tools-2026.4.tar.gz"
+sha256="92df4c377603f086c3d2a1eb2bd9b8f883a73ca890fb939d78a0cecdcc01686c"
+srcdir="SPIRV-Tools-2026.4"
+needs="org.gnu.glibc org.gnu.gcc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.cmake.cmake io.github.michaelforney.samurai org.python.python org.khronos.spirv-headers"
+
+build() {
+	cmake -S . -B build -G Ninja -DCMAKE_MAKE_PROGRAM=samu -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib -DSPIRV-Headers_SOURCE_DIR=/usr -DSPIRV_TOOLS_BUILD_STATIC=OFF \
+		-DBUILD_SHARED_LIBS=ON \
+		-DSPIRV_SKIP_TESTS=ON -DSPIRV_WERROR=OFF
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" cmake --install build; }

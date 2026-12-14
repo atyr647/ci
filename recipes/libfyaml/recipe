@@ -1,0 +1,23 @@
+# libfyaml: a YAML 1.2 parser (AppStream reads metadata in YAML with it). The release tarball (configure made);
+# checksum: its sha512 is Fedora's.
+name=libfyaml
+kit=io.github.pantoniou.libfyaml
+version=0.9.6
+revision=1
+summary="A YAML 1.2 parser and emitter"
+license="MIT"
+source="https://github.com/pantoniou/libfyaml/releases/download/v0.9.6/libfyaml-0.9.6.tar.gz"
+sha256="a59cc3331e2eb903ec36933ad52a45888041cac31e44f553a00511131242c483"
+srcdir="libfyaml-0.9.6"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.gnu.m4"
+
+build() {
+	./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-network
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+	install -Dm644 LICENSE "$DESTDIR/usr/share/licenses/libfyaml/LICENSE"
+}

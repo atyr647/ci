@@ -1,0 +1,21 @@
+# libbytesize: sizes in bytes, parsed and printed (libblockdev's). Library only: no Python bindings, no bscalc.
+# Checksum: Void's.
+name=libbytesize
+kit=io.github.storaged-project.libbytesize
+version=2.12
+revision=1
+summary="Library for operations with sizes in bytes"
+license="LGPL-2.1-or-later"
+source="https://github.com/storaged-project/libbytesize/releases/download/2.12/libbytesize-2.12.tar.gz"
+sha256="8356bac2cafd2f31f39bf1ad373cef8448cab08b817aeaee5c526d54e81c3c5a"
+srcdir="libbytesize-2.12"
+needs="org.gnu.glibc org.mpfr.mpfr org.gmplib.gmp org.pcre.pcre2"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.mpfr.mpfr org.gmplib.gmp org.pcre.pcre2 org.gnu.gettext org.python.python"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib --libexecdir=/usr/lib \
+		--disable-static --without-python3 --without-gtk-doc --without-tools
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

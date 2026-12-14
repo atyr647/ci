@@ -1,0 +1,23 @@
+# vulkan-headers: the Vulkan API's headers and registry (the loader and Vulkan programs are built with them). Its source
+# came through the CI repository's ribbon-sources workflow (decision 175). Checksum: Void's.
+name=vulkan-headers
+kit=org.khronos.vulkan-headers
+version=1.4.363.0
+revision=1
+summary="The Vulkan API headers"
+license="Apache-2.0 OR MIT"
+source="https://github.com/KhronosGroup/Vulkan-Headers/archive/vulkan-sdk-1.4.363.0.tar.gz"
+distfile="Vulkan-Headers-1.4.363.0.tar.gz"
+sha256="4a078be12bef21cfebc09d878b77a63cff9d68f899254a0b00d0e37ef73e7f7e"
+srcdir="Vulkan-Headers-vulkan-sdk-1.4.363.0"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.cmake.cmake io.github.michaelforney.samurai"
+
+build() {
+	cmake -S . -B build -G Ninja -DCMAKE_MAKE_PROGRAM=samu -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" cmake --install build
+}

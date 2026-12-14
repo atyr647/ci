@@ -1,0 +1,33 @@
+# rtkit: RealtimeKit, which the bus starts when PipeWire asks for real-time priority; it runs as the rtkit account
+# (133, base-files). Checksum: Void's.
+name=rtkit
+kit=org.freedesktop.rtkit
+version=0.14
+revision=1
+summary="Grants real-time priority to audio threads"
+license="GPL-3.0-or-later AND MIT"
+source="https://gitlab.freedesktop.org/pipewire/rtkit/-/archive/v0.14/rtkit-v0.14.tar.gz"
+sha256="55dd379b11f52b81655e2dc676de9d602d050cb0beb18ef01f0f65569f0a5e59"
+srcdir="rtkit-v0.14"
+needs="org.gnu.glibc org.freedesktop.dbus org.kernel.libcap"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.freedesktop.dbus org.kernel.libcap org.freedesktop.polkit org.kernel.linux-headers"
+
+build() {
+	# rtkit's meson turns the D-Bus interface into a C array with `xxd -i`; xxd comes with vim, which is not a
+	# kit, so the same array (12 bytes a line, as xxd writes it from standard input) is made here and meson takes it
+	python3 -c 'import sys
+d = open(sys.argv[1], "rb").read()
+with open(sys.argv[2], "w") as o:
+    for i in range(0, len(d), 12):
+        o.write("  " + ", ".join("0x%02x" % b for b in d[i:i + 12]) + ("," if i + 12 < len(d) else "") + "\n")' \
+		org.freedesktop.RealtimeKit1.xml xml-introspection.h
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dlibsystemd=disabled -Dinstalled_tests=false -Ddbus_systemservicedir=/usr/share/dbus-1/system-services \
+		-Ddbus_rulesdir=/usr/share/dbus-1/system.d -Dpolkit_actiondir=/usr/share/polkit-1/actions
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+}

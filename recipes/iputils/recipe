@@ -1,0 +1,26 @@
+# iputils: ping, tracepath and arping. ping and tracepath need no privilege: they use ICMP datagram sockets, which
+# net.ipv4.ping_group_range opens to every group (ribbon-base's 50-ribbon-ping.conf; decision 174), so nothing is
+# installed setuid or with a capability. arping needs a raw socket: root's. Without libcap (no capabilities to drop),
+# IDN, clockdiff, translations, manual pages and tests (each named off). Its release file has no second checksum (every
+# distribution builds from the tag archive).
+name=iputils
+kit=io.github.iputils.iputils
+version=20250605
+revision=1
+summary="ping, tracepath and arping"
+license="BSD-3-Clause AND GPL-2.0-or-later"
+source="https://github.com/iputils/iputils/releases/download/20250605/iputils-20250605.tar.xz"
+sha256="6f213700dbf96b5cc4499ca70cb15ecd69c09f405b06785bb4a1a10b572b6276"
+srcdir="iputils-20250605"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python"
+
+build() {
+	meson setup build --prefix=/usr --bindir=bin --sbindir=bin --buildtype=plain --wrap-mode=nodownload \
+		-DUSE_CAP=false -DUSE_IDN=false -DUSE_GETTEXT=false -DBUILD_PING=true -DBUILD_TRACEPATH=true \
+		-DBUILD_ARPING=true -DBUILD_CLOCKDIFF=false -DBUILD_MANS=false -DBUILD_HTML_MANS=false \
+		-DNO_SETCAP_OR_SUID=true -DINSTALL_SYSTEMD_UNITS=false -DSKIP_TESTS=true
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

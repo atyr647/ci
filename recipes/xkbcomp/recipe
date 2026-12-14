@@ -1,0 +1,20 @@
+# xkbcomp: compiles XKB keymaps; XWayland runs it for each keymap it is given.
+name=xkbcomp
+kit=org.x.xkbcomp
+version=1.5.0
+revision=1
+summary="The XKB keymap compiler"
+license="MIT"
+source="https://www.x.org/releases/individual/app/xkbcomp-1.5.0.tar.xz"
+sha256="2ac31f26600776db6d9cd79b3fcd272263faebac7eb85fb2f33c7141b8486060"
+srcdir="xkbcomp-1.5.0"
+needs="org.gnu.glibc org.x.libx11 org.x.libxkbfile org.freedesktop.xkeyboard-config"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnu.bison org.x.libxkbfile org.freedesktop.xkeyboard-config org.x.libx11 org.x.libxcb org.x.libxau org.x.xorgproto org.x.xcb-proto org.x.xtrans"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

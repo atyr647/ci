@@ -1,0 +1,22 @@
+# dialog: the text-mode installer's dialog boxes. Without translations. Checksum: Void's.
+name=dialog
+kit=net.invisible-island.dialog
+version=1.3.20260107
+revision=1
+summary="Dialog boxes in the terminal"
+license="LGPL-2.1-only"
+source="https://invisible-mirror.net/archives/dialog/dialog-1.3-20260107.tgz"
+sha256="78b3dd18d95e50f0be8f9b9c1e7cffe28c9bf1cdf20d5b3ef17279c4da35c5b5"
+srcdir="dialog-1.3-20260107"
+needs="org.gnu.glibc org.gnu.ncurses"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.gnu.ncurses"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--with-ncursesw --disable-nls
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

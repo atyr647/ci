@@ -1,0 +1,22 @@
+# hivex: reads Windows registry hives: the installer's hivexget asks a Windows partition whether Fast Startup is on
+# before resizing it. The C library and its tools (hivexget, hivexml, hivexsh); no language bindings (hivexregedit is a
+# Perl script and is not installed). Checksum: Void's.
+name=hivex
+kit=org.libguestfs.hivex
+version=1.3.24
+revision=1
+summary="Windows registry hive reading and writing"
+license="LGPL-2.1-or-later"
+source="https://download.libguestfs.org/download/hivex/hivex-1.3.24.tar.gz"
+sha256="a52fa45cecc9a78adb2d28605d68261e4f1fd4514a778a5473013d2ccc8a193c"
+srcdir="hivex-1.3.24"
+needs="org.gnu.glibc org.gnome.libxml2 org.gnu.readline"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.gnome.libxml2 org.gnu.readline org.gnu.ncurses org.perl.perl"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib --libexecdir=/usr/lib \
+		--disable-static --disable-ocaml --disable-perl --disable-python --disable-ruby
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

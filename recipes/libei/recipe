@@ -1,0 +1,23 @@
+# libei: libei and libeis, the two ends of emulated input: gamescope (libeis) takes the input Steam's on-screen
+# keyboard and Remote Play send through XTest and hands it to its own seat. liboeffis (the portal's client) is not
+# built. Checksum: Void's.
+name=libei
+kit=org.freedesktop.libei
+version=1.6.0
+revision=1
+summary="Emulated input library"
+license="MIT"
+source="https://gitlab.freedesktop.org/libinput/libei/-/archive/1.6.0/libei-1.6.0.tar.gz"
+sha256="81b4b967f0e5938492434a04f7ea2e6c6d96d3e6c44700bc691821f82281e602"
+srcdir="libei-1.6.0"
+needs="org.gnu.glibc org.xkbcommon.libxkbcommon org.freedesktop.libevdev"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.xkbcommon.libxkbcommon org.freedesktop.libevdev com.palletsprojects.jinja2 com.palletsprojects.markupsafe org.attrs.attrs"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dtests=disabled -Dliboeffis=disabled
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

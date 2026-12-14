@@ -1,0 +1,25 @@
+# libva-intel-driver: hardware video decoding on Intel GPUs before Broadwell (and up to Coffee Lake): VA-API's i965
+# driver. Its tag archive comes through the CI repository. Checksum: Void's.
+name=libva-intel-driver
+kit=io.github.intel.vaapi-driver
+version=2.4.1
+revision=1
+summary="Intel VA-API driver for older GPUs (i965)"
+license="MIT"
+source="https://github.com/intel/intel-vaapi-driver/archive/2.4.1.tar.gz"
+sha256="03cd7e16acc94f828b6e7f3087863d8ca06e99ffa3385588005b1984bdd56157"
+distfile="intel-vaapi-driver-2.4.1.tar.gz"
+srcdir="intel-vaapi-driver-2.4.1"
+needs="org.gnu.glibc io.github.intel.libva org.freedesktop.libdrm"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python io.github.intel.libva org.freedesktop.libdrm org.x.libx11 org.x.libxcb org.x.libxau org.x.xorgproto org.freedesktop.wayland org.freedesktop.libglvnd"
+
+build() {
+	# its 2019 code: built as gnu17 (GCC 15 defaults to C23)
+	export CFLAGS="${CFLAGS:-} -std=gnu17"
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dwith_x11=yes -Dwith_wayland=yes
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

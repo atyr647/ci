@@ -1,0 +1,24 @@
+# libsndfile: sound files (WAV, AIFF, FLAC, Ogg Vorbis and Opus...) for paplay and pw-cat. Without MP3 (mpg123, lame).
+# Checksum: Void's.
+name=libsndfile
+kit=com.github.libsndfile.libsndfile
+version=1.2.2
+revision=1
+summary="Reads and writes sound files"
+license="LGPL-2.1-or-later"
+source="https://github.com/libsndfile/libsndfile/releases/download/1.2.2/libsndfile-1.2.2.tar.xz"
+sha256="3799ca9924d3125038880367bf1468e53a1b7e3686a934f098b7e1d286cdb80e"
+srcdir="libsndfile-1.2.2"
+needs="org.gnu.glibc org.xiph.libogg org.xiph.libvorbis org.xiph.flac org.opus-codec.opus"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.xiph.libogg org.xiph.libvorbis org.xiph.flac org.opus-codec.opus org.python.python"
+
+build() {
+	# its ALAC code names enum members false and true, which C23 (GCC 15's default) makes keywords
+	CFLAGS="${CFLAGS:-} -std=gnu17" ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--disable-static --disable-sqlite --disable-alsa --disable-mpeg --disable-full-suite
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

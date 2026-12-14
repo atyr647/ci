@@ -1,0 +1,25 @@
+# gnutls: GnuTLS, TLS for chrony's NTS, NetworkManager's certificates (crypto=gnutls) and GnuPG's dirmngr (keyservers
+# over HTTPS). It trusts ca-certificates' bundle. Its own copy of libunistring (no kit of it); without p11-kit (no
+# PKCS #11 modules: the trust store is the bundle file), IDN, TPM, docs, tests and the C++ wrapper (libgnutlsxx:
+# nothing here uses it). Checksum: Void's.
+name=gnutls
+kit=org.gnutls.gnutls
+version=3.8.14
+revision=1
+summary="A secure communications library implementing TLS"
+license="LGPL-2.1-or-later"
+source="https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.14.tar.xz"
+sha256="7e2d258071f5db9620aa7ff34259331d004f7beafa3eb18560cfaf60acfbf02a"
+srcdir="gnutls-3.8.14"
+needs="org.gnu.glibc se.lysator.nettle org.gmplib.gmp org.gnu.libtasn1 net.zlib.zlib io.github.facebook.zstd org.debian.ca-certificates"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf se.lysator.nettle org.gmplib.gmp org.gnu.libtasn1 net.zlib.zlib io.github.facebook.zstd"
+
+build() {
+	./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --disable-static --disable-rpath --disable-doc --disable-cxx \
+		--disable-tests --disable-valgrind-tests --disable-nls --without-p11-kit --with-included-unistring \
+		--without-idn --without-tpm --without-tpm2 --without-brotli --with-zstd --with-zlib \
+		--with-default-trust-store-file=/etc/ssl/certs/ca-certificates.crt
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

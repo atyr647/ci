@@ -1,0 +1,23 @@
+# libatasmart: a disk's S.M.A.R.T. health (udisks2's drive health, through libblockdev's smart plugin). Checksum:
+# Void's.
+name=libatasmart
+kit=de.0pointer.libatasmart
+version=0.19
+revision=1
+summary="ATA S.M.A.R.T. reading and parsing library"
+license="LGPL-2.1-or-later"
+source="https://0pointer.de/public/libatasmart-0.19.tar.xz"
+sha256="61f0ea345f63d28ab2ff0dc352c22271661b66bf09642db3a4049ac9dbdb0f8d"
+srcdir="libatasmart-0.19"
+needs="org.gnu.glibc io.github.eudev-project.eudev"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf io.github.eudev-project.eudev"
+
+build() {
+	# 2012's code: built as gnu17 (GCC 15 defaults to C23)
+	export CFLAGS="${CFLAGS:-} -std=gnu17"
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib --libexecdir=/usr/lib \
+		--disable-static
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

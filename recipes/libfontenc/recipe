@@ -1,0 +1,19 @@
+# libfontenc: font encodings for libXfont2.
+name=libfontenc
+kit=org.x.libfontenc
+version=1.1.10
+revision=1
+summary="Font encodings"
+license="MIT"
+source="https://www.x.org/releases/individual/lib/libfontenc-1.1.10.tar.xz"
+sha256="daa186a49e3cc2b6fc585ca09971351e6f010f618abc6a164eda82e42e4aa4d6"
+srcdir="libfontenc-1.1.10"
+needs="org.gnu.glibc net.zlib.zlib"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.x.xorgproto net.zlib.zlib"
+
+build() {
+	./configure --prefix=/usr --bindir=/usr/bin --libdir=/usr/lib --sysconfdir=/etc --disable-static --with-encodingsdir=/usr/share/fonts/encodings
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

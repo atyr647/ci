@@ -1,0 +1,1 @@
+../../build/kits/cargo-vendor.sh

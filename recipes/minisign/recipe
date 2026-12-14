@@ -1,0 +1,22 @@
+# minisign: kit's signature checks (and the repository signing key's tool). Its source came through the CI repository's
+# ribbon-sources workflow (decision 175). Checksum: Void's.
+name=minisign
+kit=org.jedisct1.minisign
+version=2.0.0
+revision=1
+summary="Signs and verifies files"
+license="ISC"
+source="https://github.com/jedisct1/minisign/archive/refs/tags/2.0.0.tar.gz"
+distfile="minisign-2.0.0.tar.gz"
+sha256="32d44d4b093a10ee428e2fe2180e01368cb4cf23e287651c2995ecc12706cdfb"
+srcdir="minisign-2.0.0"
+needs="org.gnu.glibc org.libsodium.libsodium"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.cmake.cmake io.github.michaelforney.samurai org.libsodium.libsodium"
+
+build() {
+	cmake -S . -B build -G Ninja -DCMAKE_MAKE_PROGRAM=samu -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+		-DBUILD_STATIC_EXECUTABLES=OFF
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" cmake --install build; }

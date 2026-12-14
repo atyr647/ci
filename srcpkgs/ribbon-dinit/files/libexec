@@ -1,0 +1,12 @@
+#!/bin/sh
+# /usr/lib/ribbon/libexec NAME [ARG...] - run a base's helper program, wherever the base keeps them: /usr/libexec/NAME
+# (Void, Debian) or /usr/lib/NAME (Ribbon's kits, Arch). Ribbon's own service descriptions name daemons through it
+# (bluetoothd, power-profiles-daemon), so one description serves every base. It execs: the daemon keeps the PID dinit
+# started.
+[ $# -ge 1 ] || { echo "usage: libexec NAME [ARG...]" >&2; exit 2; }
+n=$1; shift
+for d in /usr/libexec /usr/lib; do
+	[ -f "$d/$n" ] && [ -x "$d/$n" ] && exec "$d/$n" "$@"
+done
+echo "libexec: no /usr/libexec/$n or /usr/lib/$n" >&2
+exit 127

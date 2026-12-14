@@ -1,0 +1,26 @@
+# fuse3: libfuse and fusermount3, for kit's FUSE views and the filesystems apps mount for one account (fusermount3 is
+# setuid root, as upstream installs it). Checksum: Void's.
+name=fuse3
+kit=io.github.libfuse.fuse3
+version=3.18.3
+revision=1
+summary="Filesystems in user space"
+license="GPL-2.0-only AND LGPL-2.1-only"
+source="https://github.com/libfuse/libfuse/releases/download/fuse-3.18.3/fuse-3.18.3.tar.gz"
+sha256="bcd19582c5e30f7fe45dd86a5540e998590aa01903afc7ebcbeea6c8ac5421ee"
+srcdir="fuse-3.18.3"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.kernel.linux-headers"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dexamples=false -Duseroot=false -Dtests=false -Dudevrulesdir=/usr/lib/udev/rules.d -Dinitscriptdir=
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+	# an account mounts its own FUSE filesystems through fusermount3, which needs root to mount
+	chmod 4755 "$DESTDIR/usr/bin/fusermount3"
+}

@@ -1,0 +1,28 @@
+# conky: the desktop widgets (ribbon-conky: Ribbon's layouts drawn with Cairo from Lua, out_to_wayland). Wayland only,
+# with the Lua Cairo bindings (its bundled tolua++ makes them); no X11, music players, mail, RSS or Imlib2. Its tag
+# archive comes through the CI repository. Checksum: Void's.
+name=conky
+kit=io.github.brndnmtthws.conky
+version=1.25.5
+revision=1
+summary="System monitor for the desktop"
+license="GPL-3.0-or-later AND BSD-3-Clause"
+source="https://github.com/brndnmtthws/conky/archive/v1.25.5.tar.gz"
+sha256="f8d73d718429e5a34e53f7e1069b23d5d0d98be732033aede2710bfdfca9a384"
+distfile="conky-1.25.5.tar.gz"
+srcdir="conky-1.25.5"
+needs="org.gnu.glibc org.gnu.gcc org.lua.lua org.cairographics.cairo org.gnome.pango org.gnome.glib org.freedesktop.wayland org.freetype.freetype org.freedesktop.fontconfig org.gnu.ncurses"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.cmake.cmake io.github.michaelforney.samurai org.gnu.gperf org.gnu.patch org.lua.lua org.cairographics.cairo org.gnome.pango org.gnome.glib org.freedesktop.wayland org.freedesktop.wayland-protocols org.freetype.freetype org.freedesktop.fontconfig io.github.harfbuzz.harfbuzz org.gnu.ncurses org.cairographics.pixman org.libpng.libpng org.fribidi.fribidi io.github.libexpat.expat org.sourceware.libffi org.pcre.pcre2 org.x.libx11 org.x.libxcb org.x.libxau org.x.libxext org.x.libxrender org.x.xorgproto org.python.python"
+
+build() {
+	cmake -S . -B build -G Ninja -DCMAKE_MAKE_PROGRAM=samu -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DRELEASE=ON -DMAINTAINER_MODE=OFF -DBUILD_TESTING=OFF -DBUILD_DOCS=OFF -DBUILD_EXTRAS=OFF -DBUILD_X11=OFF \
+		-DBUILD_WAYLAND=ON -DBUILD_LUA_CAIRO=ON -DBUILD_LUA_IMLIB2=OFF -DBUILD_LUA_RSVG=OFF -DBUILD_LUA_TEXT=OFF \
+		-DBUILD_IMLIB2=OFF -DBUILD_CURL=OFF -DBUILD_RSS=OFF -DBUILD_WLAN=OFF -DBUILD_PULSEAUDIO=OFF -DBUILD_JOURNAL=OFF \
+		-DBUILD_MPD=OFF -DBUILD_MOC=OFF -DBUILD_CMUS=OFF -DBUILD_HDDTEMP=OFF -DBUILD_APCUPSD=OFF -DBUILD_IBM=OFF \
+		-DUSE_CCACHE=OFF -DREPRODUCIBLE_BUILD=ON
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" cmake --install build; }

@@ -1,0 +1,176 @@
+# What each need of Ribbon's own packages is, and what it is needed for (build/install/packages names the needs). One
+# line per recipe a package needs, or Flathub app it takes:
+#   RECIPE | WHAT IT IS | WHAT IT IS NEEDED FOR
+# RECIPE is recipes/RECIPE (its kit brings it on a system of kits, decision 185), or flathub:APP-ID for what Ribbon takes
+# from Flathub instead of building (the games' stack and its 32-bit libraries, decision 186). build/install/deps.sh joins
+# each package's needs with this table into the dependencies report; a need that is not here stops the report, so a need
+# added later is described. tests/steps.d/79-kit-deps.sh holds every line to an existing recipe and to a package's need.
+#
+base-files | base filesystem layout | /etc and /usr skeleton, os-release
+ncurses | ncurses | terminal handling for the console tools
+coreutils | GNU coreutils | every shell script
+findutils | GNU findutils | the tools' and installer's scripts
+diffutils | GNU diffutils | config merges in ribbon-update
+gcc | GCC runtime libraries (libgcc, libstdc++) | C/C++ binaries
+dash | dash | /bin/sh
+bash | bash | ribbon-theme, ribbon-tools scripts
+grep | GNU grep | every shell script
+gzip | gzip | compressed files, initramfs
+file | file (libmagic) | file type detection
+sed | GNU sed | every shell script
+gawk | GNU awk | the dinit layer, ribbon-tools
+less | less | pager
+util-linux | util-linux | mount, lsblk, findmnt, zramctl, flock
+which | which | scripts locating programs
+tar | tar | archives, the installer
+man-pages | Linux man-pages | manual pages
+mandoc | mandoc | man reader
+shadow | shadow (useradd, passwd) | accounts, the installer, Settings Users
+e2fsprogs | e2fsprogs | ext4 data drives, fsck
+btrfs-progs | btrfs-progs | the btrfs root, snapshots
+xfsprogs | xfsprogs | XFS data drives
+f2fs-tools | f2fs-tools | F2FS data drives
+dosfstools | dosfstools | the EFI system partition
+exfatprogs | exfatprogs | exFAT drives
+ntfs-3g | ntfs-3g | NTFS drives, the installer's Windows detection
+procps-ng | procps-ng | ps, pkill, sysctl
+tzdata | tzdata (IANA time zones) | the clock, Settings Date & Time
+pciutils | pciutils | GPU detection (ribbon-gpu, ribbon-hw)
+usbutils | usbutils | lsusb in ribbon-doctor
+iana-etc | IANA /etc/services and /etc/protocols | networking
+kbd | kbd | console keymaps and fonts
+iproute2 | iproute2 | ip, the dinit network setup
+iputils | iputils | ping
+iw | iw | Wi-Fi regulatory and device queries
+wpa_supplicant | wpa_supplicant | Wi-Fi for NetworkManager
+nvi | nvi (vi) | the console editor
+sudo | sudo | admin commands, the sudoers drop-ins
+linux-firmware | linux-firmware | AMD and Intel GPUs and CPUs, network cards and Wi-Fi (Broadcom too)
+traceroute | traceroute | network diagnosis
+ethtool | ethtool | network diagnosis
+kmod | kmod | modprobe, modules-load
+eudev | udev (eudev or systemd-udev standalone) | device events, udev-trigger
+glibc | glibc and its locales | every program; LANG=en_US.UTF-8
+bash-completion | bash-completion | shell completion
+dracut | dracut | the initramfs, ribbon's dracut modules
+cryptsetup | cryptsetup | encrypted disks
+lvm2 | lvm2 | LVM volumes
+limine | Limine boot loader | the default boot loader
+efibootmgr | efibootmgr | EFI boot entries
+snapper | snapper | btrfs snapshots
+networkmanager | NetworkManager | networking, Settings Network
+chrony | chrony | time sync, Settings Date & Time
+cronie | cronie | cron jobs
+nftables | nftables | the firewall (Ribbon's ruleset, /usr/share/ribbon/nftables.conf)
+apparmor | AppArmor userspace | confinement profiles
+sof-firmware | Sound Open Firmware | laptop audio DSPs
+fwupd | fwupd | firmware updates
+smartmontools | smartmontools | disk health (ribbon-doctor, ribbon-drives)
+wireless-regdb | wireless-regdb | Wi-Fi regulatory domains
+dinit | dinit | PID 1, system and user services
+dbus | D-Bus (daemon and dbus-send) | the bus the shell, Settings and kit talk on
+elogind | elogind | logind seats and sessions without systemd
+turnstile | turnstile | per-user dinit --user at login
+tcl | Tcl 9.1 (tclsh) | every Ribbon program; its headers build rbnalpha, ribbon-wall and unix_extra
+tk | Tk 9.1 (wish) | the shell, Settings, every Ribbon app; its headers build rbnalpha
+tkdnd | tkdnd 2.9 (Tk drag and drop) | drag and drop in Files and the shell
+tcl-unix-sockets | unix_sockets 0.7 (Tcl extension) | the shell's D-Bus client, mkkitfsd
+mk4tcl | Mk4tcl 2.4.9.7 (Metakit for Tcl, Ribbon's fork) | kit's database
+labwc | labwc | the Wayland compositor
+xwayland | Xwayland | the Tk programs (X11) on Wayland
+wlroots | wlroots 0.20 | labwc's library
+foot | foot | the terminal emulator
+conky | conky | the desktop widgets
+swaylock | swaylock | the lock screen
+swayidle | swayidle | idle lock and screen blanking
+wlopm | wlopm | output power (screen off)
+kanshi | kanshi | output profiles
+wlr-randr | wlr-randr | Settings Display
+grim | grim | screenshots
+slurp | slurp | screenshot region picking
+wl-clipboard | wl-clipboard | the clipboard bridge
+wtype | wtype | typed input from the shell
+xrdb | xrdb | X resources for Tk
+setxkbmap | setxkbmap | keyboard layouts for Xwayland
+brightnessctl | brightnessctl | the brightness keys and slider
+playerctl | playerctl | media keys and the shell's player
+pulseaudio | pulseaudio-utils (pactl) | the volume control
+xdg-desktop-portal | xdg-desktop-portal | portals for flatpak apps
+xdg-desktop-portal-wlr | xdg-desktop-portal-wlr | screen sharing on wlroots
+xdg-desktop-portal-gtk | xdg-desktop-portal-gtk | file pickers for flatpak apps; the Settings portal (color-scheme for GTK 4, libadwaita, Firefox)
+dconf | dconf | the GSettings store ribbon-theme writes color-scheme, theme, icons, cursor and font to
+gsettings-desktop-schemas | gsettings-desktop-schemas | the org.gnome.desktop.interface keys (color-scheme) the Settings portal reads
+xdg-user-dirs | xdg-user-dirs | the home folders
+xdg-utils | xdg-utils | xdg-open
+greetd | greetd | the login manager
+udisks2 | udisks2 | removable drives
+polkit | polkit | admin actions (the Ribbon polkit agent and helpers)
+upower | UPower | battery state
+iio-sensor-proxy | iio-sensor-proxy | auto-rotation and light sensors
+hwdata | hwdata (pci.ids) | the graphics card's name in Settings About
+libdisplay-info | libdisplay-info | display EDID parsing (labwc)
+pipewire | PipeWire (with its ALSA plugin and JACK library) | audio and screen capture; ALSA and JACK programs on PipeWire
+wireplumber | WirePlumber | PipeWire's session manager
+rtkit | RealtimeKit | real-time audio threads
+alsa-ucm-conf | alsa-ucm-conf | laptop audio profiles
+bluez | BlueZ | Bluetooth
+papirus-icon-theme | Papirus icon theme | icons
+adwaita-icon-theme | Adwaita icon theme | fallback icons
+font-dejavu | DejaVu fonts | fallback text, the installer
+font-noto-sans | Noto fonts | wide script coverage
+font-noto-emoji | Noto Color Emoji | emoji
+font-inter | Inter font | the shell's text
+font-jetbrains-mono | JetBrains Mono 2.304 font | the monospace face (terminal, editor)
+fontconfig | fontconfig | font lookup (fc-match) in the installer
+firefox | Firefox | the web browser
+flatpak | flatpak | app installs from Flathub
+mesa | Mesa VA-API drivers | video decode (AMD) for the wallpaper
+intel-media-driver | Intel media driver (iHD) | video decode (newer Intel)
+libva-intel-driver | Intel VA-API driver (i965) | video decode (older Intel)
+ffmpeg | FFmpeg 6 libraries | ribbon-wall's video wallpapers
+libarchive | bsdtar (libarchive) | Files: Extract here and Compress
+tcltls | tcltls (Tcl TLS) | Mail: IMAP and SMTP over TLS
+minisign | minisign | kit's signature checks
+curl | curl | kit's https downloads
+fuse3 | FUSE 3 (library and fusermount3) | mkkitfs mounts kits
+bubblewrap | bubblewrap (bwrap) | kit runs every kit in a sandbox
+xdg-dbus-proxy | xdg-dbus-proxy | the only way a sandboxed kit reaches the session bus (the names it was granted)
+gptfdisk | gptfdisk (sgdisk) | partitioning
+parted | parted | partitioning
+rsync | rsync | copying the live system
+dialog | dialog | the text-mode installer
+hivex | hivex | reading Windows registries (dual boot)
+power-profiles-daemon | power-profiles-daemon | power profiles, Settings Power
+bolt | bolt | Thunderbolt authorisation
+scx | sched_ext schedulers (scx) | ribbon-scheduler
+flathub:com.valvesoftware.Steam | Steam (with its 32-bit runtime) | games, 32-bit ones too
+gamescope | gamescope | Game Mode session, ribbon-gamescope
+gamemode | GameMode | per-game tuning
+flathub:org.freedesktop.Platform.VulkanLayer.MangoHud | MangoHud | the performance overlay
+flathub:org.freedesktop.Platform.VulkanLayer.vkBasalt | vkBasalt | Vulkan post-processing
+flathub:net.lutris.Lutris | Lutris (with Wine and winetricks) | the game launcher; Windows games
+flathub:com.github.Matoking.protontricks | protontricks | Proton setup
+flathub:com.vysp3r.ProtonPlus | ProtonPlus | Proton version manager
+vulkan-loader | Vulkan loader | Vulkan games
+git | git | game tools that fetch from git
+pkgconf | pkg-config | finding the C libraries
+wayland | Wayland (headers, libwayland-client, wayland-scanner) | ribbon-shell-watch, ribbon-wall, the HUD overlay, polkit keys
+wayland-protocols | wayland-protocols | the protocol XML ribbon-wall and the HUD overlay use
+python3-fonttools | Python 3 with fontTools | cutting Space Grotesk SemiBold
+libx11 | libX11 headers | rbnalpha
+xorgproto | the X protocol headers | rbnalpha; the HUD overlay
+libxext | libXext headers | rbnalpha (shape)
+libxrender | libXrender headers | rbnalpha (alpha)
+libglvnd | EGL and GLES2 headers (libglvnd) | ribbon-wall
+libva | libva headers | ribbon-wall (VA-API decode)
+vulkan-headers | Vulkan headers | the Game HUD's frame layer (headers only)
+libxkbcommon | libxkbcommon headers | ribbon-shell-switch, polkit keys
+cairo | cairo headers | the HUD overlay
+libdeflate | libdeflate headers | mkkitfs
+openssl | OpenSSL headers | mkkitfs
+mpv | mpv | the image viewer's video playback (embedded through its JSON IPC)
+gnome-keyring | GNOME Keyring (org.freedesktop.secrets) | Mail's passwords (the Secret Service)
+desktop-file-utils | desktop-file-utils (update-desktop-database) | the desktop-entry MIME cache at install
+shared-mime-info | shared-mime-info (update-mime-database) | the MIME database (ribbon-kit.xml) at install
+erofs-utils | erofs-utils 1.9 or later (Ribbon's build) | kit's merged /usr view of system kits
+kernel | Linux 6.18 LTS, Ribbon's build (recipes/kernel) | booting; its headers build out-of-tree modules

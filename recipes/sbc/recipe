@@ -1,0 +1,22 @@
+# sbc: the codec every Bluetooth headset speaks (PipeWire's Bluetooth audio). Checksum: Void's.
+name=sbc
+kit=org.kernel.sbc
+version=2.2
+revision=1
+summary="The Bluetooth SBC audio codec"
+license="LGPL-2.1-or-later"
+source="https://cdn.kernel.org/pub/linux/bluetooth/sbc-2.2.tar.xz"
+sha256="a1ada76ef35e5af9c2fbd063754dc9e37a8d989417c6eb1ecebb089b1383ae9e"
+srcdir="sbc-2.2"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--disable-static --disable-tester
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

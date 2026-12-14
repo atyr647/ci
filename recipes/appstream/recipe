@@ -1,0 +1,29 @@
+# appstream: AppStream, the catalogue of apps (Flatpak reads remotes' metadata with it). Its source (a GitHub tag
+# archive) came through the CI repository's ribbon-sources workflow (decision 175); checksum: Void's. No stemming
+# (libstemmer is not a kit), systemd, Vala, Qt, compose (it needs librsvg's tooling), GObject introspection, SVG or
+# docs and man pages (they need xsltproc and DocBook).
+name=appstream
+kit=org.freedesktop.appstream
+version=1.1.2
+revision=1
+summary="Tools and libraries to work with AppStream metadata"
+license="LGPL-2.1-or-later"
+source="https://github.com/ximion/appstream/archive/v1.1.2.tar.gz"
+distfile="AppStream-1.1.2.tar.gz"
+sha256="564ec87b16e9e4ee81fb021e612250fd27f3a3ecd31c209a5dd1ff59def3022d"
+srcdir="appstream-1.1.2"
+needs="org.gnu.glibc org.gnome.glib se.curl.curl org.gnome.libxml2 io.github.pantoniou.libfyaml io.github.hughsie.libxmlb io.github.facebook.zstd"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib se.curl.curl org.gnome.libxml2 io.github.pantoniou.libfyaml io.github.hughsie.libxmlb io.github.facebook.zstd org.gnu.gperf org.gnu.gettext com.github.scop.bash-completion"
+
+build() {
+	# a maintainer target (l10n-update) names ninja itself; samurai's samu is the ninja here
+	sed -i "s/'ninja', '-C'/'samu', '-C'/" po/meson.build
+	python3 -I "$RECIPE/no-itstool.py" data/meson.build
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		-Dstemming=false -Dsystemd=false -Dvapi=false -Dqt=false -Dcompose=false -Dapt-support=false -Dgir=false \
+		-Dsvg-support=false -Dzstd-support=true -Ddocs=false -Dapidocs=false -Dinstall-docs=false -Dman=false
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

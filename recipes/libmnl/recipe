@@ -1,0 +1,22 @@
+# libmnl: netlink messages for nftables' library and ethtool. Checksum: Void's.
+name=libmnl
+kit=org.netfilter.libmnl
+version=1.0.5
+revision=1
+summary="A minimal netlink library"
+license="LGPL-2.1-or-later"
+source="https://www.netfilter.org/projects/libmnl/files/libmnl-1.0.5.tar.bz2"
+sha256="274b9b919ef3152bfb3da3a13c950dd60d6e2bcd54230ffeca298d03b40d0525"
+srcdir="libmnl-1.0.5"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.sourceware.bzip2 org.kernel.linux-headers"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--disable-static
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

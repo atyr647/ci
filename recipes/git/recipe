@@ -1,0 +1,28 @@
+# git: version control, with HTTPS through curl and PCRE2 for grep -P. Without the Perl and Python commands (send-email,
+# svn, p4, add--interactive's old one), gitk and git-gui, translations and manual pages. Checksum: Void's.
+name=git
+kit=org.git-scm.git
+version=2.56.1
+revision=1
+summary="Version control"
+license="GPL-2.0-only"
+source="https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz"
+sha256="f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f"
+srcdir="git-2.56.1"
+needs="org.gnu.glibc se.curl.curl io.github.libexpat.expat org.openssl.openssl org.pcre.pcre2 net.zlib.zlib"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf se.curl.curl io.github.libexpat.expat org.openssl.openssl org.pcre.pcre2 net.zlib.zlib"
+
+opts() {
+	echo prefix=/usr gitexecdir=/usr/lib/git-core CFLAGS="$CFLAGS" USE_LIBPCRE2=1 NO_TCLTK=1 NO_PERL=1 NO_PYTHON=1 \
+		NO_GETTEXT=1 NO_INSTALL_HARDLINKS=1 INSTALL_SYMLINKS=1 NO_REGEX=NeedsStartEnd NO_RUST=1
+}
+
+build() {
+	# shellcheck disable=SC2046
+	make -j"$JOBS" $(opts) all
+}
+
+stage() {
+	# shellcheck disable=SC2046
+	make $(opts) DESTDIR="$DESTDIR" install
+}

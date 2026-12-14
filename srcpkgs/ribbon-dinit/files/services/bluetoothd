@@ -1,0 +1,8 @@
+# BlueZ (Settings → Bluetooth and the shell's Bluetooth menu speak to it on the system bus). Ribbon's own description
+# (one of yours in /etc/dinit.d wins). Enabled by the installer.
+type = process
+command = /usr/lib/ribbon/libexec bluetooth/bluetoothd -n
+smooth-recovery = true
+logfile = /var/log/dinit/bluetoothd.log
+depends-on: system
+depends-on: dbus

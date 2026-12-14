@@ -1,0 +1,26 @@
+# swayidle: the idle lock and screen blanking (ribbon-session runs it), with elogind's lock and before-sleep signals.
+# Its source came through the CI repository's ribbon-sources workflow (decision 175). Without manual pages. Checksum:
+# Void's.
+name=swayidle
+kit=io.github.swaywm.swayidle
+version=1.9.1
+revision=1
+summary="Runs commands when the session is idle"
+license="MIT"
+source="https://github.com/swaywm/swayidle/archive/refs/tags/v1.9.1.tar.gz"
+distfile="swayidle-1.9.1.tar.gz"
+sha256="846372a151e9f65bbc50e86d600fc7d7f9e494c3e2fcbc23b4d1ead9a13bcd1e"
+srcdir="swayidle-1.9.1"
+needs="org.gnu.glibc org.freedesktop.wayland io.github.elogind.elogind"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.freedesktop.wayland org.freedesktop.wayland-protocols io.github.elogind.elogind"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dlogind=enabled -Dlogind-provider=elogind -Dman-pages=disabled -Dzsh-completions=false \
+		-Dbash-completions=false \
+		-Dfish-completions=false
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

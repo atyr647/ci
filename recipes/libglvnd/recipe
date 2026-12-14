@@ -1,0 +1,21 @@
+# libglvnd: the GL vendor-neutral dispatch (libGL, libEGL, libGLX, libGLES, libOpenGL): Mesa and NVIDIA's driver
+# install beside each other as its vendors, so the NVIDIA driver kit needs no libGL of its own. Checksum: Void's.
+name=libglvnd
+kit=org.freedesktop.libglvnd
+version=1.7.0
+revision=1
+summary="The GL vendor-neutral dispatch library"
+license="MIT"
+source="https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v1.7.0/libglvnd-v1.7.0.tar.gz"
+sha256="2b6e15b06aafb4c0b6e2348124808cbd9b291c647299eaaba2e3202f51ff2f3d"
+srcdir="libglvnd-v1.7.0"
+needs="org.gnu.glibc org.x.libx11 org.x.libxext"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.x.xorgproto org.x.libx11 org.x.libxext org.x.libxcb org.x.libxau"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --buildtype=plain --wrap-mode=nodownload -Dx11=enabled -Degl=true \
+		-Dglx=enabled -Dgles1=true -Dgles2=true -Dheaders=true
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

@@ -1,0 +1,26 @@
+# efibootmgr: the firmware's boot entries (the installer adds Ribbon's). Its source came through the CI repository's
+# ribbon-sources workflow (decision 175). Checksum: Void's.
+name=efibootmgr
+kit=io.github.rhboot.efibootmgr
+version=18
+revision=1
+summary="UEFI boot entries"
+license="GPL-2.0-or-later"
+source="https://github.com/rhboot/efibootmgr/archive/18.tar.gz"
+distfile="efibootmgr-18.tar.gz"
+sha256="442867d12f8525034a404fc8af3036dba8e1fc970998af2486c3b940dfad0874"
+srcdir="efibootmgr-18"
+needs="org.gnu.glibc io.github.rhboot.efivar org.rpm.popt"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf io.github.rhboot.efivar org.rpm.popt"
+
+build() {
+	sed -i 's/-Werror //' Make.defaults
+	make -j"$JOBS" EFIDIR=ribbon
+}
+
+stage() {
+	install -Dm755 src/efibootmgr "$DESTDIR/usr/bin/efibootmgr"
+	install -Dm755 src/efibootdump "$DESTDIR/usr/bin/efibootdump"
+	install -Dm644 src/efibootmgr.8 "$DESTDIR/usr/share/man/man8/efibootmgr.8"
+	install -Dm644 src/efibootdump.8 "$DESTDIR/usr/share/man/man8/efibootdump.8"
+}

@@ -1,0 +1,23 @@
+# libass: subtitles for mpv (styled ASS/SSA, and the plain ones mpv converts to it). Its tag archive comes through the
+# CI repository. Checksum: Void's.
+name=libass
+kit=io.github.libass.libass
+version=0.17.5
+revision=1
+summary="Subtitle renderer for the ASS/SSA format"
+license="ISC"
+source="https://github.com/libass/libass/archive/0.17.5.tar.gz"
+sha256="fa286fc9ee1ba3b932703a3df7b8474d01dc8abe29ec69b6fa68781dc4bf7acc"
+distfile="libass-0.17.5.tar.gz"
+srcdir="libass-0.17.5"
+needs="org.gnu.glibc org.freetype.freetype org.fribidi.fribidi io.github.harfbuzz.harfbuzz org.freedesktop.fontconfig"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.gnu.autoconf org.gnu.automake org.gnu.libtool org.gnu.m4 org.perl.perl us.nasm.nasm org.freetype.freetype org.fribidi.fribidi io.github.harfbuzz.harfbuzz org.freedesktop.fontconfig org.libpng.libpng org.sourceware.bzip2 net.zlib.zlib io.github.libexpat.expat org.gnome.glib"
+
+build() {
+	./autogen.sh
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib --libexecdir=/usr/lib \
+		--disable-static
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

@@ -1,0 +1,28 @@
+# turnstile: starts each account's own service manager (a dinit of its own) at its first login and stops it at its
+# last logout; pam_turnstile tells it of logins. Configured as Ribbon's systems use it: the dinit backend, and the run
+# directory left to elogind. Without manual pages (scdoc is no kit). Its source came through the CI repository's
+# ribbon-sources workflow (decision 175); checksum: Void's.
+name=turnstile
+kit=org.chimera-linux.turnstile
+version=0.1.11
+revision=1
+summary="Each account's own service manager"
+license="BSD-2-Clause"
+source="https://github.com/chimera-linux/turnstile/archive/refs/tags/v0.1.11.tar.gz"
+distfile="turnstile-0.1.11.tar.gz"
+sha256="04904eff68a726bed281820b3497e018ede55a5d745f31ceb9a502f905d0ed56"
+srcdir="turnstile-0.1.11"
+needs="org.gnu.glibc org.gnu.gcc io.github.linux-pam.linux-pam org.davmac.dinit"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python io.github.linux-pam.linux-pam"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload -Ddinit=enabled -Drunit=disabled -Ddefault_backend=dinit \
+		-Dmanage_rundir=false -Dpam_moddir=/usr/lib/security -Dpamdir=/etc/pam.d -Dman=false
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+	install -Dm644 COPYING.md "$DESTDIR/usr/share/licenses/turnstile/COPYING.md"
+}

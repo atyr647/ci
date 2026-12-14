@@ -1,0 +1,24 @@
+# glslang: the GLSL and HLSL front end; Mesa's Vulkan drivers compile their built-in shaders with glslangValidator.
+# Shared libraries, its optimiser through SPIRV-Tools. Without its tests. Its source came through the CI repository's
+# ribbon-sources workflow (decision 175); checksum: Void's.
+name=glslang
+kit=org.khronos.glslang
+version=16.6.0
+revision=1
+summary="The GLSL front end"
+license="BSD-3-Clause AND Apache-2.0 AND MIT"
+source="https://github.com/KhronosGroup/glslang/archive/16.6.0.tar.gz"
+distfile="glslang-16.6.0.tar.gz"
+sha256="9c09b901149c729df745057dafa815278aaa101b84d2b6e14f16a42de52f97f2"
+srcdir="glslang-16.6.0"
+needs="org.gnu.glibc org.gnu.gcc org.khronos.spirv-tools"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.cmake.cmake io.github.michaelforney.samurai org.python.python org.khronos.spirv-headers org.khronos.spirv-tools"
+
+build() {
+	cmake -S . -B build -G Ninja -DCMAKE_MAKE_PROGRAM=samu -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=ON -DALLOW_EXTERNAL_SPIRV_TOOLS=ON -DGLSLANG_TESTS=OFF \
+		-DENABLE_OPT=ON
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" cmake --install build; }

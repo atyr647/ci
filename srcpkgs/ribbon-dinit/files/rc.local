@@ -1,0 +1,3 @@
+#!/bin/sh
+# /etc/rc.local: your own commands for every boot. The early-misc step runs this file at the end of the early boot,
+# before the services start, when it is executable. It is yours: an update of Ribbon does not replace it.

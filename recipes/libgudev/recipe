@@ -1,0 +1,23 @@
+# libgudev: udev devices for GLib programs (UPower, power-profiles-daemon, iio-sensor-proxy). Checksum: Void's.
+name=libgudev
+kit=org.gnome.libgudev
+version=238
+revision=1
+summary="GObject access to udev"
+license="LGPL-2.1-or-later"
+source="https://download.gnome.org/sources/libgudev/238/libgudev-238.tar.xz"
+sha256="61266ab1afc9d73dbc60a8b2af73e99d2fdff47d99544d085760e4fa667b5dd1"
+srcdir="libgudev-238"
+needs="org.gnu.glibc org.gnome.glib io.github.eudev-project.eudev"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib org.sourceware.libffi org.pcre.pcre2 net.zlib.zlib org.kernel.util-linux io.github.eudev-project.eudev"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dintrospection=disabled -Dvapi=disabled -Dtests=disabled
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+}

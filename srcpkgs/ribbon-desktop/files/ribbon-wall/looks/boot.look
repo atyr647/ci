@@ -1,0 +1,15 @@
+# The boot menu's backdrop (Limine's wallpaper): the Ribbon design with the
+# wordmark in the accent colour up top, clear of the menu's entries, which
+# Limine centres on the screen. Every length is relative to the screen, so it
+# keeps its proportions at any size: Limine stretches a picture to the screen
+# without smoothing, so ribbon-limine draws it at the screen's own mode
+# (scale 1) and build.sh draws a 1920x1080 one for the USB stick and for when
+# the mode is unknown (/usr/share/ribbon/boot/wallpaper.png). Data, read by
+# look.tcl.
+name {Ribbon boot}
+safe {top 0 bottom 0 left 0 right 0}
+gradient {DESK_TOP DESK_BOTTOM}
+layers {
+	stripes {angle 45 period {13.8889 vh} width {4.0741 vh} offset {9.8148 vh} colour DESK_STRIPE alpha DESK_STRIPE_ALPHA}
+	mark {glyphs ribbon-wordmark.glyphs size {11 vh} fit 0.6 colour ACCENT alpha 1 anchor n margin {17 vh}}
+}

@@ -1,0 +1,20 @@
+# xcb-util-wm: xcb-icccm and xcb-ewmh, the X window manager's properties (wlroots' and labwc's XWayland support).
+name=xcb-util-wm
+kit=org.x.xcb-util-wm
+version=0.4.2
+revision=1
+summary="XCB ICCCM and EWMH helpers"
+license="MIT"
+source="https://xcb.freedesktop.org/dist/xcb-util-wm-0.4.2.tar.xz"
+sha256="62c34e21d06264687faea7edbf63632c9f04d55e72114aa4a57bb95e4f888a0b"
+srcdir="xcb-util-wm-0.4.2"
+needs="org.gnu.glibc org.x.libxcb"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.gnu.m4 org.x.libxcb org.x.xcb-proto org.x.libxau org.x.xorgproto"
+
+build() {
+	
+	./configure --prefix=/usr --bindir=/usr/bin --sbindir=/usr/bin --libdir=/usr/lib --sysconfdir=/etc --disable-static 
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

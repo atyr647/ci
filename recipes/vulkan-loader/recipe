@@ -1,0 +1,27 @@
+# vulkan-loader: libvulkan, which finds the Vulkan drivers (Mesa's RADV, ANV, lavapipe) and layers and hands programs to
+# them; X11 and Wayland surfaces. Its source came through the CI repository's ribbon-sources workflow (decision 175).
+# Checksum: Void's.
+name=vulkan-loader
+kit=org.khronos.vulkan-loader
+version=1.4.363.0
+revision=1
+summary="The Vulkan loader"
+license="Apache-2.0"
+source="https://github.com/KhronosGroup/Vulkan-Loader/archive/vulkan-sdk-1.4.363.0.tar.gz"
+distfile="Vulkan-Loader-1.4.363.0.tar.gz"
+sha256="941eff558fc74f248745fb7df367640cf89a8457f216dae498a74ae14b6ba6f7"
+srcdir="Vulkan-Loader-vulkan-sdk-1.4.363.0"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.cmake.cmake io.github.michaelforney.samurai org.python.python org.khronos.vulkan-headers org.freedesktop.wayland org.x.libx11 org.x.libxcb org.x.libxrandr org.x.libxrender org.x.libxext org.x.libxau org.x.xorgproto"
+
+build() {
+	cmake -S . -B build -G Ninja -DCMAKE_MAKE_PROGRAM=samu -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DBUILD_TESTS=OFF -DBUILD_WSI_XCB_SUPPORT=ON -DBUILD_WSI_XLIB_SUPPORT=ON -DBUILD_WSI_WAYLAND_SUPPORT=ON \
+		-DSYSCONFDIR=/etc
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" cmake --install build
+}

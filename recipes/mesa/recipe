@@ -1,0 +1,37 @@
+# mesa: OpenGL, OpenGL ES, EGL, GBM and Vulkan for the open drivers, as libglvnd's vendor. Gallium: radeonsi, r600 and
+# r300 (AMD), iris, crocus and i915 (Intel), nouveau, zink (GL on Vulkan), virgl and svga (virtual machines),
+# llvmpipe and softpipe (software). Vulkan: radv (AMD), anv and hasvk (Intel), lavapipe (software), and the device
+# selection layer. VA-API through gallium (the free codecs, Mesa's default). X11 and Wayland. Not built: NVK (the open
+# NVIDIA Vulkan driver) and rusticl, which need Rust; NVIDIA's own driver is a kit of its own. Without libunwind,
+# lm_sensors, valgrind and LTO (Mesa's own advice). Checksum: Void's.
+name=mesa
+kit=org.freedesktop.mesa
+version=26.2.8
+revision=1
+summary="OpenGL and Vulkan drivers"
+license="MIT AND LGPL-2.1-or-later"
+source="https://archive.mesa3d.org/mesa-26.2.8.tar.xz"
+sha256="58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf"
+srcdir="mesa-26.2.8"
+needs="org.gnu.glibc org.gnu.gcc org.freedesktop.libglvnd org.freedesktop.libdrm org.freedesktop.wayland org.x.libx11 org.x.libxext org.x.libxfixes org.x.libxdamage org.x.libxxf86vm org.x.libxrandr org.x.libxshmfence org.x.libxcb org.sourceware.elfutils io.github.libexpat.expat net.zlib.zlib io.github.facebook.zstd org.llvm.llvm org.khronos.spirv-tools org.khronos.spirv-llvm-translator org.freedesktop.libdisplay-info io.github.intel.libva"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnu.glibc org.gnu.gcc org.freedesktop.libglvnd org.freedesktop.libdrm org.freedesktop.wayland org.x.libx11 org.x.libxext org.x.libxfixes org.x.libxdamage org.x.libxxf86vm org.x.libxrandr org.x.libxshmfence org.x.libxcb org.sourceware.elfutils io.github.libexpat.expat net.zlib.zlib io.github.facebook.zstd org.llvm.llvm org.khronos.spirv-tools org.khronos.spirv-llvm-translator org.freedesktop.libdisplay-info io.github.intel.libva org.x.xorgproto org.x.libxau org.x.libxrender org.freedesktop.wayland-protocols io.github.westes.flex org.gnu.bison org.gnu.m4 com.makotemplates.mako com.palletsprojects.markupsafe io.pypa.packaging org.pyyaml.pyyaml org.khronos.glslang org.khronos.spirv-headers org.kernel.linux-headers"
+
+build() {
+	# Intel's instruction-table generator imports ctypes and never uses it; the python kit has no ctypes (no libffi
+	# under the base set it belongs to)
+	f=src/intel/compiler/gen/gen_inst_info.py
+	[ "$(grep -c ctypes "$f")" = 1 ] && grep -qx 'import ctypes' "$f" || return 1
+	sed -i '/^import ctypes$/d' "$f"
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sysconfdir=/etc --buildtype=plain \
+		--wrap-mode=nodownload \
+		-Db_lto=false -Db_ndebug=true -Dcpp_std=gnu++17 -Dplatforms=x11,wayland \
+		-Dgallium-drivers=radeonsi,r600,r300,iris,crocus,i915,nouveau,zink,virgl,svga,llvmpipe,softpipe \
+		-Dvulkan-drivers=amd,intel,intel_hasvk,swrast -Dvulkan-layers=device-select \
+		-Dglvnd=enabled -Degl=enabled -Dgbm=enabled -Dgles1=enabled -Dgles2=enabled -Dglx=dri -Dllvm=enabled \
+		-Dshared-llvm=enabled -Dgallium-va=enabled -Dgallium-rusticl=false -Dlibunwind=disabled -Dlmsensors=disabled \
+		-Dvalgrind=disabled -Dselinux=false -Dzstd=enabled -Dexpat=enabled -Ddisplay-info=enabled -Dbuild-tests=false \
+		-Dhtml-docs=disabled
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

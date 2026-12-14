@@ -1,0 +1,23 @@
+# linux-firmware: the firmware graphics cards (AMD, Intel, NVIDIA's open driver), Wi-Fi and Bluetooth chips (Intel,
+# Realtek, MediaTek, Broadcom, Qualcomm) and other devices load, each file zstd-compressed. One kit for all of it.
+# Checksum: the release's sha512 is Fedora's.
+name=linux-firmware
+kit=org.kernel.linux-firmware
+version=20261124
+revision=1
+summary="Firmware for devices the kernel drives"
+license="LicenseRef-linux-firmware"
+source="https://cdn.kernel.org/pub/linux/kernel/firmware/linux-firmware-20261124.tar.xz"
+sha256="2cabe10253005f55bf4bbc0ebb25c0964d66f7c4121ffa47853ff1e70ea1aa54"
+srcdir="linux-firmware-20261124"
+build_needs="org.gnu.make org.gnu.coreutils org.gnu.bash org.gnu.sed org.gnu.grep org.gnu.findutils io.github.facebook.zstd"
+
+stage() {
+	# each file compressed with zstd (Ribbon's kernel reads FW_LOADER_COMPRESS_ZSTD), links kept as WHENCE names them
+	make DESTDIR="$DESTDIR" FIRMWAREDIR=/usr/lib/firmware NUM_JOBS=1 install-zst
+	install -Dm644 WHENCE "$DESTDIR/usr/share/licenses/linux-firmware/WHENCE"
+	for f in LICENCE.* LICENSE.*; do
+		[ -f "$f" ] || continue
+		install -Dm644 "$f" "$DESTDIR/usr/share/licenses/linux-firmware/$f" || return 1
+	done
+}

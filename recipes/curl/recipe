@@ -1,0 +1,26 @@
+# curl: curl and libcurl (git's HTTPS, the updater's downloads), over OpenSSL with HTTP/2, the CA bundle
+# ca-certificates'. Without the public suffix list, international domain names, Brotli, SSH and LDAP. Checksum: Void's.
+name=curl
+kit=se.curl.curl
+version=8.24.0
+revision=1
+summary="Transfers data with URLs (curl and libcurl)"
+license="curl"
+source="https://curl.se/download/curl-8.24.0.tar.gz"
+sha256="879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4"
+srcdir="curl-8.24.0"
+needs="org.gnu.glibc org.openssl.openssl org.nghttp2.nghttp2 net.zlib.zlib io.github.facebook.zstd org.debian.ca-certificates"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.openssl.openssl org.nghttp2.nghttp2 net.zlib.zlib io.github.facebook.zstd org.perl.perl"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--disable-static --enable-threaded-resolver --enable-ipv6 --with-openssl --with-nghttp2 --with-zlib \
+		--with-zstd \
+		--without-brotli --without-libpsl --without-libidn2 --without-libssh2 --disable-ldap --disable-ldaps \
+		--with-ca-bundle=/etc/ssl/certs/ca-certificates.crt
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

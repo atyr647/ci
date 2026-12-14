@@ -1,0 +1,25 @@
+# wlroots: the Wayland compositor library labwc is built on (0.20, the series labwc 0.20 needs): the DRM and libinput
+# backends through libseat, outputs read with libdisplay-info, and XWayland support. Rendering on the GPU through
+# Mesa: the GLES2 and Vulkan renderers (its shaders compiled with glslang) and the GBM and udmabuf allocators; the
+# software renderer (pixman) stays for machines without one. Without libliftoff, colour management (lcms2),
+# xcb-errors and the examples (each named off).
+name=wlroots
+kit=org.freedesktop.wlroots
+version=0.20.2
+revision=2
+summary="A modular Wayland compositor library"
+license="MIT"
+source="https://gitlab.freedesktop.org/wlroots/wlroots/-/releases/0.20.2/downloads/wlroots-0.20.2.tar.gz"
+sha256="80c567d2ed4efb2cfa6b077f22c7a710d9c78ba4e185a75e8694001114af0733"
+srcdir="wlroots-0.20.2"
+needs="org.gnu.glibc org.freedesktop.wayland org.freedesktop.libdrm org.cairographics.pixman org.xkbcommon.libxkbcommon org.freedesktop.libinput ht.sr.kennylevinsen.seatd org.freedesktop.libdisplay-info io.github.eudev-project.eudev org.x.libxcb org.x.xcb-util-wm org.freedesktop.mesa org.freedesktop.libglvnd org.khronos.vulkan-loader"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.freedesktop.wayland org.freedesktop.wayland-protocols org.freedesktop.libdrm org.cairographics.pixman org.xkbcommon.libxkbcommon org.freedesktop.libinput ht.sr.kennylevinsen.seatd org.freedesktop.libdisplay-info io.github.vcrhonek.hwdata io.github.eudev-project.eudev org.freedesktop.libevdev org.bitmath.mtdev org.x.libxcb org.x.xcb-proto org.x.libxau org.x.xorgproto org.x.xcb-util-wm org.sourceware.libffi io.github.libexpat.expat org.gnome.libxml2 org.freedesktop.xkeyboard-config org.x.xwayland org.freedesktop.mesa org.freedesktop.libglvnd org.khronos.vulkan-loader org.khronos.vulkan-headers org.khronos.glslang"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		-Dbackends=drm,libinput -Drenderers=gles2,vulkan -Dallocators=gbm,udmabuf -Dsession=enabled -Dxwayland=enabled -Dxcb-errors=disabled \
+		-Dcolor-management=disabled -Dlibliftoff=disabled -Dexamples=false
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

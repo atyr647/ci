@@ -1,0 +1,59 @@
+# rust: the Rust compiler, its standard library and Cargo, linked to the llvm kit's libLLVM (greetd, Firefox and
+# LVM's thin tools are written in Rust). Rust is built by the release before it: stage0 is upstream's 1.98.0
+# compiler, standard library and Cargo, whose checksums are the ones the source's own src/stage0 lists (the bootstrap
+# itself would fetch and check exactly those). The source's checksum is Void's. No docs, no profiler runtime, no
+# rust-analyzer, clippy or rustfmt.
+name=rust
+kit=org.rust-lang.rust
+version=1.99.0
+revision=1
+summary="The Rust compiler, standard library and Cargo"
+license="Apache-2.0 OR MIT"
+source="https://static.rust-lang.org/dist/rustc-1.99.0-src.tar.gz https://static.rust-lang.org/dist/2026-08-20/rustc-1.98.0-x86_64-unknown-linux-gnu.tar.xz https://static.rust-lang.org/dist/2026-08-20/rust-std-1.98.0-x86_64-unknown-linux-gnu.tar.xz https://static.rust-lang.org/dist/2026-08-20/cargo-1.98.0-x86_64-unknown-linux-gnu.tar.xz"
+sha256="2035e4077b834a42ff8afd07f277ae3f06340098b86b1d2843aa234b4cfcae67 0e37cb339f447fc44d6d781073bacacebfdc5612f2600e4c7e84c266f5f3aced f5022e6c95a5ad23cca2513dc8281200f585fa188de6370aa37b128a43f876a3 2f512d170d3dd23e16ababcda32ee2e6d5172d861a7af1f504e0b1e270cafab9"
+srcdir="rustc-1.99.0-src"
+needs="org.gnu.glibc org.gnu.gcc org.gnu.binutils org.llvm.llvm net.zlib.zlib io.github.facebook.zstd org.openssl.openssl se.curl.curl"
+build_needs="org.gnu.gcc org.gnu.binutils org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.python.python org.cmake.cmake org.llvm.llvm net.zlib.zlib io.github.facebook.zstd org.openssl.openssl se.curl.curl org.debian.ca-certificates"
+
+# build and stage run x.py in one environment: a variable that differs (CXXFLAGS, RUSTFLAGS) would make the install
+# step build the compiler again
+rust_env() {
+	export CARGO_HOME="$PWD/../cargo-home" CXXFLAGS="$CFLAGS" RUST_BACKTRACE=1
+}
+
+build() {
+	# stage0: the three 1.98.0 components installed side by side, as rustup would
+	S0=$PWD/../stage0
+	for c in rustc rust-std cargo; do
+		bash "../$c-1.98.0-x86_64-unknown-linux-gnu/install.sh" --prefix="$S0" --disable-ldconfig >/dev/null || return 1
+	done
+	"$S0/bin/rustc" --version || return 1
+	./configure --build=x86_64-unknown-linux-gnu --host=x86_64-unknown-linux-gnu --target=x86_64-unknown-linux-gnu \
+		--prefix=/usr --python=python3 --enable-vendor --enable-locked-deps \
+		--disable-full-bootstrap --enable-extended --tools=cargo --disable-docs --disable-profiler \
+		--disable-codegen-tests --disable-dist-src --enable-llvm-link-shared --disable-rpath \
+		--llvm-config=/usr/bin/llvm-config --disable-lld --disable-llvm-bitcode-linker --llvm-libunwind=no \
+		--release-channel=stable --release-description="Ribbon OS" --debuginfo-level=0 --debuginfo-level-rustc=0 --debuginfo-level-tests=0 \
+		--set=change-id=ignore --set=rust.deny-warnings=false --set=rust.optimize=true --set=rust.debug=false \
+		--set=rust.codegen-units-std=1 --set=rust.incremental=false --set=rust.llvm-tools=false \
+		--set=build.submodules=false --set=build.rustc="$S0/bin/rustc" --set=build.cargo="$S0/bin/cargo" \
+		--set=build.optimized-compiler-builtins=false --set=target.x86_64-unknown-linux-gnu.crt-static=false \
+		--set=target.x86_64-unknown-linux-gnu.cc=gcc --set=target.x86_64-unknown-linux-gnu.cxx=g++ \
+		--set=target.x86_64-unknown-linux-gnu.ar=ar --set=target.x86_64-unknown-linux-gnu.linker=gcc \
+		--set=dist.src-tarball=false || return 1
+	# Cargo's own crates find the system's libcurl, OpenSSL and zlib through pkg-config
+	rust_env
+	python3 x.py build --stage 2 --jobs "$JOBS" library/std compiler/rustc src/tools/cargo
+}
+
+stage() {
+	rust_env
+	DESTDIR="$DESTDIR" python3 x.py install --jobs "$JOBS" || return 1
+	cd "$DESTDIR/usr"
+	# the installer's own records and the copies of the licences under share/doc
+	rm -rf lib/rustlib/install.log lib/rustlib/uninstall.sh lib/rustlib/manifest-* lib/rustlib/components
+	rm -rf lib/rustlib/rust-installer-version share/doc etc
+	install -Dm644 "$OLDPWD/LICENSE-APACHE" share/licenses/rust/LICENSE-APACHE
+	install -Dm644 "$OLDPWD/LICENSE-MIT" share/licenses/rust/LICENSE-MIT
+	install -Dm644 "$OLDPWD/COPYRIGHT" share/licenses/rust/COPYRIGHT
+}

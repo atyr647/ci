@@ -1,0 +1,22 @@
+# libnftnl: the kernel's nf_tables objects over netlink; nft speaks through it. Checksum: Void's.
+name=libnftnl
+kit=org.netfilter.libnftnl
+version=1.3.1
+revision=1
+summary="The nftables netlink library"
+license="GPL-2.0-or-later"
+source="https://www.netfilter.org/projects/libnftnl/files/libnftnl-1.3.1.tar.xz"
+sha256="607da28dba66fbdeccf8ef1395dded9077e8d19f2995f9a4d45a9c2f0bcffba8"
+srcdir="libnftnl-1.3.1"
+needs="org.gnu.glibc org.netfilter.libmnl"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.netfilter.libmnl org.kernel.linux-headers"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--disable-static
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

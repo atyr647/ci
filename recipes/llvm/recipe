@@ -1,0 +1,30 @@
+# llvm: LLVM 22 and clang, as Mesa needs them: the AMD shader compiler and llvmpipe (LLVM's AMDGPU and X86 back ends),
+# and the OpenCL C compiler Mesa builds Intel's precompiled shaders with (clang as a library, libclang-cpp). One shared
+# libLLVM and libclang-cpp that the tools link to; the BPF back end too (sched_ext schedulers are BPF programs).
+# Without the other back ends, tests, examples, documentation, libxml2, libffi and terminfo. The monorepo's release
+# file; its sha512 is Fedora's (llvm's `sources`, 10 Dec).
+name=llvm
+kit=org.llvm.llvm
+version=22.1.8
+revision=1
+summary="The LLVM compiler infrastructure and clang"
+license="Apache-2.0 WITH LLVM-exception"
+source="https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/llvm-project-22.1.8.src.tar.xz"
+sha256="922f1817a0df7b1489272d18134ee0087a8b068828f87ac63b9861b1a9965888"
+srcdir="llvm-project-22.1.8.src"
+needs="org.gnu.glibc org.gnu.gcc net.zlib.zlib io.github.facebook.zstd"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz org.cmake.cmake io.github.michaelforney.samurai org.python.python net.zlib.zlib io.github.facebook.zstd"
+
+build() {
+	cmake -S llvm -B build -G Ninja -DCMAKE_MAKE_PROGRAM=samu -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+		-DLLVM_ENABLE_PROJECTS=clang -DLLVM_TARGETS_TO_BUILD="X86;AMDGPU;BPF" -DLLVM_HOST_TRIPLE=x86_64-pc-linux-gnu \
+		-DLLVM_BUILD_LLVM_DYLIB=ON -DLLVM_LINK_LLVM_DYLIB=ON -DCLANG_LINK_CLANG_DYLIB=ON -DLLVM_ENABLE_RTTI=ON \
+		-DLLVM_INSTALL_UTILS=ON -DLLVM_ENABLE_ZLIB=FORCE_ON -DLLVM_ENABLE_ZSTD=FORCE_ON -DLLVM_ENABLE_LIBXML2=OFF \
+		-DLLVM_ENABLE_FFI=OFF -DLLVM_ENABLE_TERMINFO=OFF -DLLVM_ENABLE_LIBEDIT=OFF -DLLVM_ENABLE_LIBPFM=OFF \
+		-DLLVM_ENABLE_BINDINGS=OFF -DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_BENCHMARKS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF \
+		-DLLVM_INCLUDE_DOCS=OFF -DCLANG_INCLUDE_TESTS=OFF -DCLANG_INCLUDE_DOCS=OFF -DLLVM_PARALLEL_LINK_JOBS=1 \
+		-DLLVM_ENABLE_ASSERTIONS=OFF -DCLANG_DEFAULT_PIE_ON_LINUX=ON
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" cmake --install build --strip; }

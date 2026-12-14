@@ -1,0 +1,43 @@
+# NetworkManager: wired, Wi-Fi (through wpa_supplicant) and VPN connections; the shell's network menu and Settings →
+# Network speak to it on the system bus, and nmcli. Sessions through elogind, its permissions through polkit, its own
+# DHCP client, the firewall's shared-connection rules through nft, the connectivity check through curl. Without PPP and
+# mobile broadband (no pppd or ModemManager kit), nmtui (newt), Open vSwitch and team devices, CLAT (libbpf), the cloud
+# and NVMe-over-fabrics helpers, introspection data and manual pages. Its crypto (the certificates and keys of 802.1X
+# connections, checked before wpa_supplicant uses them) is GnuTLS's. Checksum: Void's.
+name=networkmanager
+kit=dev.networkmanager.networkmanager
+version=1.58.1
+revision=3
+summary="Network connections (NetworkManager and nmcli)"
+license="GPL-2.0-or-later AND LGPL-2.1-or-later"
+source="https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/releases/1.58.1/downloads/NetworkManager-1.58.1.tar.xz"
+sha256="262864cfd198123d3e5dbe91937441b97ee9059d6d712e1a5bfbb1c54668d14d"
+srcdir="NetworkManager-1.58.1"
+needs="org.gnu.glibc org.gnome.glib org.libndp.libndp org.kernel.util-linux io.github.eudev-project.eudev io.github.elogind.elogind io.github.akheron.jansson se.curl.curl org.gnu.readline org.gnu.ncurses org.freedesktop.dbus fi.w1.wpa-supplicant org.kernel.iproute2 org.netfilter.nftables org.gnutls.gnutls"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.perl.perl org.gnu.gettext org.gnome.glib org.libndp.libndp org.kernel.util-linux io.github.eudev-project.eudev io.github.elogind.elogind org.freedesktop.polkit io.github.akheron.jansson se.curl.curl org.gnu.readline org.gnu.ncurses org.freedesktop.dbus org.kernel.linux-headers org.sourceware.libffi org.pcre.pcre2 net.zlib.zlib org.gnutls.gnutls se.lysator.nettle org.gmplib.gmp org.gnu.libtasn1 io.github.facebook.zstd"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload -Ddist_version=1.58.1 -Dsession_tracking=elogind \
+		-Dsuspend_resume=elogind \
+		-Dsession_tracking_consolekit=false -Dsystemd_journal=false -Dsystemdsystemunitdir=no \
+		-Dsystemdsystemgeneratordir=no \
+		-Dlibaudit=no -Dselinux=false -Dovs=false -Dteamdctl=false -Dppp=false -Dmodem_manager=false -Dnmtui=false \
+		-Dnm_cloud_setup=false -Dnbft=false -Dclat=false -Dintrospection=false -Dvapi=false -Ddocs=false -Dman=false \
+		-Dtests=no -Dqt=false -Dcrypto=gnutls -Dreadline=libreadline -Dlibpsl=false -Dconcheck=true \
+		-Dfirewalld_zone=false \
+		-Dconfig_dhcp_default=internal -Dnft=/usr/bin/nft -Dmodprobe=/usr/bin/modprobe -Dudev_dir=/usr/lib/udev \
+		-Ddbus_conf_dir=/usr/share/dbus-1/system.d -Dkernel_firmware_dir=/usr/lib/firmware \
+		-Dsystem_ca_path=/etc/ssl/certs \
+		-Dpolkit=true -Dpolkit_agent_helper_1=/usr/lib/polkit-1/polkit-agent-helper-1 -Dwifi=true -Diwd=false
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+	# where its connections and state live (connection files are written 0600 inside)
+	install -dm755 "$DESTDIR/etc/NetworkManager/system-connections" "$DESTDIR/etc/NetworkManager/VPN"
+	install -dm755 "$DESTDIR/var/lib/NetworkManager"
+	install -dm750 "$DESTDIR/etc/NetworkManager/dispatcher.d/pre-up.d"
+	install -dm750 "$DESTDIR/etc/NetworkManager/dispatcher.d/pre-down.d"
+}

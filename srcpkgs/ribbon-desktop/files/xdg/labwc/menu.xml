@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The desktop's menu (a right click on the background). The icons are the system window theme's, in the default
+     scheme's colours; ribbon-theme writes a copy into ~/.local/state/ribbon/xdg/labwc whose icons are the user's
+     scheme's (the paths below with /usr/share/themes/Ribbon changed to ~/.local/share/themes/Ribbon). -->
+<openbox_menu>
+  <menu id="root-menu" label="Ribbon">
+    <item label="Terminal" icon="/usr/share/themes/Ribbon/openbox-3/ribbon-menu-terminal.svg"><action name="Execute" command="ribbon-terminal" /></item>
+    <item label="Files" icon="/usr/share/themes/Ribbon/openbox-3/ribbon-menu-files.svg"><action name="Execute" command="ribbon-files" /></item>
+    <item label="Web browser" icon="/usr/share/themes/Ribbon/openbox-3/ribbon-menu-browser.svg"><action name="Execute" command="ribbon-browser" /></item>
+    <separator />
+    <item label="Change wallpaper" icon="/usr/share/themes/Ribbon/openbox-3/ribbon-menu-wallpaper.svg"><action name="Execute" command="ribbon-settings --page appearance --page desktop" /></item>
+    <item label="Display settings" icon="/usr/share/themes/Ribbon/openbox-3/ribbon-menu-display.svg"><action name="Execute" command="ribbon-settings --page display" /></item>
+    <item label="Settings" icon="/usr/share/themes/Ribbon/openbox-3/ribbon-menu-settings.svg"><action name="Execute" command="ribbon-settings" /></item>
+    <separator />
+    <item label="System monitor" icon="/usr/share/themes/Ribbon/openbox-3/ribbon-menu-monitor.svg"><action name="Execute" command="ribbon-monitor" /></item>
+  </menu>
+</openbox_menu>

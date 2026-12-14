@@ -1,0 +1,21 @@
+# python3-pefile: reads and writes PE files; fwupd-efi's build makes its EFI program into one with it. Its modules
+# only. Checksum: Void's.
+name=python3-pefile
+kit=com.github.erocarrera.pefile
+version=2024.8.26
+revision=1
+summary="Portable Executable file reader for Python"
+license="MIT"
+source="https://files.pythonhosted.org/packages/source/p/pefile/pefile-2024.8.26.tar.gz"
+sha256="3ff6c5d8b43e8c37bb6e6dd5085658d658a7a0bdcd20b6a07b1fcfc1c4e9d632"
+srcdir="pefile-2024.8.26"
+needs="org.python.python"
+build_needs="org.gnu.bash org.gnu.coreutils org.gnu.findutils org.python.python"
+
+stage() {
+	site=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
+	mkdir -p "$DESTDIR$site"
+	cp pefile.py peutils.py "$DESTDIR$site/"
+	cp -R ordlookup "$DESTDIR$site/"
+	find "$DESTDIR$site" -name __pycache__ -prune -exec rm -rf {} +
+}

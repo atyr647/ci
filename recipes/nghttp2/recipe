@@ -1,0 +1,22 @@
+# nghttp2: HTTP/2 framing for curl. The library only (its tools and HTTP/3 need more than Ribbon has). Checksum: Void's.
+name=nghttp2
+kit=org.nghttp2.nghttp2
+version=1.70.0
+revision=1
+summary="HTTP/2 in C"
+license="MIT"
+source="https://github.com/nghttp2/nghttp2/releases/download/v1.70.0/nghttp2-1.70.0.tar.xz"
+sha256="e05cb1388eaca3830aded4ccf20044b6e1ac1a61411dcca11b0437c4285c8bc2"
+srcdir="nghttp2-1.70.0"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--enable-lib-only --disable-static
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

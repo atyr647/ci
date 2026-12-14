@@ -1,0 +1,22 @@
+# opus: Opus audio (libsndfile's Ogg Opus, PipeWire's Opus Bluetooth codec, calls). Checksum: Void's.
+name=opus
+kit=org.opus-codec.opus
+version=1.6.1
+revision=1
+summary="The Opus audio codec"
+license="BSD-3-Clause"
+source="https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz"
+sha256="6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1"
+srcdir="opus-1.6.1"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--disable-static --disable-doc --enable-custom-modes
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

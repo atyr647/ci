@@ -1,0 +1,98 @@
+# build/install/packages - what each of Ribbon's own packages is (decision 219, "void"): one line per field,
+#   PACKAGE FIELD VALUE...
+# A field given on several lines is their values joined by spaces (needs, build_needs, source).
+#   version, revision   the package's version; revision the number build/kits/ribbon-kits.sh puts after it
+#                       (VERSION_REVISION; the recipes take theirs from git instead, decision 203)
+#   summary, license    as the kit says them
+#   needs               what it needs at run time: a recipe's name (recipes/NAME, its kit; Ribbon's own packages are
+#                       recipes too), or flathub:APP-ID for what Ribbon takes from Flathub (decision 186)
+#   build_needs         what build/install/build.sh needs to build it, beside the common tools: recipes' names
+#   source NAME SHA256 URL   a third-party file the manifest takes (@dist/NAME), checked against SHA256
+# build/kits/ribbon-recipes.sh writes recipes/PACKAGE from this file and the manifest; build/kits/ribbon-kits.sh,
+# build/install/build.sh and build/install/deps.sh read it too (with build/install/deps.map, what each need is for).
+ribbon-base       version      0.1.0
+ribbon-base       revision     1
+ribbon-base       summary      Ribbon OS base system
+ribbon-base       license      MIT
+ribbon-base       needs        apparmor base-files bash bash-completion btrfs-progs chrony coreutils cronie cryptsetup dash
+ribbon-base       needs        diffutils dosfstools dracut e2fsprogs efibootmgr ethtool eudev exfatprogs f2fs-tools file
+ribbon-base       needs        findutils fwupd gawk gcc glibc grep gzip iana-etc iproute2 iputils iw kbd kernel kmod less
+ribbon-base       needs        limine linux-firmware lvm2 man-pages mandoc ncurses networkmanager nftables ntfs-3g nvi pciutils
+ribbon-base       needs        procps-ng ribbon-dinit ribbon-tools sed shadow smartmontools snapper sof-firmware sudo tar
+ribbon-base       needs        traceroute tzdata usbutils util-linux which wpa_supplicant xfsprogs
+
+ribbon-desktop    version      0.1.0
+ribbon-desktop    revision     1
+ribbon-desktop    summary      Ribbon OS desktop: the Ribbon shell (Tcl/Tk) on labwc (Wayland)
+ribbon-desktop    license      MIT
+ribbon-desktop    needs        adwaita-icon-theme alsa-ucm-conf bluez brightnessctl conky dconf desktop-file-utils ffmpeg
+ribbon-desktop    needs        firefox flatpak font-dejavu font-inter font-jetbrains-mono font-noto-emoji font-noto-sans foot
+ribbon-desktop    needs        gnome-keyring greetd grim gsettings-desktop-schemas hwdata iio-sensor-proxy intel-media-driver
+ribbon-desktop    needs        kanshi labwc libarchive libdisplay-info libva-intel-driver linux-firmware mesa mpv
+ribbon-desktop    needs        networkmanager papirus-icon-theme pipewire playerctl polkit pulseaudio ribbon-base ribbon-kit
+ribbon-desktop    needs        rtkit setxkbmap shared-mime-info slurp sof-firmware swayidle swaylock tcl-unix-extra
+ribbon-desktop    needs        tcl-unix-sockets tcltls tk tkdnd udisks2 upower util-linux wireless-regdb wireplumber
+ribbon-desktop    needs        wl-clipboard wlopm wlr-randr wlroots wtype xdg-desktop-portal xdg-desktop-portal-gtk
+ribbon-desktop    needs        xdg-desktop-portal-wlr xdg-user-dirs xdg-utils xrdb xwayland
+ribbon-desktop    build_needs  cairo ffmpeg libglvnd libva libx11 libxext libxkbcommon libxrender pkgconf python3-fonttools tcl
+ribbon-desktop    build_needs  tk vulkan-headers wayland wayland-protocols xorgproto
+ribbon-desktop    source       SpaceGrotesk-wght.ttf acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72 https://raw.githubusercontent.com/google/fonts/86aced91de05cd4f96a06838124cca45be337b2b/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf
+ribbon-desktop    source       SpaceGrotesk-OFL.txt 564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72 https://raw.githubusercontent.com/google/fonts/86aced91de05cd4f96a06838124cca45be337b2b/ofl/spacegrotesk/OFL.txt
+
+ribbon-dinit      version      0.1.0
+ribbon-dinit      revision     1
+ribbon-dinit      summary      Ribbon OS init: dinit early boot, core services, the boot's own tools
+ribbon-dinit      license      MIT, CC0-1.0
+ribbon-dinit      needs        dbus dinit elogind eudev gawk iproute2 kmod procps-ng shadow turnstile util-linux
+
+ribbon-gaming     version      0.1.0
+ribbon-gaming     revision     2
+ribbon-gaming     summary      Ribbon OS gaming: Steam, gamescope Game Mode, tuned defaults
+ribbon-gaming     license      MIT
+ribbon-gaming     needs        flathub:com.github.Matoking.protontricks flathub:com.valvesoftware.Steam
+ribbon-gaming     needs        flathub:com.vysp3r.ProtonPlus flathub:net.lutris.Lutris
+ribbon-gaming     needs        flathub:org.freedesktop.Platform.VulkanLayer.MangoHud
+ribbon-gaming     needs        flathub:org.freedesktop.Platform.VulkanLayer.vkBasalt gamemode gamescope git ribbon-desktop scx
+ribbon-gaming     needs        vulkan-loader xdg-utils
+
+ribbon-installer  version      0.1.0
+ribbon-installer  revision     1
+ribbon-installer  summary      Ribbon OS installer: the Tcl/Tk installer and ribbon-install (btrfs, ZFS, bcachefs)
+ribbon-installer  license      MIT
+ribbon-installer  needs        dialog font-dejavu font-inter fontconfig gptfdisk hivex ntfs-3g parted ribbon-desktop
+ribbon-installer  needs        ribbon-tools rsync tcl tk
+
+ribbon-kit        version      0.1.0
+ribbon-kit        revision     2
+ribbon-kit        summary      Ribbon OS kit: find, grab, check, toss, list, info, mend, pack and run kits
+ribbon-kit        license      MIT
+ribbon-kit        needs        bubblewrap coreutils curl dbus erofs-utils minisign mk4tcl mkkitfs tcl tcl-unix-extra util-linux
+ribbon-kit        needs        xdg-dbus-proxy
+
+ribbon-tools      version      0.1.0
+ribbon-tools      revision     1
+ribbon-tools      summary      Ribbon OS tools: safe updates, snapshots, disk reserve, GPU, swap, drives, HDR, scheduler
+ribbon-tools      license      MIT
+ribbon-tools      needs        bash bolt btrfs-progs dracut e2fsprogs limine pciutils power-profiles-daemon ribbon-dinit
+ribbon-tools      needs        snapper util-linux
+
+mk4tcl            version      2.4.9.7
+mk4tcl            revision     1
+mk4tcl            summary      Metakit embedded database for Tcl (Mk4tcl), from Ribbon's Metakit fork
+mk4tcl            license      MIT
+mk4tcl            needs        tcl
+mk4tcl            build_needs  tcl
+
+mkkitfs           version      1.0.0
+mkkitfs           revision     1
+mkkitfs           summary      FUSE server for Ribbon kit files, one per session
+mkkitfs           license      MIT
+mkkitfs           needs        fuse3 tcl tcl-unix-sockets
+mkkitfs           build_needs  fuse3 libdeflate openssl pkgconf
+
+tcl-unix-extra    version      0.3
+tcl-unix-extra    revision     1
+tcl-unix-extra    summary      Tcl datagrams, fd passing and peer credentials for unix sockets
+tcl-unix-extra    license      MIT
+tcl-unix-extra    needs        tcl
+tcl-unix-extra    build_needs  tcl

@@ -1,0 +1,23 @@
+# libdecor: client-side window decorations for Wayland clients, drawn with Cairo and Pango; gamescope's window when it
+# runs nested on the desktop has its title bar from it. The GTK plugin is not built: labwc draws server-side
+# decorations for the clients that ask. Checksum: Void's.
+name=libdecor
+kit=org.freedesktop.libdecor
+version=0.2.5
+revision=1
+summary="Client-side decorations for Wayland clients"
+license="MIT"
+source="https://gitlab.freedesktop.org/libdecor/libdecor/-/archive/0.2.5/libdecor-0.2.5.tar.gz"
+sha256="39c109a9a7eae943ba34d18a282c447d5729f9c486c8bc05ea305e4acd341522"
+srcdir="libdecor-0.2.5"
+needs="org.gnu.glibc org.freedesktop.wayland org.freedesktop.dbus org.gnome.pango org.cairographics.cairo"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.freedesktop.wayland org.freedesktop.wayland-protocols org.freedesktop.dbus org.gnome.pango org.cairographics.cairo org.x.xorgproto"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Ddemo=false -Dgtk=disabled -Ddbus=enabled
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

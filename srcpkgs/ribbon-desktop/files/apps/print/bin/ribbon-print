@@ -1,0 +1,4 @@
+#!/bin/sh
+# ribbon-print - Print (Tcl/Tk, /usr/lib/ribbon/print): ribbon-print FILE [TITLE]. The ⋯ menus of Notes, the editor and
+# the image viewer open it; it prints through CUPS (lp).
+exec wish -encoding utf-8 /usr/lib/ribbon/print/main.tcl -name ribbon-print -- "$@"

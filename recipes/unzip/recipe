@@ -1,0 +1,34 @@
+# unzip: Info-ZIP's UnZip, zipinfo and funzip; Firefox's build unpacks with it, and kit-build unpacks a recipe's .zip
+# source with it. Debian's maintained 6.0 (its source and patch series, the security fixes among them, checked against
+# the sha256 in Debian's signed unzip_6.0-32.dsc), built with the definitions Debian builds it with: UTF-8 names,
+# large files, bzip2.
+name=unzip
+kit=org.debian.unzip
+version=6.0
+revision=1
+summary="Info-ZIP's extractor for .zip archives"
+license="Info-ZIP"
+source="https://deb.debian.org/debian/pool/main/u/unzip/unzip_6.0.orig.tar.gz https://deb.debian.org/debian/pool/main/u/unzip/unzip_6.0-32.debian.tar.xz"
+sha256="036d96991646d0449ed0aa952e4fbe21b476ce994abc276e49d30e686708bd37 b84bd393d0ff68740a013b9f82d4538cefaa6f293ae2741c143d0feff2a136f4"
+srcdir="unzip60"
+needs="org.gnu.glibc org.sourceware.bzip2"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz org.gnu.patch org.sourceware.bzip2"
+
+build() {
+	# Debian's patch series, in its order
+	grep -v '^#' ../debian/patches/series | while read -r p; do
+		[ -n "$p" ] || continue
+		patch -p1 -s < "../debian/patches/$p" || exit 1
+	done || exit 1
+	make -f unix/Makefile D_USE_BZ2=-DUSE_BZIP2 L_BZ2=-lbz2 CC=cc LF2="${LDFLAGS:-}" \
+		CF="${CFLAGS:--O2} -Wall -I. -DACORN_FTYPE_NFS -DWILD_STOP_AT_DIR -DLARGE_FILE_SUPPORT -DUNICODE_SUPPORT \
+-DUNICODE_WCHAR -DUTF8_MAYBE_NATIVE -DNO_LCHMOD -DDATE_FORMAT=DF_YMD -DUSE_BZIP2 -DIZ_HAVE_UXUIDGID -DNOMEMCPY \
+-DNO_WORKING_ISPRINT" unzips
+}
+
+stage() {
+	make -f unix/Makefile install prefix="$DESTDIR/usr" MANDIR="$DESTDIR/usr/share/man/man1"
+	# zipinfo is unzip under another name (Debian's hard link)
+	rm -f "$DESTDIR/usr/bin/zipinfo"
+	ln "$DESTDIR/usr/bin/unzip" "$DESTDIR/usr/bin/zipinfo"
+}

@@ -1,0 +1,29 @@
+# chrony: the clock from the internet (Ribbon's chronyd service; Settings → Date and time turns it on and off), keeping
+# the hardware clock in step. Ribbon's chrony.conf: the public pool, the drift in /var/lib/chrony; its socket and pid in
+# /run/chrony. With NTS (GnuTLS and Nettle: authenticated time from servers that offer it); without seccomp filtering
+# and chronyc's line editing.
+# Checksum: Void's.
+name=chrony
+kit=org.chrony-project.chrony
+version=4.9
+revision=3
+summary="Keeps the clock set from the internet"
+license="GPL-2.0-only"
+source="https://chrony-project.org/releases/chrony-4.9.tar.gz"
+sha256="4924c6f530105bcd5b9e9e33c48a2ae1bfd889222c8480bc41601110efc864d0"
+srcdir="chrony-4.9"
+needs="org.gnu.glibc org.kernel.libcap org.gnutls.gnutls se.lysator.nettle org.gmplib.gmp"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.kernel.libcap org.kernel.linux-headers org.gnutls.gnutls se.lysator.nettle org.gmplib.gmp org.gnu.libtasn1 net.zlib.zlib io.github.facebook.zstd"
+
+build() {
+	./configure --prefix=/usr --sbindir=/usr/bin --sysconfdir=/etc --localstatedir=/var --chronyrundir=/run/chrony \
+		--with-pidfile=/run/chrony/chronyd.pid \
+		--without-nss --without-tomcrypt --without-seccomp --without-editline
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+	install -Dm644 "$RECIPE/files/chrony.conf" "$DESTDIR/etc/chrony.conf"
+	install -dm755 "$DESTDIR/var/lib/chrony"
+}

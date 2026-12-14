@@ -1,0 +1,36 @@
+# cronie: crond and anacron (Ribbon's cronie service), accounts' crontabs through PAM, and the hourly to monthly
+# folders. crontab is setuid root, as upstream installs it. Checksum: Void's.
+name=cronie
+kit=io.github.cronie-crond.cronie
+version=1.7.2
+revision=3
+summary="Runs commands on a schedule (cron and anacron)"
+license="ISC AND BSD-3-Clause AND GPL-2.0-or-later"
+source="https://github.com/cronie-crond/cronie/releases/download/cronie-1.7.2/cronie-1.7.2.tar.gz"
+sha256="f1da374a15ba7605cf378347f96bc8b678d3d7c0765269c8242cfe5b0789c571"
+srcdir="cronie-1.7.2"
+needs="org.gnu.glibc io.github.linux-pam.linux-pam"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf io.github.linux-pam.linux-pam"
+
+build() {
+	# cronie 1.7.2 declares its error callbacks with empty parentheses, which C23 (GCC 15's default) reads as taking
+	# no arguments
+	CFLAGS="${CFLAGS:-} -std=gnu17" ./configure --prefix=/usr --sbindir=/usr/bin --sysconfdir=/etc --localstatedir=/var --with-inotify \
+		--without-selinux --with-pam --enable-anacron --enable-pie --enable-relro
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+	install -Dm644 "$RECIPE/files/crond.pam" "$DESTDIR/etc/pam.d/crond"
+	# everyone may have a crontab (an empty deny list); anacron runs the daily, weekly and monthly folders
+	install -Dm644 /dev/null "$DESTDIR/etc/cron.deny"
+	install -Dm644 contrib/anacrontab "$DESTDIR/etc/anacrontab"
+	install -Dm644 contrib/0hourly "$DESTDIR/etc/cron.d/0hourly"
+	install -Dm755 contrib/0anacron "$DESTDIR/etc/cron.hourly/0anacron"
+	install -d "$DESTDIR/etc/cron.daily" "$DESTDIR/etc/cron.weekly" "$DESTDIR/etc/cron.monthly"
+	# crontab writes the account's table into the spool, root's (made at boot from the state line: without it crond
+	# found no /var/spool/cron and nobody's crontab ran)
+	chmod 4755 "$DESTDIR/usr/bin/crontab"
+	install -dm700 "$DESTDIR/var/spool/cron"
+}

@@ -1,0 +1,47 @@
+# elogind: logind without systemd: seats, sessions and who may use which device (ACLs through uaccess), suspend,
+# hibernate and power-off asked for over D-Bus, and the inhibitors. Configured as Void's elogind, where Ribbon's
+# services were written (/usr/libexec/elogind, its own cgroup controller in a legacy hierarchy, user processes not
+# killed at logout, the power commands Ribbon's dinit kit brings); libsystemd.pc and include/systemd as names for it.
+# Without translations, manual pages, SELinux, SMACK and audit. Its source came through the CI repository's
+# ribbon-sources workflow (decision 175); checksum: Void's.
+name=elogind
+kit=io.github.elogind.elogind
+version=252.39
+revision=1
+summary="Seats, sessions and power (logind)"
+license="GPL-2.0-or-later AND LGPL-2.1-or-later"
+source="https://github.com/elogind/elogind/archive/v252.39.tar.gz"
+distfile="elogind-252.39.tar.gz"
+sha256="5789c9d483dc236fbf72143dc9989329c399b6a507892c160b3c5852913123d5"
+srcdir="elogind-252.39"
+needs="org.gnu.glibc org.kernel.libcap org.kernel.util-linux io.github.eudev-project.eudev io.github.besser82.libxcrypt io.github.linux-pam.linux-pam org.nongnu.acl org.freedesktop.dbus"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnu.gperf org.gnu.m4 com.palletsprojects.jinja2 com.palletsprojects.markupsafe org.kernel.libcap org.kernel.util-linux io.github.eudev-project.eudev io.github.besser82.libxcrypt io.github.linux-pam.linux-pam org.nongnu.acl org.nongnu.attr org.kernel.linux-headers"
+
+build() {
+	# the client library's system bus is /run/dbus/system_bus_socket, where the dbus kit listens; meson.build asks
+	# whether the build root's /var/run is a link, which in a kit build root it is not
+	sed -i "s|^varrunissymllink = .*|varrunissymllink = true|" meson.build
+	grep -q '^varrunissymllink = true$' meson.build || return 1
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=libexec --sbindir=bin --sysconfdir=/etc \
+		--localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload -Dmode=release -Dsplit-usr=false \
+		-Drootlibdir=/usr/lib -Drootlibexecdir=/usr/libexec/elogind -Dcgroup-controller=elogind \
+		-Ddefault-hierarchy=legacy \
+		-Ddefault-kill-user-processes=false -Dhalt-path=/usr/bin/halt -Dpoweroff-path=/usr/bin/poweroff \
+		-Dreboot-path=/usr/bin/reboot -Dkexec-path=/usr/bin/kexec -Dnologin-path=/usr/bin/nologin \
+		-Dpamlibdir=/usr/lib/security -Dpamconfdir=/etc/pam.d -Dpam=true -Dacl=true -Dpolkit=true -Dutmp=true \
+		-Dselinux=false -Dsmack=false -Daudit=false -Ddbus=false -Dman=false -Dhtml=false -Dtranslations=false \
+		-Dtests=false
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+	ln -s libelogind.pc "$DESTDIR/usr/lib/pkgconfig/libsystemd.pc"
+	ln -s libelogind.pc "$DESTDIR/usr/lib/pkgconfig/libsystemd-logind.pc"
+	ln -s elogind "$DESTDIR/usr/include/systemd"
+	install -m644 src/systemd/sd-id128.h src/systemd/_sd-common.h "$DESTDIR/usr/include/"
+	install -Dm755 "$RECIPE/files/elogind.wrapper" "$DESTDIR/usr/libexec/elogind/elogind.wrapper"
+	install -d "$DESTDIR/usr/lib/dracut/dracut.conf.d"
+	echo 'install_items+=" /usr/libexec/elogind/elogind-uaccess-command "' > "$DESTDIR/usr/lib/dracut/dracut.conf.d/elogind.conf"
+}

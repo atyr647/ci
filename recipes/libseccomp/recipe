@@ -1,0 +1,23 @@
+# libseccomp: system-call filters (Flatpak's sandbox, through bubblewrap). Its source (a GitHub tag archive, so
+# autogen.sh makes configure) came through the CI repository's ribbon-sources workflow (decision 175); checksum:
+# Void's.
+name=libseccomp
+kit=io.github.seccomp.libseccomp
+version=2.6.2
+revision=1
+summary="High level interface to the Linux kernel's syscall filtering"
+license="LGPL-2.1-only"
+source="https://github.com/seccomp/libseccomp/archive/v2.6.2.tar.gz"
+distfile="libseccomp-2.6.2.tar.gz"
+sha256="4e3dfa94dfc4c2aa21e5e707e5bfebc87063f2461b1d22f84e9d1ed507db7e4b"
+srcdir="libseccomp-2.6.2"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.gnu.autoconf org.gnu.automake org.gnu.libtool org.gnu.m4 org.gnu.gperf org.kernel.linux-headers"
+
+build() {
+	sh autogen.sh
+	./configure --prefix=/usr --libdir=/usr/lib --disable-static
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

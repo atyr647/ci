@@ -1,0 +1,25 @@
+# mkkitfs: the FUSE server for .kit files (docs/MKKITFS.md): mkkitfs (C++, the data path, with Metakit's C++ library
+# compiled in from the owner's fork), kit-swapmount (ribbon-kit's view switch), mkkitfsd and the Tcl package mkkitfs
+# (the session server). Ribbon's own source, srcpkgs/mkkitfs/files (files/ here links to it); Metakit's from the
+# same commit archive as mk4tcl, which comes through the CI repository (decision 175); checksum the xbps template's.
+name=mkkitfs
+kit=org.ribbon.mkkitfs
+version=1.0.0
+revision=1
+summary="FUSE server for Ribbon kit files"
+license="MIT"
+source="https://github.com/atyr647/metakit/archive/bfab99245cc381b961bdf483997d2c5a5595309d.tar.gz"
+sha256="e49d7448221b5a666a53fd8f4c6aba2af420bb1409c69314507b67e4ffc4d118"
+distfile="metakit-bfab99245cc381b961bdf483997d2c5a5595309d.tar.gz"
+srcdir="metakit-bfab99245cc381b961bdf483997d2c5a5595309d"
+needs="org.gnu.glibc org.gnu.gcc io.github.libfuse.fuse3 io.github.ebiggers.libdeflate org.openssl.openssl org.tcl-lang.tcl org.tcl-lang.unix-sockets"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf io.github.libfuse.fuse3 io.github.ebiggers.libdeflate org.openssl.openssl"
+
+build() {
+	make -C "$RECIPE/files" METAKIT="$PWD" O="$PWD/mkkitfs-build" -j"$JOBS"
+}
+
+stage() {
+	make -C "$RECIPE/files" O="$PWD/mkkitfs-build" DESTDIR="$DESTDIR" install
+	install -Dm644 "$RECIPE/files/LICENSE" "$DESTDIR/usr/share/licenses/mkkitfs/LICENSE"
+}

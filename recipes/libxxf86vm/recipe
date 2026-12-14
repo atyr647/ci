@@ -1,0 +1,19 @@
+# libxxf86vm: the XFree86-VidModeExtension client library; Mesa's GLX uses it. Checksum: Void's.
+name=libxxf86vm
+kit=org.x.libxxf86vm
+version=1.1.7
+revision=1
+summary="The XFree86 video mode extension"
+license="MIT"
+source="https://www.x.org/releases/individual/lib/libXxf86vm-1.1.7.tar.xz"
+sha256="ae50c0f669e0af5a67cc4cd0f54f21d64a64d2660af883e80e95d3fe51b945d8"
+srcdir="libXxf86vm-1.1.7"
+needs="org.gnu.glibc org.x.libx11 org.x.libxext"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.x.xorgproto org.x.libx11 org.x.libxext"
+
+build() {
+	./configure --prefix=/usr --disable-static
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

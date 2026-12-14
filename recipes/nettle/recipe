@@ -1,0 +1,19 @@
+# nettle: the low-level cryptography GnuTLS is built on (and chrony's NTS keys). Checksum: Void's.
+name=nettle
+kit=se.lysator.nettle
+version=3.10.2
+revision=1
+summary="A low-level cryptographic library"
+license="LGPL-3.0-or-later OR GPL-2.0-or-later"
+source="https://ftp.gnu.org/gnu/nettle/nettle-3.10.2.tar.gz"
+sha256="fe9ff51cb1f2abb5e65a6b8c10a92da0ab5ab6eaf26e7fc2b675c45f1fb519b5"
+srcdir="nettle-3.10.2"
+needs="org.gnu.glibc org.gmplib.gmp"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.gnu.m4 org.gmplib.gmp"
+
+build() {
+	./configure --prefix=/usr --libdir=/usr/lib --enable-shared --disable-static --disable-documentation
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

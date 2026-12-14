@@ -1,0 +1,20 @@
+# man-pages: the Linux manual pages (sections 2, 3, 4, 5, 7: system calls, the C library, devices, files, overviews).
+# Pages another kit brings are left to it. Checksum: Void's.
+name=man-pages
+kit=org.kernel.man-pages
+version=6.17
+revision=1
+summary="The Linux manual pages (system calls, C library, files)"
+license="GPL-2.0-or-later AND BSD-3-Clause AND MIT"
+source="https://cdn.kernel.org/pub/linux/docs/man-pages/man-pages-6.17.tar.xz"
+sha256="d18f21a602b09778a5a9096bf1be8441b7733e998150474accf703d165f4ebf4"
+srcdir="man-pages-6.17"
+build_needs="org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.findutils"
+
+stage() {
+	make -R install prefix=/usr DESTDIR="$DESTDIR"
+	cd "$DESTDIR/usr/share/man"
+	# pages other kits bring: shadow's, tzdata's, mandoc's, libxcrypt's
+	rm -f man5/passwd.5 man3/getspnam.3 man5/tzfile.5 man8/zdump.8 man8/tzselect.8 man8/zic.8
+	rm -f man7/man.7 man3/crypt.3 man3/crypt_r.3
+}

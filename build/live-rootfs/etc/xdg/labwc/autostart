@@ -1,0 +1,5 @@
+# Ribbon live ISO: offer the installer. labwc runs this beside Ribbon's own autostart (--merge-config, /etc/xdg is in
+# ribbon-session's XDG_CONFIG_DIRS); postinstall's live-cleanup removes it from an installed system.
+# What it says goes to installer.log beside the session's log (the stick's RIBBON-REPORT.TXT carries both).
+[ -e /etc/ribbon/live ] && mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/ribbon" &&
+	ribbon-installer-launch > "${XDG_STATE_HOME:-$HOME/.local/state}/ribbon/installer.log" 2>&1 &

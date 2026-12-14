@@ -1,0 +1,18 @@
+#!/bin/sh
+# Start the Ribbon installer (Tcl/Tk) from the live session, as the live
+# user. Only its backend (ribbon-install-probe, ribbon-install) runs as root,
+# through sudo or pkexec; passwords reach it on stdin, never on disk.
+# One installer at a time: a second start just brings nothing up.
+lock=${XDG_RUNTIME_DIR:-/tmp}/ribbon-installer.lock
+exec 9>"$lock"
+if command -v flock >/dev/null 2>&1 && ! flock -n 9; then
+	exit 0
+fi
+# What it says goes to installer.log beside the session's log (the stick's RIBBON-REPORT.TXT carries it), however it
+# was started (the live autostart sends it there already; the desktop's "Install Ribbon" card does not); a terminal
+# keeps it.
+if [ ! -t 2 ]; then
+	log=${XDG_STATE_HOME:-$HOME/.local/state}/ribbon/installer.log
+	mkdir -p "${log%/*}" && exec >>"$log" 2>&1 && echo "ribbon-installer-launch: started $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+fi
+exec wish -encoding utf-8 /usr/lib/ribbon/installer/main.tcl -name ribbon-installer "$@"

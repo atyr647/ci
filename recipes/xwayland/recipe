@@ -1,0 +1,25 @@
+# xwayland: the X server that runs X programs under a Wayland compositor (Ribbon's shell and Tk apps are X clients
+# of it). With glamor (X programs drawn on the GPU through Mesa, with libepoxy) and GLX (OpenGL for X programs, through
+# libglvnd); without XDMCP, secure RPC, libei,
+# libdecor, Xvfb, the docs and SELinux (each named off). Its keymaps come from xkbcomp and xkeyboard-config.
+name=xwayland
+kit=org.x.xwayland
+version=24.1.15
+revision=2
+summary="The X server on Wayland"
+license="MIT"
+source="https://gitlab.freedesktop.org/xorg/xserver/-/archive/xwayland-24.1.15/xserver-xwayland-24.1.15.tar.gz"
+sha256="6b2ae147becce7c5ae291b00593e73b4a0f2031f06b11c4d6b8c365019222e01"
+srcdir="xserver-xwayland-24.1.15"
+needs="org.gnu.glibc org.x.libx11 org.x.libxau org.cairographics.pixman org.x.libxkbfile org.x.libxfont2 org.x.libxcvt org.freedesktop.wayland org.freedesktop.libdrm org.x.libxshmfence org.openssl.openssl org.x.xkbcomp org.freedesktop.xkeyboard-config org.freedesktop.mesa org.freedesktop.libglvnd io.github.anholt.libepoxy"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.x.libx11 org.x.libxcb org.x.libxau org.x.xorgproto org.x.xcb-proto org.x.xtrans org.cairographics.pixman org.x.libxkbfile org.x.libxfont2 org.x.libfontenc org.freetype.freetype net.zlib.zlib org.libpng.libpng org.x.libxcvt org.freedesktop.wayland org.freedesktop.wayland-protocols org.freedesktop.libdrm org.x.libxshmfence org.openssl.openssl org.sourceware.libffi io.github.libexpat.expat org.x.xkbcomp org.freedesktop.xkeyboard-config org.freedesktop.mesa org.freedesktop.libglvnd io.github.anholt.libepoxy"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		-Dglamor=true -Dglx=true -Dxwayland_ei=false -Dxvfb=false -Dxdmcp=false -Dxdm-auth-1=false -Dsecure-rpc=false \
+		-Dlibdecor=false -Ddocs=false -Ddevel-docs=false -Dsha1=libcrypto -Dxselinux=false -Dlibunwind=false \
+		-Dxkb_dir=/usr/share/X11/xkb -Dxkb_output_dir=/var/lib/xkb -Ddefault_font_path=/usr/share/fonts/X11/misc,built-ins
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

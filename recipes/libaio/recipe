@@ -1,0 +1,24 @@
+# libaio: the kernel's asynchronous I/O; LVM's dmeventd uses it. Checksum: Void's.
+name=libaio
+kit=org.debian.libaio
+version=0.3.113
+revision=1
+summary="Linux asynchronous I/O"
+license="LGPL-2.1-or-later"
+source="https://deb.debian.org/debian/pool/main/liba/libaio/libaio_0.3.113.orig.tar.gz"
+distfile="libaio_0.3.113.orig.tar.gz"
+sha256="2c44d1c5fd0d43752287c9ae1eb9c023f04ef848ea8d4aafa46e9aedb678200b"
+srcdir="libaio-0.3.113"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf"
+
+build() {
+	# its system call stubs run without the stack protector's setup, as upstream and Void build them
+	# from the environment: the Makefile adds -I. and -fPIC to CFLAGS, which a command-line CFLAGS would replace
+	CFLAGS="$CFLAGS -fno-stack-protector" make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" prefix=/usr install
+	rm -f "$DESTDIR/usr/lib/libaio.a"
+}

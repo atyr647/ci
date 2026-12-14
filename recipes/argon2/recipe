@@ -1,0 +1,21 @@
+# argon2: the memory-hard password hash LUKS2 keys are derived with (cryptsetup). Built for any x86-64 (no
+# -march=native). Its source came through the CI repository's ribbon-sources workflow (decision 175). Checksum: Void's.
+name=argon2
+kit=net.password-hashing.argon2
+version=20190702
+revision=1
+summary="The Argon2 password hash"
+license="CC0-1.0 OR Apache-2.0"
+source="https://github.com/P-H-C/phc-winner-argon2/archive/20190702.tar.gz"
+distfile="argon2-20190702.tar.gz"
+sha256="daf972a89577f8772602bf2eb38b6a3dd3d922bf5724d45e7f9589b5e830442c"
+srcdir="phc-winner-argon2-20190702"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf"
+
+build() { make -j"$JOBS" OPTTARGET=none LIBRARY_REL=lib; }
+
+stage() {
+	make OPTTARGET=none LIBRARY_REL=lib PREFIX=/usr DESTDIR="$DESTDIR" install
+	rm -f "$DESTDIR/usr/lib/libargon2.a"
+}

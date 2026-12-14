@@ -1,0 +1,84 @@
+# firefox: Mozilla Firefox, built with clang and lld from the llvm and lld kits, Rust from the rust kit, Node.js and
+# cbindgen. GTK 3 with Wayland and X11, PulseAudio's client library (PipeWire answers it) and ALSA for sound, D-Bus.
+# The system's libffi, libjpeg-turbo, zlib and pixman; NSS, NSPR, libevent, libvpx, libwebp and the rest are
+# Firefox's own copies. No WebAssembly sandbox for its libraries (it needs a wasi-sdk), no crash reporter or updater
+# (kits update it), no tests, no debug symbols, no Mozilla location key. Official branding, as the distributions
+# build it. Checksum Void's.
+name=firefox
+kit=org.mozilla.firefox
+version=162.0
+revision=1
+summary="Web browser"
+license="MPL-2.0"
+source="https://archive.mozilla.org/pub/firefox/releases/162.0/source/firefox-162.0.source.tar.xz"
+sha256="a153aa09209517df35a7adf2c74a2b91d10f0a7f39603387e6cd926c3074d635"
+srcdir="firefox-162.0"
+needs="org.gnu.glibc org.gnu.gcc org.gnome.gtk3 org.gnome.glib org.gnome.pango org.cairographics.cairo org.gnome.gdk-pixbuf org.gnome.at-spi2-core org.freedesktop.fontconfig org.freetype.freetype org.freedesktop.dbus org.freedesktop.wayland org.xkbcommon.libxkbcommon org.x.libx11 org.x.libxcb org.x.libxext org.x.libxfixes org.x.libxrandr org.x.libxcomposite org.x.libxcursor org.x.libxdamage org.x.libxi org.x.libxrender org.alsa-project.alsa-lib org.freedesktop.pulseaudio org.sourceware.libffi org.libjpeg-turbo.libjpeg-turbo net.zlib.zlib org.cairographics.pixman org.freedesktop.hicolor-icon-theme"
+build_needs="org.gnu.gcc org.gnu.binutils org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.gnu.m4 org.gnu.which org.perl.perl org.python.python org.python.modules org.llvm.llvm org.llvm.lld org.rust-lang.rust org.nodejs.nodejs org.mozilla.cbindgen us.nasm.nasm org.gnome.gtk3 org.gnome.glib org.gnome.pango org.cairographics.cairo org.gnome.gdk-pixbuf org.gnome.at-spi2-core org.freedesktop.dbus org.freedesktop.wayland org.freedesktop.wayland-protocols org.xkbcommon.libxkbcommon org.x.xorgproto org.x.libx11 org.x.libxcb org.x.libxext org.x.libxfixes org.x.libxrandr org.x.libxcomposite org.x.libxcursor org.x.libxdamage org.x.libxi org.x.libxrender org.x.libice org.x.libsm org.alsa-project.alsa-lib org.freedesktop.pulseaudio org.sourceware.libffi org.libjpeg-turbo.libjpeg-turbo net.zlib.zlib org.cairographics.pixman org.freedesktop.libdrm org.freedesktop.libglvnd org.freedesktop.mesa org.debian.unzip"
+
+# mach's environment, the same in build and stage: its state inside the work tree, only the Python packages
+# Firefox vendors, no network
+moz_env() {
+	export MOZBUILD_STATE_PATH="$PWD/../mozbuild" MACH_BUILD_PYTHON_NATIVE_PACKAGE_SOURCE=none MOZ_NOSPAM=1
+	export MOZCONFIG="$PWD/.mozconfig" CC=clang CXX=clang++ AR=llvm-ar NM=llvm-nm RANLIB=llvm-ranlib
+	export HOST_CC=clang HOST_CXX=clang++ CFLAGS=-O2 CXXFLAGS=-O2 LDFLAGS=-Wl,-rpath=/usr/lib/firefox
+	unset HOST_CFLAGS HOST_CXXFLAGS
+	export MOZ_BUILD_DATE=$(date -u -d "@${SOURCE_DATE_EPOCH:-0}" +%Y%m%d%H%M%S)
+}
+
+build() {
+	cat >.mozconfig <<M
+ac_add_options --prefix=/usr
+ac_add_options --libdir=/usr/lib
+ac_add_options --enable-application=browser
+ac_add_options --enable-default-toolkit=cairo-gtk3-wayland
+ac_add_options --enable-linker=lld
+ac_add_options --disable-bootstrap
+ac_add_options --with-libclang-path=/usr/lib
+ac_add_options --enable-official-branding
+ac_add_options --enable-release
+ac_add_options --enable-hardening
+ac_add_options --enable-optimize=-O2
+ac_add_options --enable-path-remapping=c,rust
+ac_add_options --disable-cargo-incremental
+ac_add_options --disable-tests
+ac_add_options --disable-crashreporter
+ac_add_options --disable-updater
+ac_add_options --disable-install-strip
+ac_add_options --disable-strip
+ac_add_options --disable-profiling
+ac_add_options --disable-debug
+ac_add_options --disable-debug-symbols
+ac_add_options --disable-elf-hack
+ac_add_options --without-wasm-sandboxed-libraries
+ac_add_options --with-system-ffi
+ac_add_options --with-system-jpeg
+ac_add_options --with-system-zlib
+ac_add_options --enable-system-pixman
+ac_add_options --with-unsigned-addon-scopes=app,system
+ac_add_options --allow-addon-sideload
+ac_add_options --enable-dbus
+ac_add_options --disable-audio-backends
+ac_add_options --enable-alsa
+ac_add_options --enable-pulseaudio
+mk_add_options MOZ_OBJDIR=$PWD/obj
+mk_add_options MOZ_MAKE_FLAGS=-j$JOBS
+M
+	moz_env
+	./mach build
+}
+
+stage() {
+	moz_env
+	DESTDIR="$DESTDIR" ./mach install || return 1
+	touch "$DESTDIR/usr/lib/firefox/is-packaged-app"
+	install -Dm644 "$RECIPE/files/firefox.desktop" "$DESTDIR/usr/share/applications/firefox.desktop"
+	icons=$DESTDIR/usr/share/icons/hicolor
+	for i in 16 22 24 32 48 128 256; do
+		install -Dm644 "browser/branding/official/default$i.png" "$icons/${i}x$i/apps/firefox.png"
+	done
+	install -Dm644 browser/branding/official/content/about-logo.svg "$icons/scalable/apps/firefox.svg"
+	# no development files
+	rm -rf "$DESTDIR/usr/include" "$DESTDIR/usr/lib/firefox-devel" "$DESTDIR/usr/share/idl"
+	ln -sf firefox "$DESTDIR/usr/lib/firefox/firefox-bin"
+}

@@ -1,0 +1,162 @@
+#!/bin/sh
+# live-report - the live system's report of what it found, written to the stick itself: RIBBON-REPORT.TXT on its FAT
+# partition (RIBBON-EFI), which any computer can read, a Mac or Windows PC included. It says what the hardware is and
+# what took it (USB devices and their drivers, input devices, kernel messages of warning and worse), and what the
+# session said (its log, the installer's log), so that a keyboard that does nothing or an installer that does not
+# open can be found out from another computer. It holds no passwords, no Wi-Fi keys and no files of the person's.
+# The live system's service (etc/dinit.d/ribbon-live-report) runs it once the session is up, again after 3, 10 and
+# 30 minutes (what the person tried in between is then in it), and each time replaces the file. It stops at once on
+# an installed system: postinstall's live-cleanup removes it, and without /etc/ribbon/live it does nothing.
+#   live-report           as the service does
+#   live-report --once    one report now (from a terminal on the live system: sudo /etc/kit-image/live-report --once)
+#   live-report --print   the report on standard output, written nowhere
+#   live-report --count   count key presses (below) until the devices end; tests use it
+[ -e "${RIBBON_LIVE_MARKER:-/etc/ribbon/live}" ] || exit 0
+U=${RIBBON_LIVE_USER:-anon}
+H=${RIBBON_LIVE_HOME:-$(getent passwd "$U" | cut -d: -f6)}; H=${H:-/home/$U}
+NAME=RIBBON-REPORT.TXT
+INPUT=${RIBBON_REPORT_INPUT:-/dev/input}
+COUNT=${RIBBON_REPORT_COUNT_DIR:-/run/ribbon/report-input}
+
+section() { printf '\n==== %s\n' "$*"; }
+# a file's contents, at most N lines from its end
+tailf() { [ -r "$1" ] && tail -n "${2:-200}" "$1"; }
+
+report() {
+	printf 'Ribbon live report, %s (up %s s)\n' "$(date -u '+%Y-%m-%d %H:%M:%S UTC')" "$(cut -d. -f1 /proc/uptime)"
+	printf 'kernel %s; command line: %s\n' "$(uname -r)" "$(cat /proc/cmdline)"
+	[ -r /sys/class/dmi/id/sys_vendor ] && printf 'machine: %s %s; board: %s %s; firmware: %s\n' \
+		"$(cat /sys/class/dmi/id/sys_vendor)" "$(cat /sys/class/dmi/id/product_name 2>/dev/null)" \
+		"$(cat /sys/class/dmi/id/board_vendor 2>/dev/null)" "$(cat /sys/class/dmi/id/board_name 2>/dev/null)" \
+		"$(cat /sys/class/dmi/id/bios_version 2>/dev/null)"
+	[ -d /sys/firmware/efi ] && echo "started by UEFI" || echo "started by BIOS"
+
+	section "USB devices (bus-port: vendor:product speed, name; each interface's class and driver)"
+	for d in /sys/bus/usb/devices/*; do
+		[ -r "$d/idVendor" ] || continue
+		printf '%s: %s:%s %s Mb/s, %s %s\n' "${d##*/}" "$(cat "$d/idVendor")" "$(cat "$d/idProduct")" \
+			"$(cat "$d/speed" 2>/dev/null)" "$(cat "$d/manufacturer" 2>/dev/null)" "$(cat "$d/product" 2>/dev/null)"
+		for i in "$d"/"${d##*/}":*; do
+			[ -r "$i/bInterfaceClass" ] || continue
+			drv=$(readlink "$i/driver" 2>/dev/null); drv=${drv##*/}
+			printf '    %s class %s/%s/%s driver %s\n' "${i##*/}" "$(cat "$i/bInterfaceClass")" \
+				"$(cat "$i/bInterfaceSubClass" 2>/dev/null)" "$(cat "$i/bInterfaceProtocol" 2>/dev/null)" "${drv:-none}"
+		done
+	done
+	section "HID devices and their drivers"
+	for d in /sys/bus/hid/devices/*; do
+		[ -e "$d" ] || continue
+		drv=$(readlink "$d/driver" 2>/dev/null)
+		printf '%s driver %s\n' "${d##*/}" "${drv##*/}"
+	done
+	section "input devices (/proc/bus/input/devices)"
+	cat /proc/bus/input/devices 2>/dev/null
+	section "input devices as udev sees them"
+	for e in /dev/input/event*; do
+		[ -e "$e" ] || continue
+		printf '%s %s: %s\n' "$e" "$(stat -c '%U:%G %a' "$e")" \
+			"$(udevadm info -q property -n "$e" 2>/dev/null | grep -E '^(NAME|ID_INPUT[A-Z_]*|ID_VENDOR_ID|ID_MODEL_ID|ID_SEAT|TAGS|CURRENT_TAGS)=' | tr '\n' ' ')"
+	done
+	section "key presses the kernel delivered, per device (counts only; since the report started)"
+	presses
+	section "input devices the compositor has open"
+	for p in $(pgrep -x labwc 2>/dev/null); do
+		held=
+		for fd in /proc/"$p"/fd/*; do
+			t=$(readlink "$fd" 2>/dev/null)
+			case $t in /dev/input/event*) held="$held ${t##*/}" ;; esac
+		done
+		printf 'labwc %s:%s\n' "$p" "${held:- none}"
+	done
+	section "modules loaded"
+	cut -d' ' -f1 /proc/modules | sort | tr '\n' ' '; echo
+	section "kernel: warnings and worse"
+	dmesg -l emerg,alert,crit,err,warn 2>/dev/null | tail -n 150
+	section "kernel: USB, HID and input"
+	dmesg 2>/dev/null | grep -iE 'usb|hid|input|keyboard|xhci' | tail -n 200
+	section "processes of the session"
+	ps -eo user:12,pid,etimes,args 2>/dev/null | grep -E 'labwc|wish|ribbon|greetd|seatd|elogind|udevd' | grep -v grep | cut -c1-240
+	section "the session's log ($H/.local/state/ribbon/session.log)"
+	tailf "$H/.local/state/ribbon/session.log" 300
+	section "storage controllers (PCI class: vendor:device, driver)"
+	for d in /sys/bus/pci/devices/*; do
+		cl=$(cat "$d/class" 2>/dev/null)
+		case $cl in 0x0101*|0x0104*|0x0106*|0x0107*|0x0108*) ;; *) continue ;; esac
+		drv=$(readlink "$d/driver" 2>/dev/null)
+		printf '%s %s: %s:%s driver %s\n' "${d##*/}" "$cl" "$(cat "$d/vendor")" "$(cat "$d/device")" "${drv##*/}"
+	done
+	section "disks and partitions (lsblk)"
+	lsblk -o NAME,SIZE,TYPE,TRAN,RM,RO,MODEL,FSTYPE,PARTTYPENAME,LABEL,MOUNTPOINT 2>&1
+	section "what the installer's probe found ($H/.local/state/ribbon/installer-probe.txt)"
+	tailf "$H/.local/state/ribbon/installer-probe.txt" 400
+	section "the installer's log ($H/.local/state/ribbon/installer.log)"
+	tailf "$H/.local/state/ribbon/installer.log" 300
+	section "the system's services"
+	dinitctl list 2>/dev/null
+}
+
+# Key presses per input device as the kernel delivers them: counted, never which keys. A keyboard the kernel never
+# hears from is a driver's or the hardware's problem; one it hears and the desktop does not answer is the session's.
+# Reading an event device beside the compositor takes nothing from it. An event (struct input_event, x86-64) is 24
+# bytes: the time (16), type (2), code (2) and value (4); a press is type 1 (EV_KEY) with value 1. One reader per
+# device, started for devices that appear later too (each write looks again).
+count_presses() {
+	mkdir -p "$COUNT" || return 0
+	for e in "$INPUT"/event*; do
+		[ -e "$e" ] || continue
+		n=${e##*/}
+		[ -e "$COUNT/$n" ] && continue
+		echo 0 > "$COUNT/$n"
+		tclsh /dev/stdin "$e" "$COUNT/$n" > /dev/null 2>&1 <<'TCL' &
+lassign $argv dev out
+set f [open $dev rb]
+set c 0
+while {[string length [set ev [read $f 24]]] == 24} {
+	binary scan $ev x16susuiu type code value
+	if {$type == 1 && $value == 1} {
+		incr c
+		set o [open $out w]; puts $o $c; close $o
+	}
+}
+TCL
+	done
+}
+
+presses() {
+	for c in "$COUNT"/event*; do
+		[ -e "$c" ] || continue
+		n=${c##*/}
+		printf '%s %s: %s\n' "$n" "$(cat "/sys/class/input/$n/device/name" 2>/dev/null || echo '?')" "$(cat "$c")"
+	done
+}
+
+# the stick's FAT partition, mounted for the moment of the write
+write() {
+	# the RIBBON-EFI on the disk the live system runs from (another Ribbon stick may be plugged in too)
+	disk=$(lsblk -no PKNAME "$(findmnt -no SOURCE /)" 2>/dev/null | head -n 1)
+	dev=$([ -n "$disk" ] && lsblk -lnpo PATH,LABEL "/dev/$disk" 2>/dev/null | awk '$2 == "RIBBON-EFI" { print $1; exit }')
+	[ -n "$dev" ] || dev=$(blkid -L RIBBON-EFI 2>/dev/null) || return 1
+	m=/run/ribbon/report-esp
+	mkdir -p "$m" || return 1
+	mount -t vfat -o rw,noatime "$dev" "$m" 2>/dev/null || return 1
+	tmp=$m/$NAME.new
+	if report > "$tmp" 2>&1 && mv -f "$tmp" "$m/$NAME"; then ok=0; else rm -f "$tmp"; ok=1; fi
+	sync -f "$m" 2>/dev/null || sync
+	umount "$m" 2>/dev/null || umount -l "$m"
+	return $ok
+}
+
+case ${1:-} in
+--once) write; exit ;;
+--print) report; exit 0 ;;
+--count) count_presses; wait; exit 0 ;;
+esac
+count_presses
+# once the session has had its minute to start, then later on
+sleep 60
+for wait in 120 420 1200; do
+	count_presses
+	write
+	sleep "$wait"
+done
+write

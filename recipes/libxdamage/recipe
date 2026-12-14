@@ -1,0 +1,19 @@
+# libxdamage: the X Damage extension client library; Mesa's GLX uses it. Checksum: Void's.
+name=libxdamage
+kit=org.x.libxdamage
+version=1.1.7
+revision=1
+summary="The X Damage extension"
+license="MIT"
+source="https://www.x.org/releases/individual/lib/libXdamage-1.1.7.tar.xz"
+sha256="127067f521d3ee467b97bcb145aeba1078e2454d448e8748eb984d5b397bde24"
+srcdir="libXdamage-1.1.7"
+needs="org.gnu.glibc org.x.libx11 org.x.libxfixes"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.x.xorgproto org.x.libx11 org.x.libxfixes"
+
+build() {
+	./configure --prefix=/usr --disable-static
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

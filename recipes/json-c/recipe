@@ -1,0 +1,21 @@
+# json-c: JSON objects in C; vali (kanshi's IPC) reads and writes its messages with it. Checksum: Void's.
+name=json-c
+kit=io.github.json-c.json-c
+version=0.18
+revision=1
+summary="JSON for C"
+license="MIT"
+source="https://s3.amazonaws.com/json-c_releases/releases/json-c-0.18.tar.gz"
+sha256="876ab046479166b869afc6896d288183bbc0e5843f141200c677b3e8dfb11724"
+srcdir="json-c-0.18"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.cmake.cmake io.github.michaelforney.samurai"
+
+build() {
+	cmake -S . -B build -G Ninja -DCMAKE_MAKE_PROGRAM=samu -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib -DBUILD_STATIC_LIBS=OFF -DENABLE_THREADING=ON -DDISABLE_WERROR=ON -DBUILD_TESTING=OFF \
+		-DBUILD_APPS=OFF
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" cmake --install build; }

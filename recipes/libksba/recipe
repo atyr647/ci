@@ -1,0 +1,22 @@
+# libksba: X.509 and CMS for gpgsm. Checksum Void's.
+name=libksba
+kit=org.gnupg.libksba
+version=1.9.2
+revision=1
+summary="X.509 and CMS library"
+license="LGPL-3.0-or-later OR GPL-2.0-or-later"
+source="https://www.gnupg.org/ftp/gcrypt/libksba/libksba-1.9.2.tar.bz2"
+sha256="c7e7cf0fa8c556bcd80758bf2dc842bc023fd07461ea684789029db4252c1122"
+srcdir="libksba-1.9.2"
+needs="org.gnu.glibc org.gnupg.libgpg-error"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.sourceware.bzip2 org.gnupg.libgpg-error"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib --libexecdir=/usr/lib \
+		--disable-static
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

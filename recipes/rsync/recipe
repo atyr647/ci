@@ -1,0 +1,23 @@
+# rsync: copies the live system to the disk (the installer) and backs things up; ACLs, extended attributes, lz4 and
+# zstd. Without xxHash checksums (not a kit) and the manual pages (made with cmarkgfm). Checksum: Void's.
+name=rsync
+kit=org.samba.rsync
+version=3.5.2
+revision=1
+summary="Copies and synchronises files"
+license="GPL-3.0-or-later"
+source="https://www.samba.org/ftp/rsync/src/rsync-3.5.2.tar.gz"
+sha256="a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8"
+srcdir="rsync-3.5.2"
+needs="org.gnu.glibc org.nongnu.acl org.nongnu.attr io.github.lz4.lz4 io.github.facebook.zstd org.openssl.openssl org.rpm.popt net.zlib.zlib"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.nongnu.acl org.nongnu.attr io.github.lz4.lz4 io.github.facebook.zstd org.openssl.openssl org.rpm.popt net.zlib.zlib org.perl.perl"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --sbindir=/usr/bin --libdir=/usr/lib \
+		--with-included-zlib=no --with-included-popt=no --with-rrsync --disable-xxhash --disable-md2man --disable-idn
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+}

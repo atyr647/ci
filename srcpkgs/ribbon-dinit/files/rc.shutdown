@@ -1,0 +1,4 @@
+#!/bin/sh
+# /etc/rc.shutdown: your own commands for every shutdown and reboot. dinit's shutdown hook runs this file after the
+# services have stopped, before the disks are unmounted, when it is executable. It is yours: an update of Ribbon does
+# not replace it.

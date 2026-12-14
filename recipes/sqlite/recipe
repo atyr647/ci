@@ -1,0 +1,29 @@
+# sqlite: the SQLite library (libsqlite3) and its shell, for Python's sqlite3 module and programs that store in it
+# (Tcl's sqlite3 package is its own copy, inside the tcl kit). With FTS3 to 5, R-Tree, JSON and the math functions, as
+# Void builds it, without ICU. The source zip; checksum Void's.
+name=sqlite
+kit=org.sqlite.sqlite
+version=3.54.1
+revision=1
+summary="The SQLite database library and shell"
+license="blessing"
+source="https://sqlite.org/2026/sqlite-src-3540100.zip"
+sha256="387e7f6cad4797b17848c07d453dc6606917bb356a6cfe5a3abafd38c240c71b"
+srcdir="sqlite-src-3540100/sqlite-src-3540100"
+needs="org.gnu.glibc org.gnu.readline net.zlib.zlib"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz org.tcl-lang.tcl org.gnu.readline org.gnu.ncurses net.zlib.zlib"
+
+build() {
+	CFLAGS="$CFLAGS -DSQLITE_ENABLE_DBSTAT_VTAB -DSQLITE_ENABLE_COLUMN_METADATA -DSQLITE_ENABLE_UNLOCK_NOTIFY \
+		-DSQLITE_SECURE_DELETE -DSQLITE_ENABLE_FTS3_PARENTHESIS -DSQLITE_ENABLE_FTS3_TOKENIZER=1 \
+		-DSQLITE_ENABLE_BATCH_ATOMIC_WRITE=1 -DSQLITE_USE_URI=1 -DHAVE_FDATASYNC" \
+	./configure --prefix=/usr --libdir=/usr/lib --soname=legacy --disable-static \
+		--enable-threadsafe --enable-load-extension --enable-math --enable-fts3 --enable-fts4 --enable-fts5 \
+		--enable-rtree --enable-geopoly --enable-session --enable-dbpage --enable-dbstat --disable-tcl
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+	rm -f "$DESTDIR/usr/lib/libsqlite3.a"
+}

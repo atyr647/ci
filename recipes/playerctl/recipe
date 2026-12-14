@@ -1,0 +1,24 @@
+# playerctl: the media keys and the shell's player (play, pause, next, what is playing) through MPRIS over D-Bus. Its
+# source came through the CI repository's ribbon-sources workflow (decision 175). Without introspection data and its
+# reference manual. Checksum: Void's.
+name=playerctl
+kit=io.github.altdesktop.playerctl
+version=2.4.1
+revision=1
+summary="Controls media players over MPRIS"
+license="LGPL-3.0-or-later"
+source="https://github.com/acrisci/playerctl/archive/v2.4.1.tar.gz"
+distfile="playerctl-2.4.1.tar.gz"
+sha256="75957ad5071956f563542c7557af16a57e40b4a7f66bc9b6373d022ec5eef548"
+srcdir="playerctl-2.4.1"
+needs="org.gnu.glibc org.gnome.glib"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib org.sourceware.libffi org.pcre.pcre2 net.zlib.zlib org.kernel.util-linux"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dintrospection=false -Dgtk-doc=false -Dbash-completions=false -Dzsh-completions=false
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

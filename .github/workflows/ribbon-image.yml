@@ -1,0 +1,65 @@
+name: ribbon-image
+# Ribbon OS: the test suite. Runs on every export (build/ci/export.sh in the Ribbon repository replaces this branch).
+# Results (summary, the checks' failures and log tail) are pushed to the branch ribbon-results, so that they can be
+# read without downloading artifacts. Images are not built here: Ribbon's kits, its images and their boot and install
+# tests are built from Ribbon's own recipes, in a session (build/kits/kit-set.sh, kit-image.sh, kit-usb.sh), and only
+# a release that passed them is published (build/release/publish.sh; docs/DECISIONS-DELEGATED.md 231). The Void
+# container that built the packages and the ISO here is gone with Void.
+on:
+  push:
+    branches: [ ribbon-image ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ribbon-image
+  cancel-in-progress: true
+
+jobs:
+  # tests/run.sh with every tool its steps look for (build/ci/check-tools.txt) and a Mk4tcl built from the checked
+  # Metakit tarball (KITFMT_MK4TCL), so that kit end to end and mkkitfs run (build/ci/check.sh)
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install what the checks need
+        run: sudo sh build/ci/check.sh deps
+      - name: Run the checks
+        run: sh build/ci/check.sh run out/check-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ribbon-check-results
+          path: out/check-results
+          retention-days: 3
+
+  results:
+    needs: [check]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ribbon-check-results, path: results }
+        continue-on-error: true
+      - name: Summary
+        run: |
+          mkdir -p results
+          { cat results/check-summary.txt 2>/dev/null || echo "RESULT check: no result (the check job did not finish)"; } > results/summary.txt
+          cat results/summary.txt
+      - name: Publish the results branch
+        if: always()
+        run: |
+          cd results
+          { echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; echo "revision: $(cat ../RIBBON_REVISION 2>/dev/null)"; } >> summary.txt
+          git init -q -b ribbon-results
+          git add -A
+          git -c user.name="Ribbon CI" -c user.email="noreply@anthropic.com" commit -q -m "Ribbon check run $GITHUB_RUN_NUMBER"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" ribbon-results:ribbon-results
+      - name: Verdict
+        run: |
+          grep -q "^RESULT check: ok" results/summary.txt

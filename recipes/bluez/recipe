@@ -1,0 +1,30 @@
+# bluez: bluetoothd (Ribbon's bluetoothd service; the shell's Bluetooth menu speaks to it on the system bus),
+# bluetoothctl, OBEX file transfer, game controllers (sixaxis) and the Bluetooth library. Without CUPS printing, mesh
+# and MIDI, and manual pages. Checksum: Void's.
+name=bluez
+kit=org.bluez.bluez
+version=5.88
+revision=1
+summary="Bluetooth (bluetoothd, bluetoothctl)"
+license="GPL-2.0-or-later AND LGPL-2.1-or-later"
+source="https://cdn.kernel.org/pub/linux/bluetooth/bluez-5.88.tar.xz"
+sha256="6952c39eb5f8b0ee712cc50ab3bcff03be17c410dd97ca640f4849d9a1653ba3"
+srcdir="bluez-5.88"
+needs="org.gnu.glibc org.gnome.glib org.freedesktop.dbus io.github.eudev-project.eudev org.gnu.readline org.libical.libical"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.gnome.glib org.sourceware.libffi org.pcre.pcre2 net.zlib.zlib org.kernel.util-linux org.freedesktop.dbus io.github.eudev-project.eudev org.gnu.readline org.gnu.ncurses org.libical.libical org.kernel.linux-headers"
+
+build() {
+	./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --libexecdir=/usr/lib --sbindir=/usr/bin \
+		--with-udevdir=/usr/lib/udev --disable-systemd --enable-library --enable-sixaxis --enable-threads \
+		--enable-deprecated \
+		--enable-hid2hci --disable-cups --disable-mesh --disable-midi --disable-manpages --disable-test
+	make -j"$JOBS"
+}
+
+stage() {
+	make DESTDIR="$DESTDIR" install
+	install -Dm644 src/main.conf "$DESTDIR/etc/bluetooth/main.conf"
+	install -Dm644 profiles/input/input.conf "$DESTDIR/etc/bluetooth/input.conf"
+	install -Dm644 profiles/network/network.conf "$DESTDIR/etc/bluetooth/network.conf"
+	for t in btmgmt btgatt-client btgatt-server; do install -Dm755 "tools/$t" "$DESTDIR/usr/bin/$t"; done
+}

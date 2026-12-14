@@ -1,0 +1,32 @@
+# apparmor: confinement profiles: apparmor_parser loads /etc/apparmor.d at boot (ribbon-dinit's early-apparmor, in the
+# mode /etc/default/apparmor says), aa-enabled and aa-exec, libapparmor, and upstream's profiles and abstractions. No
+# Python tools (aa-genprof, aa-logprof) and no language bindings. Checksum: Void's.
+name=apparmor
+kit=net.apparmor.apparmor
+version=4.1.8
+revision=1
+summary="AppArmor user space: libapparmor, the profile parser and profiles"
+license="GPL-2.0-only AND LGPL-2.1-only"
+source="https://gitlab.com/apparmor/apparmor/-/archive/v4.1.8/apparmor-v4.1.8.tar.gz"
+sha256="00f0434405f72b2a624587a92e56fd5e350af91077603b372706469f7c5e9757"
+srcdir="apparmor-v4.1.8"
+needs="org.gnu.glibc org.gnu.gcc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.gnu.autoconf org.gnu.automake org.gnu.libtool org.gnu.m4 org.gnu.autoconf-archive org.gnu.bison io.github.westes.flex org.gnu.gettext org.perl.perl org.python.python org.gnu.which"
+
+build() {
+	# the static library too: binutils and the parser link the in-tree libapparmor.a (it is not in the kit)
+	(cd libraries/libapparmor && autoreconf -fi && ./configure --prefix=/usr --libdir=/usr/lib \
+		--without-python --without-perl --without-ruby && make -j"$JOBS") || exit 1
+	make -j"$JOBS" -C binutils
+	make -j"$JOBS" -C parser
+	make -C profiles
+}
+
+stage() {
+	make -C libraries/libapparmor DESTDIR="$DESTDIR" install
+	rm -f "$DESTDIR"/usr/lib/libapparmor.a "$DESTDIR"/usr/lib/libapparmor.la
+	make -C binutils DESTDIR="$DESTDIR" SBINDIR="$DESTDIR/usr/bin" BINDIR="$DESTDIR/usr/bin" USR_SBINDIR="$DESTDIR/usr/bin" install
+	make -C parser DESTDIR="$DESTDIR" SBINDIR="$DESTDIR/usr/bin" BINDIR="$DESTDIR/usr/bin" USR_SBINDIR="$DESTDIR/usr/bin" \
+		APPARMOR_BIN_PREFIX="$DESTDIR/usr/lib/apparmor" install
+	make -C profiles DESTDIR="$DESTDIR" install
+}

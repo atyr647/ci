@@ -1,0 +1,19 @@
+# libndp: IPv6 neighbour discovery (router advertisements) for NetworkManager. Checksum: Void's.
+name=libndp
+kit=org.libndp.libndp
+version=1.9
+revision=1
+summary="IPv6 neighbour discovery"
+license="LGPL-2.1-or-later"
+source="http://libndp.org/files/libndp-1.9.tar.gz"
+sha256="a8ab214e01dc3a9b615276905395637f391298c84d77651f0cbf0b1082dd2dd4"
+srcdir="libndp-1.9"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.kernel.linux-headers"
+
+build() {
+	./configure --prefix=/usr --libdir=/usr/lib --disable-static
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

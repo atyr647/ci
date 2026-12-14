@@ -1,0 +1,24 @@
+# ffmpeg: FFmpeg 6's libraries (ribbon-wall's video wallpapers, mpv) and ffmpeg and ffprobe (thumbnails and the
+# viewer's facts). Its own decoders for H.264, HEVC, VP8/VP9 and the common audio; AV1 through dav1d; hardware decoding
+# through VA-API and Vulkan; https through GnuTLS. LGPL only: none of the GPL encoders. Checksum: Void's.
+name=ffmpeg
+kit=org.ffmpeg.ffmpeg
+version=6.1.6
+revision=1
+summary="Audio and video decoding, encoding and conversion (FFmpeg 6)"
+license="LGPL-2.1-or-later"
+source="https://www.ffmpeg.org/releases/ffmpeg-6.1.6.tar.xz"
+sha256="d4fcb164028dd3beee5d92c0ac72e46aac6973c75ea12dc14de07bf8f407370a"
+srcdir="ffmpeg-6.1.6"
+needs="org.gnu.glibc net.zlib.zlib org.sourceware.bzip2 org.tukaani.xz org.videolan.dav1d io.github.intel.libva org.freedesktop.libdrm org.khronos.vulkan-loader org.gnutls.gnutls org.x.libxcb"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf us.nasm.nasm org.perl.perl net.zlib.zlib org.sourceware.bzip2 org.videolan.dav1d io.github.intel.libva org.freedesktop.libdrm org.khronos.vulkan-headers org.khronos.vulkan-loader org.gnutls.gnutls org.x.libxcb org.x.libxau org.x.xorgproto org.kernel.linux-headers"
+
+build() {
+	./configure --prefix=/usr --libdir=/usr/lib --shlibdir=/usr/lib --enable-shared --disable-static --disable-debug \
+		--disable-doc --disable-stripping --enable-runtime-cpudetect --enable-pic \
+		--enable-libdav1d --enable-vaapi --enable-libdrm --enable-vulkan --enable-gnutls --enable-libxcb \
+		--disable-libxcb-shm --disable-libxcb-xfixes --disable-libxcb-shape --disable-sdl2 --disable-xlib
+	make -j"$JOBS"
+}
+
+stage() { make DESTDIR="$DESTDIR" install; }

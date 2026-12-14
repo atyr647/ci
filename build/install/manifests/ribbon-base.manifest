@@ -1,0 +1,9 @@
+# ribbon-base: what the package installs.
+file 644 etc/ribbon @files/ribbon.conf
+file 644 etc/default @files/ribbon-boot
+file 644 etc/default @files/ribbon-grub
+file 440 etc/sudoers.d @files/sudoers 10-ribbon
+file 644 usr/lib/dracut/dracut.conf.d @files/dracut.conf 10-ribbon.conf
+file 644 usr/lib/sysctl.d @files/sysctl-ping.conf 50-ribbon-ping.conf
+file 644 usr/share/ribbon @files/nftables.conf
+file 644 usr/share/licenses/ribbon-base @repo/LICENSE

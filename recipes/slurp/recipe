@@ -1,0 +1,23 @@
+# slurp: picks a region of the screen for the screenshot tool (grim). Its source came through the CI repository's
+# ribbon-sources workflow (decision 175). Without manual pages. Checksum: Void's.
+name=slurp
+kit=io.github.emersion.slurp
+version=1.5.0
+revision=1
+summary="Picks a region of the screen"
+license="MIT"
+source="https://github.com/emersion/slurp/archive/v1.5.0.tar.gz"
+distfile="slurp-1.5.0.tar.gz"
+sha256="0fa880d4a93e1c795e3b5929fbea47546df0955bea34fc2f7ffeb1751678f663"
+srcdir="slurp-1.5.0"
+needs="org.gnu.glibc org.freedesktop.wayland org.cairographics.cairo org.xkbcommon.libxkbcommon"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.freedesktop.wayland org.freedesktop.wayland-protocols org.cairographics.cairo org.xkbcommon.libxkbcommon org.cairographics.pixman org.freetype.freetype org.freedesktop.fontconfig org.libpng.libpng org.x.libx11 org.x.libxext org.x.libxrender org.x.libxcb org.x.libxau org.x.xorgproto net.zlib.zlib"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dman-pages=disabled
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

@@ -1,0 +1,23 @@
+# intel-gmmlib: the graphics memory layouts of Intel's GPUs, for the iHD video driver. Its tag archive comes through
+# the CI repository. Checksum: Void's.
+name=intel-gmmlib
+kit=io.github.intel.gmmlib
+version=22.10.2
+revision=1
+summary="Intel graphics memory management library"
+license="MIT"
+source="https://github.com/intel/gmmlib/archive/intel-gmmlib-22.10.2.tar.gz"
+sha256="94d0038ef92bb65b86d08f004197c56f8d81f82f9ac7a25c202a88afd653a30b"
+distfile="intel-gmmlib-22.10.2.tar.gz"
+srcdir="gmmlib-intel-gmmlib-22.10.2"
+needs="org.gnu.glibc org.gnu.gcc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.cmake.cmake io.github.michaelforney.samurai"
+
+build() {
+	cmake -S . -B build -G Ninja -DCMAKE_MAKE_PROGRAM=samu -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DRUN_TEST_SUITE=OFF
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" cmake --install build; }

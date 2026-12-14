@@ -1,0 +1,23 @@
+# aml: a small event loop; vali's (kanshi's IPC) runs on it. Its source came through the CI repository's ribbon-sources
+# workflow (decision 175). Checksum: Void's.
+name=aml
+kit=io.github.any1.aml
+version=0.3.0
+revision=1
+summary="Another main loop"
+license="ISC"
+source="https://github.com/any1/aml/archive/v0.3.0.tar.gz"
+distfile="aml-0.3.0.tar.gz"
+sha256="cba1ca1689d4031faf37bb7a184559106b6d2f462ae8890a9fa16e3022ca1eb0"
+srcdir="aml-0.3.0"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Ddefault_library=shared -Dexamples=false
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

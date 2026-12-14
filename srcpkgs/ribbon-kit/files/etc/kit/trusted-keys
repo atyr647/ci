@@ -1,0 +1,11 @@
+ribbon-kit-keys 1
+# Ribbon kit trusted keys, signed by the root keys below (docs/KIT-TRUST.md)
+repository	org.ribbon.main
+serial	1
+issued	1797103669
+expires	1860175669
+threshold	1
+root	RWS8Jm1cCe4pDBZka5q728zn8Je+Z2fSSb+vFE68+vMwVZc9Xc8JDC/1	0C29EE095C6D26BC	ribbon-root
+RWRcWP7hF6Cf7JIWlOYTkGkZ3jq+e+EA9G8eYl0TARXIGMkS5iqwYKcG	EC9FA017E1FE585C	app	1797103669	1860175669	Ribbon apps 2026
+RWT3lsbt0/GQCQyCGiJcA77bhkQBnOJq9C+jNVI7NYgFDgdsmxclH+1+	0990F1D3EDC696F7	index	1797103669	1860175669	Ribbon index 2026
+RWTyn2t+5NqgSeDVpvhwvw4aL2e5smR1wJ7l4Dz+K4wFmngU9ecyx3xj	49A0DAE47E6B9FF2	system	1797103669	1860175669	Ribbon system 2026

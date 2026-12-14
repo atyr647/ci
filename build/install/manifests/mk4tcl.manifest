@@ -1,0 +1,8 @@
+# mk4tcl: what the package installs (the library, the pkgIndex.tcl it writes, its license.terms).
+# Mk4tcl is third-party (Ribbon's Metakit fork) and make build does not compile it (decision 15): it is built from
+# recipes/mk4tcl's checked source by build/ci/build-mk4tcl.sh TARBALL O/mk4tcl (CI does this), and make install then
+# installs it, so that kit runs on a base that has no Mk4tcl. Without that build the package is skipped.
+needs METAKIT
+file 755 usr/lib/Mk4tcl2.4.9.7 @build/libMk4tcl2.4.9.7.so
+file 644 usr/lib/Mk4tcl2.4.9.7 @build/pkgIndex.tcl
+license @build/license.terms

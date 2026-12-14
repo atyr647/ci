@@ -1,0 +1,27 @@
+# gst-plugins-base: GStreamer's base libraries (pbutils, audio, video, tag) and the plugins that read and convert
+# audio: Ogg, Vorbis, Opus, conversion, resampling, volume, type finding, playback, app sources. No OpenGL, X11,
+# Pango text overlay, Theora or CD plugins; everything not named is off. Checksum Void's.
+name=gst-plugins-base
+kit=org.freedesktop.gst-plugins-base
+version=1.28.9
+revision=1
+summary="GStreamer base libraries and audio plugins"
+license="LGPL-2.1-or-later"
+source="https://gstreamer.freedesktop.org/src/gst-plugins-base/gst-plugins-base-1.28.9.tar.xz"
+sha256="c1fda668b520e6aef763c0eb962c032c9fe52bce322e8b00c69b4e9e847bddc1"
+srcdir="gst-plugins-base-1.28.9"
+needs="org.gnu.glibc org.gnome.glib org.freedesktop.gstreamer org.xiph.libogg org.xiph.libvorbis org.opus-codec.opus net.zlib.zlib"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnome.glib org.freedesktop.gstreamer org.xiph.libogg org.xiph.libvorbis org.opus-codec.opus net.zlib.zlib"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		--auto-features=disabled -Dapp=enabled -Daudioconvert=enabled -Daudioresample=enabled -Dtypefind=enabled \
+		-Dplayback=enabled -Dvolume=enabled -Dogg=enabled -Dvorbis=enabled -Dopus=enabled -Dgio=enabled \
+		-Dgio-typefinder=enabled -Dpbtypes=enabled -Drawparse=enabled -Dtools=enabled
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+}

@@ -1,0 +1,26 @@
+# gstreamer: the GStreamer 1.28 core (xdg-desktop-portal checks sounds with it; media players build on it). With its
+# tools; without the PTP helper, libunwind, libdw, introspection, docs, examples, tests or translations. Checksum
+# Void's.
+name=gstreamer
+kit=org.freedesktop.gstreamer
+version=1.28.9
+revision=1
+summary="Multimedia framework"
+license="LGPL-2.1-or-later"
+source="https://gstreamer.freedesktop.org/src/gstreamer/gstreamer-1.28.9.tar.xz"
+sha256="6dbf744f583131a34845cc641e803843766a9ba80ce00378a9043fd6d8d5fb38"
+srcdir="gstreamer-1.28.9"
+needs="org.gnu.glibc org.gnome.glib"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnu.bison io.github.westes.flex org.gnome.glib"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		-Dptp-helper=disabled -Dlibunwind=disabled -Dlibdw=disabled -Ddbghelp=disabled -Dbash-completion=disabled \
+		-Dexamples=disabled -Dtests=disabled -Dbenchmarks=disabled -Dintrospection=disabled -Dnls=disabled -Ddoc=disabled
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+}

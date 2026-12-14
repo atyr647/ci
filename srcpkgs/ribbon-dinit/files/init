@@ -1,0 +1,50 @@
+#!/bin/sh
+# /usr/lib/ribbon/init - Ribbon OS PID 1 entry point (kernel: init=/usr/lib/ribbon/init)
+#
+# Runs before dinit and picks the boot target from the kernel command line
+# (single, recovery, safe mode) before dinit loads its "boot" service tree.
+#
+# This script must never fail: anything that goes wrong here is logged and
+# skipped, and dinit is always exec'd. If dinit itself is missing we drop to
+# an emergency shell instead of panicking the kernel.
+
+PATH=/usr/bin:/usr/sbin:/bin:/sbin
+export PATH
+
+mountpoint -q /proc || mount -t proc -o nosuid,noexec,nodev proc /proc
+mountpoint -q /run  || mount -t tmpfs -o mode=0755,nosuid,nodev run /run
+mkdir -p /run/ribbon
+
+target=boot quiet=
+for arg in $(cat /proc/cmdline 2>/dev/null); do
+	case "$arg" in
+		quiet) quiet=1 ;;
+		single|ribbon.single|rd.single) target=single ;;
+		emergency|ribbon.recovery) target=recovery ;;
+		ribbon.safe|ribbon.safe=1) : > /run/ribbon/safe-mode ;;
+	esac
+done
+
+if [ -e /run/ribbon/safe-mode ]; then
+	RIBBON_SAFE=1
+	export RIBBON_SAFE
+fi
+
+# A quiet boot (the kernel's "quiet") shows no service's start, only what fails.
+set --
+[ -n "$quiet" ] && set -- --quiet --console-level error
+
+# Service directories, first match wins:
+#   /etc/dinit.d              yours (overrides everything)
+#   /usr/local/lib/dinit.d, /usr/lib/dinit.d   packaged services
+if [ -x /usr/bin/dinit ]; then
+	exec /usr/bin/dinit --system \
+		--services-dir /etc/dinit.d \
+		--services-dir /usr/local/lib/dinit.d \
+		--services-dir /usr/lib/dinit.d \
+		"$@" "$target"
+fi
+
+echo "ribbon-init: /usr/bin/dinit is missing; starting an emergency shell." >&2
+echo "Reinstall the dinit and ribbon-dinit packages from a rescue system (or boot a snapshot)." >&2
+exec /bin/sh -l

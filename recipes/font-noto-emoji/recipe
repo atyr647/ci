@@ -1,0 +1,18 @@
+# Noto Color Emoji: emoji in the shell, the terminal and on the web. The release's one font file. The tag archive comes
+# through the CI repository (decision 175); checksum Void's.
+name=font-noto-emoji
+kit=com.google.noto-emoji
+version=2.051
+revision=1
+summary="Noto Color Emoji"
+license="OFL-1.1"
+source="https://github.com/googlefonts/noto-emoji/archive/v2.051.tar.gz"
+sha256="04f3d1e5605edebebac00a7a0becb390a4a3ead015066905b27935b30c18e745"
+distfile="noto-emoji-2.051.tar.gz"
+srcdir="noto-emoji-2.051"
+build_needs="org.gnu.coreutils org.gnu.bash org.gnu.findutils"
+
+stage() {
+	install -Dm644 fonts/NotoColorEmoji.ttf "$DESTDIR/usr/share/fonts/noto-emoji/NotoColorEmoji.ttf"
+	install -Dm644 fonts/LICENSE "$DESTDIR/usr/share/licenses/font-noto-emoji/LICENSE"
+}

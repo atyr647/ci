@@ -1,0 +1,6 @@
+# Live system only: RIBBON-REPORT.TXT on the stick's FAT partition, what the hardware is and what the session said,
+# for reading on another computer (/usr/lib/ribbon/live-report; kit-image.sh puts it in /etc/kit-image).
+type = process
+command = /usr/lib/ribbon/live-report
+restart = false
+depends-on: loginready

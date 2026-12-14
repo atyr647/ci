@@ -1,0 +1,27 @@
+# swaylock: the lock screen (ribbon-lock writes its colours), checking the password through PAM. Pictures as
+# backgrounds are PNG only (no gdk-pixbuf; ribbon-lock uses colours); without manual pages. Checksum: Void's.
+name=swaylock
+kit=io.github.swaywm.swaylock
+version=1.8.6
+revision=1
+summary="The Wayland lock screen"
+license="MIT"
+source="https://github.com/swaywm/swaylock/releases/download/v1.8.6/swaylock-1.8.6.tar.gz"
+sha256="a15154348fef852fdb224112d137c393c826478b777f63479beb15e8d3812eaf"
+srcdir="swaylock-1.8.6"
+needs="org.gnu.glibc org.freedesktop.wayland org.cairographics.cairo org.xkbcommon.libxkbcommon io.github.linux-pam.linux-pam"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.freedesktop.wayland org.freedesktop.wayland-protocols org.cairographics.cairo org.xkbcommon.libxkbcommon io.github.linux-pam.linux-pam org.cairographics.pixman org.freetype.freetype org.freedesktop.fontconfig org.libpng.libpng org.x.libx11 org.x.libxext org.x.libxrender org.x.libxcb org.x.libxau org.x.xorgproto net.zlib.zlib"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Dpam=enabled -Dgdk-pixbuf=disabled -Dman-pages=disabled -Dzsh-completions=false -Dbash-completions=false \
+		-Dfish-completions=false
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+	# swaylock asks PAM (its file includes login, shadow's); not setuid
+	test -f "$DESTDIR/etc/pam.d/swaylock"
+}

@@ -1,0 +1,22 @@
+# tcl-unix-extra: Ribbon's companion to unix_sockets (the Tcl package unix_extra: fd passing, handing a connection
+# to another process, datagrams, SO_PEERCRED, socketpair). Ribbon's own source, srcpkgs/tcl-unix-extra/files (files/
+# here links to it), built against Tcl 9 and its 78 tests run in the build.
+name=tcl-unix-extra
+kit=org.ribbon.tcl-unix-extra
+version=0.3
+revision=1
+summary="Tcl datagrams, fd passing and peer credentials for unix sockets"
+license="MIT"
+needs="org.gnu.glibc org.tcl-lang.tcl"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.tcl-lang.tcl org.tcl-lang.unix-sockets"
+
+build() {
+	mkdir -p out tmp
+	make -C "$RECIPE/files" O="$PWD/out" TCL_CONFIG=/usr/lib/tclConfig.sh
+	make -C "$RECIPE/files" O="$PWD/out" TCL_CONFIG=/usr/lib/tclConfig.sh TCLSH=tclsh9.1 TESTFLAGS="-tmpdir $PWD/tmp" test
+}
+
+stage() {
+	make -C "$RECIPE/files" O="$PWD/out" DESTDIR="$DESTDIR" install
+	install -Dm644 "$RECIPE/files/LICENSE" "$DESTDIR/usr/share/licenses/tcl-unix-extra/LICENSE"
+}

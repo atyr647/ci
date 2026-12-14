@@ -1,0 +1,24 @@
+# libxkbcommon: keymaps and key handling for Wayland compositors and clients, the X11 part (keymaps from an X
+# server) and xkbregistry (the layouts' list, for Settings). Without its tools, documentation and bash completion. Its source came through the CI repository's ribbon-sources workflow (build/ci/sources.list; decision 175).
+name=libxkbcommon
+kit=org.xkbcommon.libxkbcommon
+version=1.13.2
+revision=1
+summary="Keyboard keymaps"
+license="MIT"
+source="https://github.com/xkbcommon/libxkbcommon/archive/xkbcommon-1.13.2.tar.gz"
+distfile="libxkbcommon-1.13.2.tar.gz"
+sha256="acc4d5f7c3cbba5f9f8d08d8bdbeede84ecede46792f47929aa9321873385528"
+srcdir="libxkbcommon-xkbcommon-1.13.2"
+needs="org.gnu.glibc org.gnome.libxml2 org.x.libxcb org.freedesktop.xkeyboard-config"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python org.gnu.bison org.gnome.libxml2 org.x.libxcb org.x.xcb-proto org.x.libxau org.x.xorgproto org.freedesktop.xkeyboard-config"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		-Denable-x11=true -Denable-wayland=false -Denable-xkbregistry=true -Denable-tools=false -Denable-docs=false \
+		-Denable-bash-completion=false -Dxkb-config-root=/usr/share/xkeyboard-config-2 -Dx-locale-root=/usr/share/X11/locale
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

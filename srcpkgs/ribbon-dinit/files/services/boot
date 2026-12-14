@@ -1,0 +1,7 @@
+# Ribbon OS: top-level service, started by /usr/lib/ribbon/init.
+# Enable/disable services with `dinitctl enable|disable <name>` (links in
+# /etc/dinit.d/boot.d).
+type = internal
+depends-on: system
+depends-on: loginready
+waits-for.d: /etc/dinit.d/boot.d

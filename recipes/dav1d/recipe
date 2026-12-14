@@ -1,0 +1,22 @@
+# dav1d: AV1 decoding in software, with its x86 assembly (FFmpeg decodes AV1 with it where the GPU cannot). Checksum:
+# Void's.
+name=dav1d
+kit=org.videolan.dav1d
+version=1.5.5
+revision=1
+summary="AV1 video decoder"
+license="BSD-2-Clause"
+source="https://code.videolan.org/videolan/dav1d/-/archive/1.5.5/dav1d-1.5.5.tar.bz2"
+sha256="afc5378daba30eafd11d7b4f0ec863270d7b175f38393a2e1e0ff76f3a45c8b9"
+srcdir="dav1d-1.5.5"
+needs="org.gnu.glibc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python us.nasm.nasm org.sourceware.bzip2"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Denable_asm=true -Denable_tools=false -Denable_tests=false -Denable_examples=false
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

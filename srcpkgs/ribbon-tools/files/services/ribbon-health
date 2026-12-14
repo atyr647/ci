@@ -1,0 +1,7 @@
+# ribbon-doctor's check once a boot, for Settings → About (Health): /usr/lib/ribbon/health-check waits for the boot to
+# settle, then writes /var/lib/ribbon/health. Nothing waits for it.
+type = process
+command = /usr/lib/ribbon/health-check
+restart = false
+log-type = buffer
+waits-for: early-filesystems

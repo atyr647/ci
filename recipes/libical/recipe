@@ -1,0 +1,26 @@
+# libical: iCalendar objects; BlueZ's OBEX service reads and writes calendar entries with it. Without its GLib binding.
+# Its source came through the CI repository's ribbon-sources workflow (decision 175). Checksum: Void's.
+name=libical
+kit=org.libical.libical
+version=3.0.20
+revision=1
+summary="iCalendar data"
+license="LGPL-2.1-only OR MPL-2.0"
+source="https://github.com/libical/libical/archive/v3.0.20.tar.gz"
+distfile="libical-3.0.20.tar.gz"
+sha256="e73de92f5a6ce84c1b00306446b290a2b08cdf0a80988eca0a2c9d5c3510b4c2"
+srcdir="libical-3.0.20"
+needs="org.gnu.glibc org.gnu.gcc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf org.cmake.cmake io.github.michaelforney.samurai org.perl.perl"
+
+build() {
+	cmake -S . -B build -G Ninja -DCMAKE_MAKE_PROGRAM=samu -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DICAL_BUILD_DOCS=false -DICAL_GLIB=false -DGOBJECT_INTROSPECTION=false -DSHARED_ONLY=true \
+		-DLIBICAL_BUILD_TESTING=false -DENABLE_GTK_DOC=OFF -DUSE_BUILTIN_TZDATA=OFF -DICAL_ALLOW_EMPTY_PROPERTIES=true
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" cmake --install build
+}

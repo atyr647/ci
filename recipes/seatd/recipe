@@ -1,0 +1,26 @@
+# seatd: libseat, how a compositor gets the screen and the input devices of a seat, and seatd, the small daemon that
+# hands them out. libseat asks elogind (its logind backend: the session greetd opened through pam_elogind), as Void
+# builds it, with seatd's as the other; no builtin backend, which needs root (with it, a desktop of kits tried the VT
+# itself and labwc found no seat, 11 Dec). Without examples and manual pages. Its source came through the CI repository's ribbon-sources workflow (build/ci/sources.list; decision 175).
+name=seatd
+kit=ht.sr.kennylevinsen.seatd
+version=0.9.3
+revision=2
+summary="Seat management (libseat)"
+license="MIT"
+source="https://git.sr.ht/~kennylevinsen/seatd/archive/0.9.3.tar.gz"
+distfile="seatd-0.9.3.tar.gz"
+sha256="302564d54d8e28191fadfd734f2675ecb0c9e0615a58011b89ef15dfa4dbaa96"
+srcdir="seatd-0.9.3"
+needs="org.gnu.glibc io.github.elogind.elogind"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python io.github.elogind.elogind"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload -Ddefault_library=shared \
+		-Dlibseat-logind=elogind -Dlibseat-seatd=enabled -Dlibseat-builtin=disabled -Dserver=enabled -Dexamples=disabled \
+		-Dman-pages=disabled
+	samu -C build -j"$JOBS"
+}
+
+stage() { DESTDIR="$DESTDIR" meson install -C build --no-rebuild; }

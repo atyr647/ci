@@ -1,0 +1,25 @@
+# inih: INI files; mkfs.xfs reads its configuration with it. Its source came through the CI repository's ribbon-sources
+# workflow (decision 175). Checksum: Void's.
+name=inih
+kit=io.github.benhoyt.inih
+version=63
+revision=1
+summary="A small INI file reader"
+license="BSD-3-Clause"
+source="https://github.com/benhoyt/inih/archive/r63.tar.gz"
+distfile="inih-r63.tar.gz"
+sha256="5d7967de62c5bfdc4f9f5ab06ce44c9e498bae021c7dac5792c0696e76aa9963"
+srcdir="inih-r63"
+needs="org.gnu.glibc org.gnu.gcc"
+build_needs="org.gnu.gcc org.gnu.make org.gnu.bash org.gnu.coreutils org.gnu.sed org.gnu.grep org.gnu.gawk org.gnu.findutils org.gnu.diffutils org.gnu.gzip org.gnu.tar org.tukaani.xz io.github.pkgconf.pkgconf com.mesonbuild.meson io.github.michaelforney.samurai org.python.python"
+
+build() {
+	meson setup build --prefix=/usr --libdir=lib --libexecdir=lib --sbindir=bin --sysconfdir=/etc --localstatedir=/var \
+		--buildtype=plain --wrap-mode=nodownload \
+		-Ddistro_install=true -Ddefault_library=shared
+	samu -C build -j"$JOBS"
+}
+
+stage() {
+	DESTDIR="$DESTDIR" meson install -C build --no-rebuild
+}
