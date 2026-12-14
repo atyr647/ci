@@ -1,0 +1,3 @@
+== shellcheck:   FAIL shellcheck (the warnings are above)
+== Steps added by units (tests/steps.d/*.sh, in name order) -- 49-labwc-keys.sh:   FAIL labwc complains:
+== Steps added by units (tests/steps.d/*.sh, in name order) -- 49-labwc-keys.sh:   FAIL 49-labwc-keys.sh
